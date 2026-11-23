@@ -82,3 +82,6 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .regional-pin::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
 .regional-pin.regional-pin-focused { background: #0e4675; outline: 6px solid #23659e55; }
+
+.admin-redesign .admin-content a { text-decoration: none; }
+.admin-redesign .admin-content a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

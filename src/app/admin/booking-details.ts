@@ -39,6 +39,21 @@ export class AdminBookingDetails {
 
   constructor() { afterNextRender(() => this.route.paramMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params => this.load(params.get('id') ?? ''))); }
 
+  protected readonly confirmCancel = signal(false);
+  protected readonly cancelling = signal(false);
+
+  protected cancelHold(): void {
+    const item = this.booking();
+    if (!item || item.status !== 'Held' || !item.guestId || !this.confirmCancel() || this.cancelling()) return;
+    this.cancelling.set(true);
+    this.actionError.set(false);
+    this.http.post<void>('/api/v1/admin/bookings/' + encodeURIComponent(item.id) + '/cancel-hold', {})
+      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: () => { this.cancelling.set(false); this.confirmCancel.set(false); this.load(item.id); },
+        error: () => { this.cancelling.set(false); this.actionError.set(true); },
+      });
+  }
+
   protected load(id: string): void {
     if (!id) { this.loading.set(false); this.failed.set(true); return; }
     this.loading.set(true); this.failed.set(false); this.actionError.set(false);

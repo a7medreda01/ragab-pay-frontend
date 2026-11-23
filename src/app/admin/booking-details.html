@@ -28,6 +28,15 @@
     <aside class="detail-panel actions-panel" aria-labelledby="admin-booking-actions">
       <h2 id="admin-booking-actions">{{ 'adminBooking.actions' | translate }}</h2>
       <div class="action-list">
+        @if (item.status === 'Held' && item.guestId) {
+          @if (confirmCancel()) {
+            <p>{{ 'adminBooking.confirmCancelHold' | translate }}</p>
+            <button type="button" class="danger-button" [disabled]="cancelling()" (click)="cancelHold()">{{ 'adminBooking.cancelHold' | translate }}</button>
+            <button type="button" [disabled]="cancelling()" (click)="confirmCancel.set(false)">{{ 'host.cancel' | translate }}</button>
+          } @else {
+            <button type="button" (click)="confirmCancel.set(true)">{{ 'adminBooking.cancelHold' | translate }}</button>
+          }
+        }
         @if (item.canRevokePass) {
           @if (!confirmRevoke()) {
             <button type="button" class="danger-button" [disabled]="revoking()" (click)="confirmRevoke.set(true)">{{ 'access.revoke' | translate }}</button>

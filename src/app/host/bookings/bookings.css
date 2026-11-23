@@ -74,3 +74,8 @@ bdi { overflow-wrap: anywhere; }
   .ledger-table th[scope="row"], .ledger-state { grid-column:1/-1; width:auto; }
   .ledger-table td > span { display:block; color:var(--muted); font-size:.69rem; }
 }
+
+.ledger-table tbody tr { position:relative; }
+.ledger-table th a::after { content:""; position:absolute; inset:0; }
+.ledger-table th a:focus-visible::after { outline:2px solid var(--blue); outline-offset:-2px; }
+.ledger-table .ledger-state button { position:relative; z-index:1; }
