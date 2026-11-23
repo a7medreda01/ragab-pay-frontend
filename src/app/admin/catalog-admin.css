@@ -24,3 +24,8 @@ nav { display:flex; gap:.5rem; margin-block:1rem; }
   .catalog-rows article { grid-template-columns:55px minmax(0,1fr) auto; gap:.55rem; }
   .catalog-rows h2 { font-size:.88rem; }
 }
+
+.catalog-editor { display:grid; gap:.75rem; margin-block:1rem; }
+.catalog-editor label { display:grid; gap:.3rem; }
+.catalog-editor :is(input,textarea) { width:100%; min-height:44px; padding:.5rem; border:1px solid var(--line); border-radius:8px; font:inherit; }
+.catalog-editor button { justify-self:start; }

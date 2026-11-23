@@ -21,19 +21,41 @@
           <dl>
             <div><dt>{{ 'host.location' | translate }}</dt><dd>{{ row.location }}</dd></div>
             <div><dt>{{ 'host.category' | translate }}</dt><dd>{{ ((experiences ? 'experience.' : 'category.') + row.category) | translate }}</dd></div>
-            <div><dt>{{ (experiences ? 'experience.price' : 'host.rate') | translate }}</dt><dd>{{ (row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</dd></div>
+            <div><dt>{{ (experiences ? 'experience.price' : 'host.rate') | translate }}</dt><dd>{{ (row.price ?? row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</dd></div>
             @if (row.guests !== undefined) { <div><dt>{{ 'host.guests' | translate }}</dt><dd>{{ row.guests }}</dd></div> }
             @if (row.durationMinutes !== undefined) { <div><dt>{{ 'experience.duration' | translate }}</dt><dd>{{ row.durationMinutes }}</dd></div> }
             @if (row.pricing) { <div><dt>{{ 'experience.pricing' | translate }}</dt><dd>{{ ('experience.' + row.pricing) | translate }}</dd></div> }
           </dl>
-          <p dir="auto">{{ row.description }}</p>
+          @if (row.status !== 'Archived') {
+            <form class="catalog-editor" (submit)="save($event)">
+              <label>{{ 'catalogAdmin.name' | translate }}<input name="name" [value]="row.name || row.title" minlength="5" [maxLength]="experiences ? 120 : 160" required></label>
+              <label>{{ 'host.location' | translate }}<input name="location" [value]="row.location" minlength="2" [maxLength]="experiences ? 120 : 100" required></label>
+              <label>{{ (experiences ? 'experience.price' : 'host.rate') | translate }}<input name="price" type="number" [min]="experiences ? 0.01 : 1" max="1000000" [step]="experiences ? 0.01 : 1" [value]="row.price" required></label>
+              <label>{{ 'catalogAdmin.description' | translate }}<textarea name="description" rows="5" minlength="20" maxlength="2000" [value]="row.description" required></textarea></label>
+              <button type="submit" [disabled]="busy()">{{ 'catalogAdmin.save' | translate }}</button>
+            </form>
+            <label class="catalog-editor">{{ 'catalogAdmin.cover' | translate }}
+              <input #uploadInput type="file" accept="image/jpeg,image/png,image/webp" [disabled]="busy()" (change)="upload(uploadInput)">
+            </label>
+          } @else { <p dir="auto">{{ row.description }}</p> }
         </section>
         <aside class="panel">
           <h2>{{ 'adminBooking.actions' | translate }}</h2>
-          @if (actionFailed()) { <p role="alert">{{ 'host.statusError' | translate }}</p> }
+          @if (actionFailed()) { <p role="alert">{{ 'state.error' | translate }}</p> }
           @if (row.status === 'Pending' || row.status === 'Published') {
             <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Pending' ? 'host.publish' : 'host.pause') | translate }}</button>
           } @else { <p>{{ i18n.language() === 'ar' ? 'لا توجد إجراءات نشر متاحة للحالة الحالية.' : 'No publication action for this status.' }}</p> }
+          @if (saved()) { <p role="status">{{ 'catalogAdmin.saved' | translate }}</p> }
+          @if (row.status !== 'Archived') {
+            @if (confirmArchive()) {
+              <p>{{ 'catalogAdmin.confirm' | translate }}</p>
+              <button type="button" [disabled]="busy()" (click)="archive()">{{ 'catalogAdmin.archive' | translate }}</button>
+              <button type="button" [disabled]="busy()" (click)="confirmArchive.set(false)">{{ 'host.cancel' | translate }}</button>
+            } @else {
+              <button type="button" [disabled]="busy()" (click)="confirmArchive.set(true)">{{ 'catalogAdmin.archive' | translate }}</button>
+            }
+          }
+          <a routerLink="/admin/booking-policy">{{ 'catalogAdmin.commission' | translate }}</a>
           @if (!experiences) { <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a> }
         </aside>
       </div>
@@ -45,7 +67,7 @@
           <div class="thumbnail">@if (row.imageUrl) { <img [src]="row.imageUrl" alt="" loading="lazy" (error)="imageFailed($event)"> }</div>
           <div><h2><a [routerLink]="[path,row.id]">{{ row.name || row.title }}</a></h2><p>{{ row.location }}</p></div>
           <span class="badge">{{ ('status.' + row.status) | translate }}</span>
-          <strong>{{ (row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</strong>
+          <strong>{{ (row.price ?? row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</strong>
           <a class="manage" [routerLink]="[path,row.id]">{{ i18n.language() === 'ar' ? 'الإدارة' : 'Manage' }}</a>
         </article>
       } @empty { <p role="status">{{ (experiences ? 'experience.empty' : 'host.empty') | translate }}</p> }

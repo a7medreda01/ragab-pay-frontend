@@ -9,7 +9,7 @@ import { I18nService } from '../core/i18n/i18n.service';
 interface Entry {
   id: string; name?: string; title?: string; location: string; category: string;
   description: string; imageUrl?: string; status: string; nightlyRate?: number;
-  unitPrice?: number; guests?: number; durationMinutes?: number; pricing?: string;
+  unitPrice?: number; price?: number; guests?: number; durationMinutes?: number; pricing?: string;
 }
 
 @Component({
@@ -36,12 +36,23 @@ export class CatalogAdmin {
   protected readonly busy = signal(false);
   protected readonly actionFailed = signal(false);
 
+  protected readonly confirmArchive = signal(false);
+  protected readonly saved = signal(false);
+
+  private get detailApi(): string {
+    return '/api/v1/admin/catalog/' + this.section + '/' + encodeURIComponent(this.id ?? '');
+  }
+
   constructor() { afterNextRender(() => this.load()); }
 
   protected load(offset = 0): void {
     this.loading.set(true);
     this.failed.set(false);
-    this.read(offset);
+    if (!this.id) { this.read(offset); return; }
+    this.http.get<Entry>(this.detailApi).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: row => { this.rows.set([row]); this.loading.set(false); },
+      error: () => { this.failed.set(true); this.loading.set(false); },
+    });
   }
 
   private read(offset: number): void {
@@ -69,9 +80,48 @@ export class CatalogAdmin {
     this.actionFailed.set(false);
     this.http.put<Entry>(this.api + '/' + encodeURIComponent(row.id) + '/publication', row.status === 'Pending')
       .pipe(takeUntilDestroyed(this.destroy)).subscribe({
-        next: updated => { this.rows.set([updated]); this.busy.set(false); },
+        next: updated => { this.rows.update(rows => rows.map(item => ({ ...item, status: updated.status }))); this.busy.set(false); },
         error: () => { this.actionFailed.set(true); this.busy.set(false); },
       });
+  }
+
+  protected save(event: SubmitEvent): void {
+    event.preventDefault();
+    if (this.busy()) return;
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    this.mutate(this.http.put<Entry>(this.detailApi, {
+      name: data.get('name'), location: data.get('location'),
+      description: data.get('description'), price: Number(data.get('price')),
+    }));
+  }
+
+  protected upload(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    if (!file || this.busy()) return;
+    const form = new FormData();
+    form.append('image', file);
+    input.value = '';
+    this.mutate(this.http.post<Entry>(this.detailApi + '/image', form));
+  }
+
+  protected archive(): void {
+    if (this.confirmArchive() && !this.busy())
+      this.mutate(this.http.post<Entry>(this.detailApi + '/archive', {}));
+  }
+
+  private mutate(request: import('rxjs').Observable<Entry>): void {
+    this.busy.set(true);
+    this.actionFailed.set(false);
+    this.saved.set(false);
+    request.pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: row => {
+        this.rows.set([row]);
+        this.confirmArchive.set(false);
+        this.saved.set(true);
+        this.busy.set(false);
+      },
+      error: () => { this.actionFailed.set(true); this.busy.set(false); },
+    });
   }
 
   protected imageFailed(event: Event): void {
