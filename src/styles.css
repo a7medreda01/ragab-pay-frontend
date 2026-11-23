@@ -68,6 +68,14 @@ a { color: var(--blue); text-underline-offset: .2em; }
 button, input, select, textarea { font: inherit; color: inherit; }
 input, select, textarea { background-color: var(--surface); }
 input[type='file'] { min-inline-size: 0; max-inline-size: 100%; }
+@media (hover: none) and (pointer: coarse), (max-width: 760px) {
+  /* Keep editable controls large enough to avoid automatic focus zoom on iOS.
+     Override component font sizes without restricting manual viewport zoom. */
+  input:not([type='button'], [type='submit'], [type='reset'], [type='image'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='hidden']),
+  select, textarea, [contenteditable='true'], [contenteditable='plaintext-only'] {
+    font-size: 16px !important;
+  }
+}
 button { cursor: pointer; }
 :where(button:not(:disabled), a[href], summary):has(> :is(app-icon, app-navigation-art)) { touch-action: manipulation; }
 :where(main button) {
