@@ -22,7 +22,7 @@ footer { display: none; }
   .handle { position: sticky; inset-block-start: 0; z-index: 4; display: grid; justify-items: center; block-size: 36px; margin-block-end: -36px; padding-block-start: 8px; background: transparent; touch-action: none; cursor: grab; }
   .handle:active { cursor: grabbing; }
   .handle span { background: #fff; box-shadow: 0 1px 5px #102e4daa; inline-size: 42px; block-size: 4px; border-radius: 999px; }
-  .sheet-favorite, .sheet-open { inset-block-start: 48px; }
+  .sheet-favorite, .sheet-open { inset-block-start: 12px; }
   img { aspect-ratio: auto; height: clamp(210px, 44dvh, 430px); }
   .content { position: relative; margin-block-start: -16px; padding: 18px 18px 26px; border-radius: 19px 19px 0 0; background: var(--surface); }
   header { text-align: center; padding-block-end: 16px; border-block-end: 1px solid var(--line); }
@@ -43,8 +43,8 @@ footer { display: none; }
 
 .sheet-photo-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-inline:contain; }
 .sheet-photo-track img { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
-.sheet-arrow { position:absolute; inset-block-start:50%; transform:translateY(-50%); z-index:1; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; color:#fff; background:#102e4d9c; }
+.sheet-arrow { position:absolute; inset-block-start:50%; transform:translateY(-50%); z-index:1; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; color:#fff; background:#102e4dbd; box-shadow:0 2px 9px #102e4d44; }
 .sheet-arrow.previous { left:10px; } .sheet-arrow.next { right:10px; }
 .sheet-arrow.previous app-icon { transform:rotate(90deg); } .sheet-arrow.next app-icon { transform:rotate(-90deg); }
-.sheet-arrow:disabled { visibility:hidden; }
+
 .sheet-photo-count { position:absolute; inset-block-end:22px; inset-inline-end:12px; color:white; background:#102e4dc7; border-radius:99px; padding:.2rem .55rem; font-size:.75rem; pointer-events:none; }

@@ -15,9 +15,9 @@
         }
       </div>
       @if (photos().length > 1) {
-        <button class="sheet-arrow previous" type="button" [disabled]="photoIndex() === 0"
+        <button class="sheet-arrow previous" type="button"
           [attr.aria-label]="'trips.previous' | translate" (click)="movePhoto(photoTrack, -1)"><app-icon name="expand" /></button>
-        <button class="sheet-arrow next" type="button" [disabled]="photoIndex() >= photos().length - 1"
+        <button class="sheet-arrow next" type="button"
           [attr.aria-label]="'trips.next' | translate" (click)="movePhoto(photoTrack, 1)"><app-icon name="expand" /></button>
         <span class="sheet-photo-count"><bdi>{{ photoIndex() + 1 }} / {{ photos().length }}</bdi></span>
       }

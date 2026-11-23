@@ -51,7 +51,8 @@ export class ListingSheet {
   }
 
   protected movePhoto(track: HTMLElement, delta: number): void {
-    const index = Math.max(0, Math.min(this.photos().length - 1, this.photoIndex() + delta));
+    const count = this.photos().length;
+    const index = (this.photoIndex() + delta + count) % count;
     const reduced = this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
     track.scrollTo({ left: index * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
   }
