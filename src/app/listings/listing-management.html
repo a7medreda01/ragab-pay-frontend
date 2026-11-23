@@ -1,6 +1,7 @@
 <main [class.operations]="admin" [class.admin-listings]="admin">
   <h1>{{ (admin ? 'host.reviewTitle' : 'host.title') | translate }}</h1>
   <a [routerLink]="admin ? '/admin' : '/'">{{ (admin ? 'admin.title' : 'nav.discover') | translate }}</a>
+  @if (!admin) { <a routerLink="/support">{{ 'support.title' | translate }}</a> }
   @if (!admin) { <a routerLink="/offers">{{ 'offers.title' | translate }}</a> }
   @if (!admin) { <a routerLink="/host/check-in">{{ 'access.scan' | translate }}</a> }
   @if (!admin) { <a routerLink="/host/earnings">{{ 'earnings.title' | translate }}</a> }

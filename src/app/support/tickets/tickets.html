@@ -1,6 +1,11 @@
 <main class="support-page" [class.operations]="staff" [attr.dir]="i18n.direction()">
   <h1>{{ (staff ? 'support.desk' : 'support.title') | translate }}</h1>
-  @if (!staff) { <a routerLink="/support/disputes">{{ 'dispute.incoming' | translate }}</a> }
+  @if (!staff && !id()) {
+    <nav class="support-links" [attr.aria-label]="'nav.messages' | translate">
+      <a routerLink="/offers">{{ 'offers.title' | translate }}</a>
+      <a routerLink="/support/disputes">{{ 'dispute.incoming' | translate }}</a>
+    </nav>
+  }
   @if (id()) { <a [routerLink]="path">{{ 'support.back' | translate }}</a> }
   @if (fetching()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
   @if (loadError()) {
@@ -14,7 +19,7 @@
         @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
         <h2>{{ item.subject }}</h2>
         <p>{{ ('support.category.' + item.category) | translate }} · {{ ('support.status.' + item.status) | translate }}</p>
-        @if (item.bookingId) { <p>{{ 'booking.reference' | translate }} @if (staff) { <a [routerLink]="['/admin/bookings', item.bookingId]"><bdi>{{ item.bookingId }}</bdi></a> } @else { <bdi>{{ item.bookingId }}</bdi> }</p> }
+        @if (item.bookingId) { <p>{{ 'booking.reference' | translate }} @if (administer()) { <a [routerLink]="['/admin/bookings', item.bookingId]"><bdi>{{ item.bookingId }}</bdi></a> } @else { <bdi>{{ item.bookingId }}</bdi> }</p> }
         @if (item.assigned) { <p>{{ (staff && item.assignedToCaller ? 'support.assignedSelf' : 'support.assigned') | translate }}</p> }
         @if (staff && ((!item.assigned && item.status === 'Open') || item.assignedToCaller || (item.assigned && administer()))) {
           <button type="button" [disabled]="busy()" (click)="assign(item)">{{ (item.assigned ? 'support.unassign' : 'support.assign') | translate }}</button>
@@ -69,7 +74,7 @@
           </form>
         }
       </section>
-      <section>
+      <section class="conversation">
         <h2>{{ 'support.conversation' | translate }}</h2>
         @if (older()) { <button type="button" [disabled]="busy()" (click)="loadOlder()">{{ 'offers.older' | translate }}</button> }
         <ol role="log">
@@ -82,8 +87,8 @@
           }
         </ol>
         @if (item.status === 'Open') {
-          <form (submit)="reply($event)">
-            <label>{{ 'offers.message' | translate }} <textarea name="reply" maxlength="2000" required></textarea></label>
+          <form class="reply-form" (submit)="reply($event)">
+            <label>{{ 'offers.message' | translate }} <textarea name="reply" rows="2" maxlength="2000" required></textarea></label>
             <button type="submit" [disabled]="busy()">{{ 'offers.send' | translate }}</button>
           </form>
         }
@@ -117,7 +122,7 @@
       </label>
       @if (!fetching() && !loadError()) {
         @for (item of tickets(); track item.id) {
-          <article>
+          <article class="ticket-row">
             <a [routerLink]="path" [queryParams]="{ ticket: item.id }">{{ item.subject }}</a>
             <p>{{ ('support.category.' + item.category) | translate }} · {{ ('support.status.' + item.status) | translate }}</p>
           </article>

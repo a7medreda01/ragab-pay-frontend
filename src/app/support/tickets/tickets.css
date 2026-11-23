@@ -82,3 +82,17 @@
   .support-page form > button[type="submit"] { width: 100%; }
   .support-page li { max-width: 94%; }
 }
+
+.support-links { display:flex; flex-wrap:wrap; gap:.45rem; }
+.support-links a { display:inline-flex; min-height:44px; align-items:center; padding:.4rem .7rem; border:1px solid var(--line); border-radius:9px; color:var(--blue); text-decoration:none; }
+.support-page .conversation { background:#f7fbff; }
+.support-page .conversation ol { margin-block:.75rem; }
+.support-page .conversation li { background:white; border:1px solid #e1eaf2; }
+.support-page .conversation li.mine { background:#e0effd; border-color:#cfe3f7; }
+.support-page .conversation li small { color:var(--muted); font-size:.72rem; }
+.support-page .reply-form { max-width:none; gap:.6rem; padding-block-start:.65rem; border-block-start:1px solid var(--line); }
+.support-page .reply-form textarea { min-height:70px; }
+.support-page .ticket-row { position:relative; margin-block:.55rem; padding:.75rem; box-shadow:none; }
+.support-page .ticket-row p { margin:.25rem 0 0; font-size:.78rem; }
+.support-page .ticket-row a { color:var(--navy); text-decoration:none; }
+.support-page .ticket-row a::after { content:""; position:absolute; inset:0; }

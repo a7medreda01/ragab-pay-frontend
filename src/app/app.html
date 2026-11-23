@@ -48,7 +48,8 @@
           @if (auth.user()) {
             <a routerLink="/account">{{ 'account.profile' | translate }}</a>
             <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
-            <a routerLink="/offers">{{ 'nav.messages' | translate }}</a>
+            <a routerLink="/support">{{ 'support.title' | translate }}</a>
+            <a routerLink="/offers">{{ 'offers.title' | translate }}</a>
           } @else {
             <a routerLink="/account/login">{{ 'account.login' | translate }}</a>
             <a routerLink="/account/register">{{ 'account.register' | translate }}</a>
@@ -120,7 +121,7 @@
     <a routerLink="/trips" routerLinkActive="current" ariaCurrentWhenActive="page">
       <app-icon name="trips" /><span>{{ 'nav.trips' | translate }}</span>
     </a>
-    <a routerLink="/offers" routerLinkActive="current" ariaCurrentWhenActive="page">
+    <a routerLink="/support" routerLinkActive="current" ariaCurrentWhenActive="page">
       <app-icon name="messages" /><span>{{ 'nav.messages' | translate }}</span>
     </a>
   }
