@@ -88,3 +88,12 @@
   .search-submit:active, .search-compact:active { transform:scale(.97); }
 }
 @keyframes search-in { from { opacity:.65; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
+:host-context(.discovery-scrolled) .search-expanded .search-close {
+  position:relative;
+  inline-size:36px;
+  block-size:36px;
+  min-height:36px;
+  padding:0;
+  font-size:.95rem;
+}
+.search-close::before { content:""; position:absolute; inset:-4px; border-radius:50%; }

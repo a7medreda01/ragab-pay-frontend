@@ -36,7 +36,7 @@
         </label>
         <button class="search-submit" type="submit" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate"><app-icon name="search" /></button>
       </form>
-      @if (searchExpanded()) { <button class="search-close" type="button" (click)="closeSearch(); collapsedSearch.focus()"><app-icon name="close" />{{ 'host.cancel' | translate }}</button> }
+      @if (searchExpanded()) { <button class="search-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="closeSearch(); collapsedSearch.focus()"><app-icon name="close" /></button> }
     </div>
   </section>
 
