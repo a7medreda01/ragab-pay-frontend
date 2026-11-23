@@ -40,6 +40,7 @@ export const routes: Routes = [
   { path: 'stay/:id', loadComponent: () => import('./catalog/listing-detail/listing-detail').then(module => module.ListingDetail) },
   { path: 'assistant', loadComponent: () => import('./assistant/assistant').then(module => module.AssistantPage) },
   { path: 'trips', loadComponent: () => import('./trips/trips').then(module => module.Trips) },
+  { path: 'checkout/stays/:id', canActivate: [authenticatedGuard], loadComponent: () => import('./payments/stay-checkout/stay-checkout').then(m => m.StayCheckout) },
   { path: 'trips/:id/review', canActivate: [authenticatedGuard], loadComponent: () => import('./catalog/reviews/guest-review').then(module => module.GuestReview) },
   { path: 'favorites', canActivate: [authenticatedGuard], loadComponent: () => import('./catalog/favorites-page').then(module => module.FavoritesPage) },
   { path: 'support/desk', canActivate: [roleGuard], data: { role: 'Support', staff: true }, loadComponent: () => import('./support/tickets/tickets').then(module => module.Tickets) },

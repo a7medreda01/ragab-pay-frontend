@@ -1,0 +1,53 @@
+<main class="checkout-page">
+  <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
+  <h1>{{ (capabilities()?.simulation ? 'demoCheckout.title' : 'demoCheckout.checkout') | translate }}</h1>
+  @if (loading()) {
+    <p role="status">{{ 'account.working' | translate }}</p>
+  } @else if (failed()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
+  } @else if (booking(); as row) {
+    @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
+    <div class="checkout-grid">
+      <section>
+        <h2>{{ 'adminBooking.summary' | translate }}</h2>
+        <dl>
+          <div><dt>{{ 'booking.checkIn' | translate }}</dt><dd><bdi>{{ row.checkIn }}</bdi></dd></div>
+          <div><dt>{{ 'booking.checkOut' | translate }}</dt><dd><bdi>{{ row.checkOut }}</bdi></dd></div>
+          <div><dt>{{ 'booking.guests' | translate }}</dt><dd>{{ row.guests }}</dd></div>
+          @if (row.quote; as quote) {
+            <div><dt>{{ 'booking.subtotal' | translate }}</dt><dd>{{ quote.subtotal | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
+            <div><dt>{{ 'booking.serviceFee' | translate }}</dt><dd>{{ quote.serviceFee | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
+            @if (quote.discount > 0) {
+              <div><dt>{{ 'booking.discount' | translate }}</dt><dd>−{{ quote.discount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
+            }
+          }
+          <div class="total"><dt>{{ 'booking.total' | translate }}</dt><dd>{{ row.total | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
+        </dl>
+        <small>{{ 'booking.reference' | translate }} <bdi>{{ row.id }}</bdi></small>
+      </section>
+      <section aria-live="polite">
+        @if (row.status === 'Confirmed') {
+          <span class="success-icon"><app-icon name="check" /></span>
+          <h2>{{ 'demoCheckout.success' | translate }}</h2>
+          <a class="checkout-button" routerLink="/trips">{{ 'nav.trips' | translate }}</a>
+        } @else if (row.status !== 'Held') {
+          <h2>{{ ('trips.status.' + row.status) | translate }}</h2>
+          <a [routerLink]="['/stay', row.listingId]">{{ 'trips.viewStay' | translate }}</a>
+        } @else if (capabilities()?.simulation) {
+          <span class="demo-badge">{{ 'demoCheckout.badge' | translate }}</span>
+          <h2>{{ 'demoCheckout.method' | translate }}</h2>
+          <p>{{ 'demoCheckout.hint' | translate }}</p>
+          @if (paymentError()) { <p role="alert">{{ 'payments.error' | translate }}</p> }
+          <button class="checkout-button" type="button" [disabled]="busy()" (click)="confirm()">{{ (busy() ? 'account.working' : 'demoCheckout.confirm') | translate }}</button>
+        } @else if (capabilities()?.paymob) {
+          <app-checkout-actions [bookingId]="row.id" (confirmed)="load()" />
+        } @else if (capabilities()) {
+          <p>{{ 'demoCheckout.unavailable' | translate }}</p>
+        } @else {
+          <p role="status">{{ 'account.working' | translate }}</p>
+        }
+      </section>
+    </div>
+  }
+</main>

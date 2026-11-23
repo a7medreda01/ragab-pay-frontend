@@ -23,6 +23,7 @@ export class BookingApi {
       headers: { 'Idempotency-Key': key, 'Expected-Total': total.toFixed(2) },
     });
   }
+  get(id: string) { return this.http.get<BookingReceipt>(this.url + '/' + encodeURIComponent(id)); }
   list(offset: number, limit: number) {
     return this.http.get<BookingReceipt[]>(this.url, { params: { offset, limit } });
   }

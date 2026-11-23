@@ -6,7 +6,7 @@
     <p>{{ (booking.status === 'Held' ? 'booking.pendingConfirmation' : 'trips.status.' + booking.status) | translate }}</p>
     <p>{{ 'booking.total' | translate }} {{ booking.total | currency:'EGP':symbol:'1.2-2':locale }}</p>
     <p>{{ 'booking.reference' | translate }} <bdi>{{ booking.id }}</bdi></p>
-    @if (booking.status === 'Held') { <app-checkout-actions [bookingId]="booking.id" (confirmed)="openTrips()" /> }
+    @if (booking.status === 'Held') { <a [routerLink]="['/checkout/stays', booking.id]">{{ 'demoCheckout.checkout' | translate }}</a> }
     <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
   </div>
 } @else {

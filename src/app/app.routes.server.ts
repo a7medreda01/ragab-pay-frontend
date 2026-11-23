@@ -30,6 +30,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'support/disputes', renderMode: RenderMode.Client },
   { path: 'support', renderMode: RenderMode.Client },
   { path: 'favorites', renderMode: RenderMode.Client },
+  { path: 'checkout/stays/:id', renderMode: RenderMode.Client },
   { path: 'trips/:id/review', renderMode: RenderMode.Client },
   { path: 'finance/refunds', renderMode: RenderMode.Client },
   { path: 'finance/payments', renderMode: RenderMode.Client },

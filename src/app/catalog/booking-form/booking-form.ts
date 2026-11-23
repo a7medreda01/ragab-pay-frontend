@@ -10,12 +10,11 @@ import { NegotiationApi } from '../../core/bookings/negotiation-api';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Listing } from '../listing';
-import { CheckoutActions } from '../../payments/checkout-actions/checkout-actions';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-booking-form',
-  imports: [CurrencyPipe, RouterLink, TranslatePipe, DatePicker, CheckoutActions],
+  imports: [CurrencyPipe, RouterLink, TranslatePipe, DatePicker],
   templateUrl: './booking-form.html',
   styleUrl: './booking-form.css',
 })
@@ -89,7 +88,11 @@ export class BookingForm {
     this.saving.set(true);
     this.error.set('');
     this.api.reserve(this.attempt.stay, this.attempt.key, price.total).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: receipt => { this.receipt.set(receipt); this.saving.set(false); },
+      next: receipt => {
+        this.receipt.set(receipt);
+        this.saving.set(false);
+        if (receipt.status === 'Held') void this.router.navigate(['/checkout/stays', receipt.id]);
+      },
       error: (error: HttpErrorResponse) => {
         if (error.status === 412) {
           this.quote.set(null);
@@ -102,5 +105,4 @@ export class BookingForm {
     });
   }
 
-  protected openTrips(): void { void this.router.navigate(['/trips']); }
 }
