@@ -4,6 +4,15 @@
     <h1>{{ 'admin.title' | translate }}</h1>
     <p>{{ 'admin.workspaceHint' | translate }}</p>
   </header>
+  <div class="admin-metric">
+    <div><a routerLink="/admin/reports">{{ 'reports.title' | translate }}</a>
+    <p><bdi>{{ from }} — {{ through }}</bdi> · UTC</p></div>
+    @if (overview() !== null) {
+      <div><span>{{ 'admin.overviewBookings' | translate }}</span><strong>{{ overview() }}</strong></div>
+    } @else if (failed()) {
+      <div role="status">{{ 'state.error' | translate }} <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button></div>
+    } @else { <span role="status">{{ 'admin.overviewLoading' | translate }}</span> }
+  </div>
   <section aria-labelledby="admin-ops">
     <h2 id="admin-ops">{{ 'admin.operationsGroup' | translate }}</h2>
     <nav aria-label="{{ 'admin.operationsGroup' | translate }}">

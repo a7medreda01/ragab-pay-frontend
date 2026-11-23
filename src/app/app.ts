@@ -21,6 +21,8 @@ export class App {
   protected readonly compactNav = signal(false);
   protected readonly exactPath = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' } as const;
   protected readonly exactFilters = { ...this.exactPath, queryParams: 'exact' } as const;
+  protected readonly adminMenu = signal(false);
+  protected isAdminPath(): boolean { return this.auth.hasRole('Admin') && /^\/admin(?:[/?#]|$)/.test(this.router.url); }
   protected showAdminWorkspace(): boolean {
     const path = this.router.url.split('?')[0];
     return this.auth.hasRole('Admin') && (path.startsWith('/admin') || path.startsWith('/finance') || path.startsWith('/support/desk'));

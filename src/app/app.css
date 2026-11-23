@@ -76,3 +76,16 @@
   .mobile-nav.compact a { min-height: 45px; }
   .mobile-nav.compact span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+.admin-menu-toggle { display: none; }
+.admin-header .desktop-nav { display: none; }
+.admin-header .top { display: flex; justify-content: space-between; min-height: 62px; }
+.admin-redesign .admin-sidebar { height: calc(100dvh - 62px); }
+@media (max-width: 760px) {
+  .admin-header .admin-menu-toggle { display: inline-flex; }
+  .admin-redesign { display: block; }
+  .admin-redesign .admin-sidebar { display: none; width: 100%; height: auto; max-height: 65dvh; position: static; }
+  .admin-redesign.menu-open .admin-sidebar { display: block; }
+  .admin-redesign .admin-sidebar span, .admin-redesign .sidebar-caption { display: revert; }
+  .admin-redesign .admin-sidebar a { justify-content: start; }
+}
