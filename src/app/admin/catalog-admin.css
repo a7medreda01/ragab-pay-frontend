@@ -38,3 +38,15 @@ nav { display:flex; gap:.5rem; margin-block:1rem; }
 .catalog-tools :is(input, select) { min-height:44px; border:1px solid var(--line); border-radius:8px; padding:.5rem; font:inherit; }
 .catalog-tools input { flex:1 1 14rem; min-width:0; }
 .catalog-admin nav { align-items:center; }
+@media(max-width:720px) {
+  .catalog-rows { display:grid; gap:.65rem; border:0; background:transparent; }
+  .catalog-rows article, .catalog-rows article + article {
+    grid-template-columns:64px minmax(0,1fr) auto; gap:.45rem .65rem;
+    border:1px solid var(--line); border-radius:13px; background:var(--surface); padding:.75rem;
+  }
+  .catalog-rows .thumbnail { grid-row:span 2; }
+  .catalog-rows h2 { font-size:.95rem; }
+  .catalog-rows p { font-size:.77rem; }
+  .catalog-rows strong { grid-column:2; font-size:.83rem; }
+  .catalog-rows .manage { grid-column:3; font-size:.75rem; }
+}

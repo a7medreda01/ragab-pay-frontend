@@ -81,11 +81,23 @@
 .admin-header .desktop-nav { display: none; }
 .admin-header .top { display: flex; justify-content: space-between; min-height: 62px; }
 .admin-redesign .admin-sidebar { height: calc(100dvh - 62px); }
-@media (max-width: 760px) {
-  .admin-header .admin-menu-toggle { display: inline-flex; }
-  .admin-redesign { display: block; }
-  .admin-redesign .admin-sidebar { display: none; width: 100%; height: auto; max-height: 65dvh; position: static; }
-  .admin-redesign.menu-open .admin-sidebar { display: block; }
-  .admin-redesign .admin-sidebar span, .admin-redesign .sidebar-caption { display: revert; }
-  .admin-redesign .admin-sidebar a { justify-content: start; }
+ .admin-scrim, .admin-drawer-close { display:none; }
+.admin-drawer-logout { margin:.9rem .7rem; padding:.55rem .75rem; min-height:44px; color:var(--blue); background:var(--surface); border:1px solid var(--line); border-radius:8px; }
+@media (max-width:760px) {
+  .admin-header .admin-menu-toggle { display:inline-flex; width:44px; justify-content:center; }
+  .admin-redesign { display:block; }
+  .admin-redesign .admin-sidebar {
+    position:fixed; z-index:22; inset-block:0; inset-inline-start:0; box-sizing:border-box;
+    width:min(86vw, 320px); height:100dvh; max-height:none; padding:1rem 1rem 2rem;
+    overflow-y:auto; overscroll-behavior:contain; transform:translateX(-105%);
+    visibility:hidden; transition:transform .24s ease, visibility .24s;
+  }
+  :host-context([dir="rtl"]) .admin-redesign .admin-sidebar { transform:translateX(105%); }
+  .admin-redesign.menu-open .admin-sidebar,
+  :host-context([dir="rtl"]) .admin-redesign.menu-open .admin-sidebar { transform:translateX(0); visibility:visible; }
+  .admin-redesign .admin-sidebar a span, .admin-redesign .sidebar-caption { display:block; }
+  .admin-redesign .admin-sidebar a { justify-content:flex-start; }
+  .admin-redesign.menu-open .admin-scrim { display:block; position:fixed; inset:0; z-index:21; background:#102b44a6; }
+  .admin-drawer-close { display:grid; place-items:center; width:44px; height:44px; margin-inline-start:auto; margin-block-end:.5rem; border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--navy); }
 }
+@media(prefers-reduced-motion:reduce) { .admin-redesign .admin-sidebar { transition:none; } }

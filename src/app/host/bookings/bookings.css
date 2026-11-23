@@ -79,3 +79,21 @@ bdi { overflow-wrap: anywhere; }
 .ledger-table th a::after { content:""; position:absolute; inset:0; }
 .ledger-table th a:focus-visible::after { outline:2px solid var(--blue); outline-offset:-2px; }
 .ledger-table .ledger-state button { position:relative; z-index:1; }
+@media (max-width:760px) {
+  .booking-ledger { width:calc(100% - 1.25rem); }
+  .ledger-surface { border:0; background:transparent; }
+  .ledger-tools { background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-block-end:.8rem; padding:.7rem; gap:.55rem; }
+  .ledger-period { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ledger-period button { padding:.35rem .2rem; font-size:.73rem; line-height:1.35; }
+  .ledger-tools form { flex-basis:100%; }
+  .ledger-tools input { width:100%; }
+  .ledger-table tbody { display:grid; gap:.65rem; }
+  .ledger-table tr { border:1px solid var(--line); border-radius:14px; background:var(--surface); padding:.8rem; gap:.65rem .35rem; }
+  .ledger-table th[scope="row"] { padding-block-end:.15rem; }
+  .ledger-table th a { font-size:.97rem; font-weight:750; }
+  .ledger-table th small { margin-block-start:.25rem; color:var(--muted); font-size:.67rem; }
+  .ledger-table td:not(.ledger-state) { padding:.45rem .35rem; border-radius:8px; background:#f2f6f9; }
+  .ledger-table td:not(.ledger-state) bdi { white-space:nowrap; }
+  .ledger-table .ledger-state { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+  .ledger-table .ledger-state button { margin:0; }
+}

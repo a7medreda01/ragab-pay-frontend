@@ -1,4 +1,4 @@
-<header class="header" [class.admin-header]="isAdminPath()">
+<header class="header" [class.admin-header]="showAdminWorkspace()">
   <div class="top">
     <a class="brand" routerLink="/" aria-label="Ragab Pay">
       <img src="assets/logo.png" alt="" width="122" height="60" fetchpriority="low">
@@ -23,12 +23,18 @@
     </nav>
 
     <div class="tools">
-      @if (isAdminPath()) { <button class="language-toggle admin-menu-toggle" type="button" (click)="adminMenu.set(!adminMenu())" [attr.aria-expanded]="adminMenu()" aria-controls="admin-navigation">{{ 'admin.workspace' | translate }}</button> }
       @if (auth.hasRole('Host')) { <a class="host-link" routerLink="/host">{{ 'nav.hosting' | translate }}</a> }
       <button class="language-toggle" type="button"
         [attr.aria-label]="('language.switch' | translate) + ' · ' + ('language.next' | translate)" (click)="toggleLanguage()">
         {{ 'language.next' | translate }}
       </button>
+      @if (showAdminWorkspace()) {
+        <button id="admin-navigation-toggle" class="language-toggle admin-menu-toggle" type="button"
+          (click)="toggleAdminMenu()" [attr.aria-expanded]="adminMenu()" aria-controls="admin-navigation"
+          [attr.aria-label]="'admin.workspace' | translate">
+          <app-icon name="menu" />
+        </button>
+      } @else {
       <details class="account-menu" #menu (keydown.escape)="menu.open = false; menuButton.focus()">
         <summary #menuButton [attr.aria-label]="'nav.menu' | translate">
           <app-icon name="menu" />
@@ -48,13 +54,17 @@
           @if (auth.user()) { <button type="button" (click)="logout()">{{ 'account.logout' | translate }}</button> }
         </div>
       </details>
+      }
     </div>
   </div>
 </header>
 
 @if (showAdminWorkspace()) {
-  <div class="admin-shell" [class.admin-redesign]="isAdminPath()" [class.menu-open]="adminMenu()" (keydown.escape)="adminMenu.set(false)">
-    <aside class="admin-sidebar" id="admin-navigation" (click)="adminMenu.set(false)">
+  <div class="admin-shell admin-redesign" [class.menu-open]="adminMenu()" (keydown.escape)="closeAdminMenu(true)">
+    <div class="admin-scrim" aria-hidden="true" (click)="closeAdminMenu(true)"></div>
+    <aside class="admin-sidebar" id="admin-navigation" (keydown.tab)="keepDrawerFocus($event)" [attr.aria-label]="'admin.workspace' | translate">
+      <button id="admin-navigation-close" class="admin-drawer-close" type="button" (click)="closeAdminMenu(true)" [attr.aria-label]="'host.cancel' | translate"><app-icon name="close" /></button>
+      <div (click)="closeAdminMenu()">
       <a class="sidebar-home" routerLink="/admin" routerLinkActive="current" [routerLinkActiveOptions]="exactPath" [attr.aria-label]="'admin.title' | translate" [title]="'admin.title' | translate">
         <app-icon name="home" /><span>{{ 'admin.title' | translate }}</span>
       </a>
@@ -81,8 +91,10 @@
         <a routerLink="/finance/corporate" routerLinkActive="current" [attr.aria-label]="'corporate.title' | translate" [title]="'corporate.title' | translate"><app-icon name="city" /><span>{{ 'corporate.title' | translate }}</span></a>
         <a routerLink="/finance/disputes" routerLinkActive="current" [attr.aria-label]="'dispute.settlements' | translate" [title]="'dispute.settlements' | translate"><app-icon name="ticket" /><span>{{ 'dispute.settlements' | translate }}</span></a>
       </nav>
+      </div>
+      <button type="button" class="admin-drawer-logout" (click)="closeAdminMenu(); logout()">{{ 'account.logout' | translate }}</button>
     </aside>
-    <div class="admin-content"><router-outlet /></div>
+    <div class="admin-content" [attr.inert]="adminMenu() ? '' : null"><router-outlet /></div>
   </div>
 } @else {
   <router-outlet />

@@ -22,7 +22,31 @@ export class App {
   protected readonly exactPath = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' } as const;
   protected readonly exactFilters = { ...this.exactPath, queryParams: 'exact' } as const;
   protected readonly adminMenu = signal(false);
-  protected isAdminPath(): boolean { return this.auth.hasRole('Admin') && /^\/admin(?:[/?#]|$)/.test(this.router.url); }
+
+  protected toggleAdminMenu(): void {
+    if (this.adminMenu()) { this.closeAdminMenu(true); return; }
+    this.adminMenu.set(true);
+    requestAnimationFrame(() => document.getElementById('admin-navigation-close')?.focus());
+  }
+
+  protected keepDrawerFocus(event: Event): void {
+    if (!this.adminMenu() || !(event instanceof KeyboardEvent)) return;
+    const drawer = event.currentTarget as HTMLElement;
+    const links = drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+    const first = links.item(0);
+    const last = links.item(links.length - 1);
+    const boundary = event.shiftKey ? first : last;
+    if (event.target === boundary) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  }
+
+  protected closeAdminMenu(restoreFocus = false): void {
+    if (!this.adminMenu()) return;
+    this.adminMenu.set(false);
+    if (restoreFocus) requestAnimationFrame(() => document.getElementById('admin-navigation-toggle')?.focus());
+  }
   protected showAdminWorkspace(): boolean {
     const path = this.router.url.split('?')[0];
     return this.auth.hasRole('Admin') && (path.startsWith('/admin') || path.startsWith('/finance') || path.startsWith('/support/desk'));
@@ -31,6 +55,10 @@ export class App {
   constructor() {
     afterNextRender(() => {
       this.i18n.refresh();
+      const compactAdmin = matchMedia('(max-width: 760px)');
+      const closeWideMenu = () => { if (!compactAdmin.matches) this.closeAdminMenu(); };
+      compactAdmin.addEventListener('change', closeWideMenu);
+      this.destroy.onDestroy(() => compactAdmin.removeEventListener('change', closeWideMenu));
       if (this.auth.hasSessionHint()) void this.auth.ensureSession();
       const updateNav = () => {
         const y = window.scrollY;
