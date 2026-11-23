@@ -27,6 +27,7 @@
           <label for="account-first-name">{{ 'account.firstName' | translate }}<input id="account-first-name" name="firstName" [(ngModel)]="firstName" required maxlength="100" autocomplete="given-name"></label>
           <label for="account-last-name">{{ 'account.lastName' | translate }}<input id="account-last-name" name="lastName" [(ngModel)]="lastName" required maxlength="100" autocomplete="family-name"></label>
         </div>
+        <label for="account-phone">{{ 'account.optionalPhone' | translate }}<input id="account-phone" type="tel" name="phone" [(ngModel)]="phone" maxlength="40" autocomplete="tel" dir="ltr"></label>
       }
       <label for="account-email">{{ 'account.email' | translate }}<input id="account-email" type="email" name="email" [(ngModel)]="email" required maxlength="254" autocomplete="email" dir="ltr"></label>
       @if (!registering()) { <a class="forgot-link" routerLink="/account/forgot-password">{{ 'account.forgotPassword' | translate }}</a> }

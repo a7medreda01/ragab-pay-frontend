@@ -18,6 +18,7 @@ export class AccountPage {
   protected password = '';
   protected firstName = '';
   protected lastName = '';
+  protected phone = '';
 
   constructor() { this.registering.set(this.route.snapshot.data['register'] === true); }
 
@@ -25,7 +26,7 @@ export class AccountPage {
   async submit(): Promise<void> {
     this.busy.set(true); this.error.set('');
     try {
-      if (this.registering()) await this.auth.register({ firstName: this.firstName, lastName: this.lastName, email: this.email, password: this.password, preferredLanguage: this.i18n.language() });
+      if (this.registering()) await this.auth.register({ firstName: this.firstName, lastName: this.lastName, email: this.email, password: this.password, preferredLanguage: this.i18n.language(), phone: this.phone.trim() || undefined });
       else await this.auth.login(this.email, this.password);
       const destination = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
       await this.router.navigateByUrl(destination.startsWith('/') && !destination.startsWith('//') ? destination : '/');

@@ -18,4 +18,13 @@ bdi { overflow-wrap: anywhere; }
 .sign-in-form { margin: 0; padding: 0; border: 0; }
 .sign-in-form [role=alert] { margin: 0; color: #a01631; }
 .sign-in-link { display: inline-block; margin-block-start: 12px; font-size: .82rem; text-decoration: none; }
+.price-dialog { width: min(440px, calc(100% - 32px)); }
+.price-lines { margin-block-start: 14px; }
+.price-lines > p:not(:last-child), .price-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.price-dialog .price-lines > p { margin: 0; padding-block: 9px; }
+.price-total { border-block-start: 1px solid var(--line); color: var(--ink) !important; font-weight: 750; }
+.price-lines > button { width: 100%; margin-block-start: 10px; }
+@media (max-width: 560px) {
+  .price-dialog { --dialog-entry-distance: 100%; inset: auto 0 0; margin: 0; width: 100%; max-width: none; padding-block-end: max(22px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+}
 @media (max-width: 360px) { .dates { grid-template-columns: 1fr; } }

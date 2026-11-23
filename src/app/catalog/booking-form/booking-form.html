@@ -10,7 +10,7 @@
     <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
   </div>
 } @else {
-  <form (submit)="book($event, signInPrompt)" (input)="clearQuote()">
+  <form (submit)="book($event, priceDialog)" (input)="clearQuote()">
     <fieldset [disabled]="saving()">
       <legend>{{ 'booking.requestStay' | translate }}</legend>
       <div class="dates">
@@ -21,23 +21,29 @@
       </div>
       <label>{{ 'booking.guests' | translate }} <input type="number" name="guests" min="1" [max]="listing().guests" value="1" required></label>
       <label>{{ 'booking.coupon' | translate }} <input name="couponCode" maxlength="30" autocomplete="off" dir="ltr"></label>
-      <button type="submit">{{ (saving() ? 'booking.sending' : 'booking.submit') | translate }}</button>
+      <button type="submit">{{ (saving() ? 'booking.sending' : 'booking.quote') | translate }}</button>
     </fieldset>
   </form>
+  @if (error()) { <p role="alert">{{ error() | translate }}</p> }
+}
+<dialog #priceDialog class="sign-in-prompt price-dialog" [attr.aria-label]="'booking.priceBreakdown' | translate">
+  <button class="sign-in-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="priceDialog.close()"><app-icon name="close" /></button>
+  <span class="sign-in-icon"><app-icon name="ticket" /></span>
+  <h3>{{ 'booking.priceBreakdown' | translate }}</h3>
   @if (quote(); as price) {
-    <div role="status">
-      <p>{{ 'booking.subtotal' | translate }} {{ price.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</p>
-      <p>{{ 'booking.serviceFee' | translate }} {{ price.serviceFee | currency:'EGP':symbol:'1.2-2':locale }}</p>
+    <div class="price-lines">
+      <p><span>{{ 'booking.subtotal' | translate }}</span><bdi>{{ price.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
+      <p><span>{{ 'booking.serviceFee' | translate }}</span><bdi>{{ price.serviceFee | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
       @if (price.discount > 0) {
-        <p>{{ 'booking.discount' | translate }} −{{ price.discount | currency:'EGP':symbol:'1.2-2':locale }}</p>
+        <p><span>{{ 'booking.discount' | translate }}</span><bdi>−{{ price.discount | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
       }
-      <p><strong>{{ 'booking.total' | translate }} {{ price.total | currency:'EGP':symbol:'1.2-2':locale }}</strong></p>
+      <p class="price-total"><strong>{{ 'booking.total' | translate }}</strong><bdi>{{ price.total | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
       @if (!price.available) {
         <p>{{ 'booking.datesUnavailable' | translate }}</p>
       } @else if (!auth.user()) {
         <button class="sign-in-trigger" type="button" (click)="signInPrompt.showModal()">{{ 'booking.signInToBook' | translate }}</button>
       } @else {
-        <button class="sign-in-trigger" type="button" [disabled]="saving()" (click)="reserve()">{{ 'booking.submit' | translate }}</button>
+        <button class="sign-in-trigger" type="button" [disabled]="saving()" (click)="reserve(priceDialog)">{{ 'booking.submit' | translate }}</button>
         @if (negotiable()) {
           <form (submit)="createOffer($event, proposed.value)">
             <label>{{ 'offers.amount' | translate }} <input #proposed type="number" min="1" max="30000000" step="0.01" required></label>
@@ -48,7 +54,7 @@
     </div>
   }
   @if (error()) { <p role="alert">{{ error() | translate }}</p> }
-}
+</dialog>
 <dialog #signInPrompt class="sign-in-prompt" [attr.aria-label]="'booking.signInToBook' | translate">
   <button class="sign-in-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="signInPrompt.close()">
     <app-icon name="close" />

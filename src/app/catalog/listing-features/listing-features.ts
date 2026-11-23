@@ -29,12 +29,12 @@ const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = {
           </li>
         }
         @if (item.bedrooms === 0) {
-          <li>{{ 'listing.studio' | translate }}</li>
+          <li><app-icon name="bedroom" />{{ 'listing.studio' | translate }}</li>
         } @else if (item.bedrooms != null) {
-          <li>{{ 'listing.bedrooms' | translate:{ count: item.bedrooms } }}</li>
+          <li><app-icon name="bedroom" />{{ 'listing.bedrooms' | translate:{ count: item.bedrooms } }}</li>
         }
-        @if (item.beds != null) { <li>{{ 'listing.beds' | translate:{ count: item.beds } }}</li> }
-        @if (item.bathrooms != null) { <li>{{ 'listing.bathrooms' | translate:{ count: item.bathrooms } }}</li> }
+        @if (item.beds != null) { <li><app-icon name="bed" />{{ 'listing.beds' | translate:{ count: item.beds } }}</li> }
+        @if (item.bathrooms != null) { <li><app-icon name="bath" />{{ 'listing.bathrooms' | translate:{ count: item.bathrooms } }}</li> }
       </ul>
     }
     @if (visibleAmenities().length) {

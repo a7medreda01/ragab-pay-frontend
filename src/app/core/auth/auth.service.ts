@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 export interface AuthUser { userId: string; email: string; firstName: string; lastName: string; roles: string[]; accessToken: string; accessTokenExpiresAtUtc: string; }
-export interface RegisterInput { firstName: string; lastName: string; email: string; password: string; preferredLanguage: 'ar' | 'en'; }
+export interface RegisterInput { firstName: string; lastName: string; email: string; password: string; preferredLanguage: 'ar' | 'en'; phone?: string; }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -30,15 +30,24 @@ export class AuthService {
   }
 
   ensureSession(): Promise<boolean> {
-    if (this.current()) return Promise.resolve(true);
+    const user = this.current();
+    if (user && Date.parse(user.accessTokenExpiresAtUtc) > Date.now() + 30_000) return Promise.resolve(true);
     return this.refreshSession();
   }
 
   refreshSession(): Promise<boolean> {
     if (this.loggingOut) return Promise.resolve(false);
-    if (!this.refreshWork) this.refreshWork = firstValueFrom(this.http.post<AuthUser>('/api/v1/auth/refresh', {}, { withCredentials: true }))
-      .then(user => { this.accept(user); return true; }).catch(() => { this.clear(); return false; })
-      .finally(() => { this.refreshWork = null; });
+    if (!this.refreshWork) {
+      const refresh = () => firstValueFrom(this.http.post<AuthUser>('/api/v1/auth/refresh', {}, { withCredentials: true }));
+      const locks = globalThis.navigator?.locks;
+      this.refreshWork = Promise.resolve(locks ? locks.request(AuthService.sessionHintKey, refresh) : refresh())
+        .then(user => { this.accept(user); return true; })
+        .catch((error: unknown) => {
+          if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) this.clear();
+          return false;
+        })
+        .finally(() => { this.refreshWork = null; });
+    }
     return this.refreshWork;
   }
 
@@ -56,16 +65,20 @@ export class AuthService {
 
   hasRole(...roles: string[]): boolean { return !!this.current()?.roles.some(role => roles.includes(role)); }
   hasSessionHint(): boolean {
-    try { return globalThis.sessionStorage?.getItem(AuthService.sessionHintKey) === '1'; }
+    try { return globalThis.localStorage?.getItem(AuthService.sessionHintKey) === '1' ||
+      globalThis.sessionStorage?.getItem(AuthService.sessionHintKey) === '1'; }
     catch { return false; }
   }
   private accept(user: AuthUser): AuthUser {
     this.current.set(user); this.accessToken.set(user.accessToken);
-    try { globalThis.sessionStorage?.setItem(AuthService.sessionHintKey, '1'); } catch { /* session restore remains available through protected routes */ }
+    try { globalThis.localStorage?.setItem(AuthService.sessionHintKey, '1'); } catch { /* protected routes can still use the refresh cookie */ }
     return user;
   }
   private clear(): void {
     this.current.set(null); this.accessToken.set(null);
-    try { globalThis.sessionStorage?.removeItem(AuthService.sessionHintKey); } catch { /* ignore blocked storage */ }
+    try {
+      globalThis.localStorage?.removeItem(AuthService.sessionHintKey);
+      globalThis.sessionStorage?.removeItem(AuthService.sessionHintKey);
+    } catch { /* ignore blocked storage */ }
   }
 }

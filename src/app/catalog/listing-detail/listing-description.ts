@@ -17,7 +17,7 @@ const previewLength = 240;
         [attr.aria-label]="'detail.moreAbout' | translate">{{ 'detail.showMore' | translate }}</a>
     }
   `,
-  styles: ['h3{margin:0;font-size:1rem}p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;line-height:1.7;margin:.45rem 0 0}'],
+  styles: [':host{display:block;padding-block-start:12px}h3{margin:0;font-size:1rem}p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;line-height:1.7;margin:.55rem 0 0}'],
 })
 export class ListingDescription {
   readonly listing = input.required<Listing>();

@@ -82,7 +82,7 @@ export class BookingForm {
     }
   }
 
-  protected book(event: SubmitEvent, signInPrompt: HTMLDialogElement): void {
+  protected book(event: SubmitEvent, priceDialog: HTMLDialogElement): void {
     event.preventDefault();
     if (this.saving()) return;
     const form = new FormData(event.currentTarget as HTMLFormElement);
@@ -99,20 +99,20 @@ export class BookingForm {
       next: quote => {
         this.quote.set(quote);
         this.saving.set(false);
-        if (!quote.available) return;
-        if (this.auth.user()) this.reserve(quote);
-        else if (!signInPrompt.open) signInPrompt.showModal();
+        if (!priceDialog.open) priceDialog.showModal();
       },
       error: () => { this.error.set('booking.requestError'); this.saving.set(false); },
     });
   }
 
-  protected reserve(price = this.quote()): void {
+  protected reserve(priceDialog: HTMLDialogElement): void {
+    const price = this.quote();
     if (!this.attempt || !price?.available || !this.auth.user() || this.saving()) return;
     this.saving.set(true);
     this.error.set('');
     this.api.reserve(this.attempt.stay, this.attempt.key, price.total).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: receipt => {
+        priceDialog.close();
         this.receipt.set(receipt);
         this.saving.set(false);
         if (receipt.status === 'Held') void this.router.navigate(['/checkout/stays', receipt.id]);
