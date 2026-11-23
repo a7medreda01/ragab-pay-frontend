@@ -47,7 +47,7 @@ test('the map displays only the selected region and opens clustered pins', async
   const cluster = page.locator('.regional-cluster').first();
   await expect(cluster).toBeVisible();
   await cluster.click();
-  const name = page.locator('.region-pin-options button').first();
+  const name = page.locator('.region-pin-expanded').first();
   const stayName = await name.textContent();
   await name.click();
   const stay = page.getByRole('dialog', { name: stayName! });

@@ -1,6 +1,6 @@
 import { Skeleton } from '../shared/skeleton/skeleton';
 import { DatePicker } from '../core/date-picker/date-picker';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,7 +22,7 @@ interface Estimate { activity: string; slot: string; attendees: number; subtotal
 
 @Component({
   selector: 'app-experiences',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton],
+  imports: [CurrencyPipe, DecimalPipe, NgTemplateOutlet, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experiences.html',
   styleUrls: ['../admin/operations.css', './experiences.css', './experience-detail.css', './experience-reservation.css', './experience-responsive.css'],
@@ -38,6 +38,7 @@ export class Experiences {
   protected readonly mode: 'public' | 'host' | 'admin' = inject(ActivatedRoute).snapshot.data['mode'] ?? 'public';
   protected readonly detailId = inject(ActivatedRoute).snapshot.paramMap.get('id');
   protected readonly selectedExperience = computed(() => this.rows().find(row => row.id === this.detailId));
+  protected readonly preview = signal<Activity | null>(null);
   protected readonly headings = { public: 'experience.title', host: 'experience.host', admin: 'experience.admin' };
   private readonly base = '/api/v1/' + (this.mode === 'public' ? '' : this.mode + '/') + 'experiences';
   protected readonly categories = ['marine', 'safari', 'tour', 'transfer'];
@@ -72,6 +73,22 @@ export class Experiences {
   protected readonly more = signal(false);
 
   constructor() { afterNextRender(() => this.list(0)); }
+
+  protected openPreview(event: MouseEvent, row: Activity, dialog: HTMLDialogElement): void {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.preview.set(row);
+    dialog.showModal();
+    this.schedule(row.id);
+  }
+
+  protected closePreview(): void {
+    this.preview.set(null);
+    this.open.set('');
+    this.slots.set([]);
+    this.estimate.set(null);
+    this.finish(true);
+  }
 
   protected list(offset: number): void {
     this.begin();
@@ -115,7 +132,12 @@ export class Experiences {
     this.slots.set([]);
     this.estimate.set(null);
     this.http.get<Slot[]>(this.base + '/' + id + '/schedule').pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: slots => { this.slots.set(slots); this.finish(true); }, error: () => this.finish(false),
+      next: slots => {
+        if (this.open() !== id) return;
+        this.slots.set(slots);
+        this.finish(true);
+      },
+      error: () => { if (this.open() === id) this.finish(false); },
     });
   }
 
@@ -139,16 +161,17 @@ export class Experiences {
       params: { slot, attendees },
     }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: totals => {
+        if (this.open() !== activity) return;
         this.estimate.set({ activity, slot, attendees, ...totals, key: crypto.randomUUID() });
         this.finish(true);
       },
-      error: () => this.finish(false),
+      error: () => { if (this.open() === activity) this.finish(false); },
     });
   }
 
   protected async reserve(estimate: Estimate): Promise<void> {
     if (!this.auth.user() && !await this.auth.ensureSession()) {
-      await this.router.navigate(['/account/login'], { queryParams: { returnUrl: '/experiences' } });
+      await this.router.navigate(['/account/login'], { queryParams: { returnUrl: '/experiences/' + estimate.activity } });
       return;
     }
     this.begin();

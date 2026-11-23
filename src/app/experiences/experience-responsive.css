@@ -53,3 +53,17 @@
 }
 
 .experience-admin .admin-experience-image { width:min(100%,12rem); aspect-ratio:16/9; object-fit:cover; border-radius:10px; grid-column:1/-1; }
+
+.experience-preview { box-sizing:border-box; width:min(840px, calc(100% - 32px)); max-height:92dvh; padding:0 18px 18px; border:0; border-radius:22px; background:var(--surface); color:var(--ink); overscroll-behavior:contain; }
+.experience-preview::backdrop { background:#14243888; }
+.experience-preview-bar { position:sticky; inset-block-start:0; z-index:3; display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:8px; background:var(--surface); }
+.experience-preview-bar button { display:grid; place-items:center; border-radius:50%; width:44px; min-height:44px; padding:0; background:var(--surface-subtle); color:var(--blue); }
+.experience-preview-bar a { display:flex; align-items:center; gap:5px; min-height:44px; text-decoration:none; }
+.experience-preview .experience-detail-hero, .experience-preview .experience-detail-layout { grid-template-columns:1fr; grid-template-areas:none; }
+.experience-preview .experience-detail-visual, .experience-preview .experience-detail-overview { grid-area:auto; }
+.experience-preview .experience-detail-visual { order:1; }
+.experience-preview .experience-detail-overview { order:2; }
+.experience-preview .experience-booking-panel { position:static; grid-row:1; }
+@media (max-width:700px) {
+  .experience-preview { --dialog-entry-distance:100%; inset:auto 0 0; margin:0; width:100%; max-width:none; max-height:94dvh; border-radius:22px 22px 0 0; padding:0 14px max(16px, env(safe-area-inset-bottom)); }
+}

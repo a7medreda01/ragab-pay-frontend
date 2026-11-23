@@ -145,7 +145,7 @@ export class RegionMap {
     if (this.tiles?.template?.startsWith('https://')) L.tileLayer(this.tiles.template, { noWrap: true }).addTo(map);
     this.markers = L.layerGroup().addTo(map);
     const update = () => this.drawMarkers(L, map, pins);
-    map.on('zoomend', update);
+    map.on('zoomend click', update);
     update();
   }
 
@@ -165,37 +165,57 @@ export class RegionMap {
     for (const { anchor, pins: group } of groups) {
       if (group.length === 1) {
         const pin = group[0];
-        const name = L.DomUtil.create('bdi', 'region-pin-text');
-        name.textContent = pin.name;
-        const icon = L.divIcon({
-          className: pin.id === this.focusId ? 'regional-pin regional-pin-focused region-pin-name' : 'regional-pin region-pin-name',
-          html: name, iconSize: [112, 32],
-        });
-        const marker = L.marker([pin.latitude, pin.longitude], { icon, title: pin.name })
-          .on('click', () => {
-            marker.getElement()?.focus({ preventScroll: true });
-            this.listingRequests.next(pin.id);
-          }).addTo(layer);
-        marker.getElement()?.setAttribute('aria-label', pin.name);
+        this.addPin(L, layer, pin, L.latLng(pin.latitude, pin.longitude));
         continue;
       }
       const title = this.i18n.text('map.cluster').replace('{count}', String(group.length));
       const icon = L.divIcon({ className: 'regional-cluster', html: String(group.length), iconSize: [44, 44] });
-      const options = L.DomUtil.create('div', 'region-pin-options');
-      for (const pin of group) {
-        const button = L.DomUtil.create('button', '', options);
-        button.type = 'button';
-        button.dir = 'auto';
-        button.textContent = pin.name;
-        button.addEventListener('click', () => {
-          button.focus({ preventScroll: true });
-          this.listingRequests.next(pin.id);
+      const center = map.unproject(anchor);
+      const marker = L.marker(center, { icon, title }).addTo(layer);
+      marker.on('click', () => {
+        this.drawMarkers(L, map, pins);
+        // Remove the rebuilt cluster, leaving the other groups on the map.
+        layer.eachLayer(item => {
+          if (item instanceof L.Marker && item.getLatLng().equals(center) &&
+              item.getElement()?.classList.contains('regional-cluster')) layer.removeLayer(item);
         });
-      }
-      const marker = L.marker(map.unproject(anchor), { icon, title })
-        .bindPopup(options, { maxWidth: 235, maxHeight: 180 }).addTo(layer);
+        const origin = map.latLngToContainerPoint(center);
+        const size = map.getSize();
+        const columns = Math.min(group.length, Math.max(1, Math.floor((size.x - 16) / 124)));
+        const rows = Math.ceil(group.length / columns);
+        const width = (columns - 1) * 124;
+        const height = (rows - 1) * 42;
+        const left = Math.max(62, Math.min(origin.x - width / 2, size.x - 62 - width));
+        const top = Math.max(23, Math.min(origin.y - height / 2, size.y - 23 - height));
+        group.forEach((pin, index) => {
+          const point = L.point(left + index % columns * 124, top + Math.floor(index / columns) * 42);
+          const position = map.containerPointToLatLng(point);
+          L.polyline([center, position], { color: '#34618b', weight: 1.5, interactive: false }).addTo(layer);
+          const expanded = this.addPin(L, layer, pin, position, true);
+          if (index === 0) expanded.getElement()?.focus({ preventScroll: true });
+        });
+      });
       marker.getElement()?.setAttribute('aria-label', title);
     }
+  }
+
+  private addPin(L: typeof import('leaflet'), layer: LayerGroup, pin: MapPin,
+    position: ReturnType<typeof L.latLng>, expanded = false) {
+    const name = L.DomUtil.create('bdi', 'region-pin-text');
+    name.textContent = pin.name;
+    const focused = pin.id === this.focusId ? ' regional-pin-focused' : '';
+    const icon = L.divIcon({
+      className: 'regional-pin region-pin-name' + focused + (expanded ? ' region-pin-expanded' : ''),
+      html: name, iconSize: [112, 32],
+    });
+    const marker = L.marker(position, { icon, title: pin.name, zIndexOffset: expanded ? 1000 : 0,
+      autoPanOnFocus: !expanded }).addTo(layer);
+    marker.on('click', () => {
+      marker.getElement()?.focus({ preventScroll: true });
+      this.listingRequests.next(pin.id);
+    });
+    marker.getElement()?.setAttribute('aria-label', pin.name);
+    return marker;
   }
 
   private destroyMap(): void {

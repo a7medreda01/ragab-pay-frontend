@@ -96,9 +96,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .regional-pin.region-pin-name { padding-inline: 6px; box-sizing: border-box; border-radius: 999px; font-size: 11px; line-height: 1.25; text-align: center; }
 .regional-pin.region-pin-name::after { content: none; }
 .region-pin-text { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.region-pin-options { display: grid; gap: 4px; }
-.region-pin-options button { min-height: 40px; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--surface-subtle); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
-.region-pin-options button:hover { background: #dcebf7; }
+.region-pin-expanded .region-pin-text::before { content: '•'; margin-inline-end: 4px; }
 
 .admin-redesign .admin-content a { text-decoration: none; }
 .admin-redesign .admin-content a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
