@@ -22,17 +22,12 @@
       </header>
       <app-listing-description [listing]="listing()" />
       <app-listing-features [listing]="listing()" />
-      @if ((listing().reviewCount ?? 0) > 0) {
-        <button class="reviews-link" type="button"
-          (click)="scrollToReviews()">{{ 'reviews.title' | translate }}</button>
-      }
-      <a class="full-detail" [routerLink]="['/stay', listing().id]">{{ 'detail.open' | translate }}</a>
       <p class="desktop-rate"><strong>{{ listing().nightlyRate | currency:'EGP':'symbol':'1.0-0':'ar-EG' }}</strong> / {{ 'discover.night' | translate }}</p>
       <div #booking class="booking" tabindex="-1">
         <app-booking-form [listing]="listing()" />
       </div>
       @if ((listing().reviewCount ?? 0) > 0) {
-        <div #reviewPanel class="review-panel" tabindex="-1">
+        <div class="review-panel">
           <app-listing-reviews [listingId]="listing().id" [preview]="true" />
         </div>
       }

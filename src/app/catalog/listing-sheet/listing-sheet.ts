@@ -57,12 +57,6 @@ export class ListingSheet {
     if (event.target === this.dialog().nativeElement) this.close();
   }
 
-  protected scrollToReviews(): void {
-    const panel = this.dialog().nativeElement.querySelector<HTMLElement>('.review-panel');
-    panel?.focus({ preventScroll: true });
-    panel?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-
   protected imageFailed(event: Event): void {
     const image = event.currentTarget as HTMLImageElement;
     image.onerror = null;
