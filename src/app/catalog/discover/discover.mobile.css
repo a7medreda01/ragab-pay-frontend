@@ -3,20 +3,7 @@
   .catalog-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .catalog { padding: 0; }
   .catalog-heading { display: flex; flex-wrap: nowrap; gap: 6px; padding-inline-end: var(--gutter); margin-block-end: 3px; }
-  .discovery-tabs {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-inline: var(--gutter);
-    background: linear-gradient(#f5f7fa, var(--surface));
-    border-block-end: 1px solid var(--line);
-  }
-  .discovery-tabs a {
-    display: grid; justify-items: center; align-content: center; gap: 3px; position: relative;
-    min-height: 65px; color: var(--muted); text-align: center; text-decoration: none; font-size: .78rem; font-weight: 650;
-  }
-  .discovery-tabs app-icon { font-size: 1.32rem; color: var(--blue); }
-  .discovery-tabs a[aria-current] { color: var(--ink); box-shadow: none; }
-  .discovery-tabs [aria-current]::after {
-    content: ''; position: absolute; inset-block-end: 0; width: 48%; height: 2px; border-radius: 99px; background: var(--ink);
-  }
+
   .filters { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 4px 6px; padding-inline-start: var(--gutter); }
   .filters button { flex: none; white-space: nowrap; padding: 5px 11px; font-size: .72rem; letter-spacing: 0; }
   .grid { display: block; }

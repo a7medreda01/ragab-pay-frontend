@@ -5,32 +5,32 @@
     </a>
 
     <nav id="public-navigation" class="desktop-nav" [attr.aria-label]="'nav.main' | translate">
-      <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="exactFilters" ariaCurrentWhenActive="page">
-        <app-icon name="discover" />{{ 'category.all' | translate }}
+      <a routerLink="/" [class.current]="discoverySection() === 'all'" [class.mobile-current]="discoverySection() && discoverySection() !== 'map' && discoverySection() !== 'experiences'" [attr.aria-current]="discoverySection() === 'all' ? 'page' : null">
+        <app-navigation-art name="explore" /><span class="nav-wide-label">{{ 'category.all' | translate }}</span><span class="nav-mobile-label">{{ 'discover.tabStays' | translate }}</span>
       </a>
-      <a routerLink="/" [queryParams]="{category:'apartment'}" routerLinkActive="current" [routerLinkActiveOptions]="exactFilters" ariaCurrentWhenActive="page">
-        <app-icon name="home" />{{ 'nav.apartments' | translate }}
+      <a class="nav-wide" routerLink="/" [queryParams]="{category:'apartment'}" [class.current]="discoverySection() === 'apartment'" [attr.aria-current]="discoverySection() === 'apartment' ? 'page' : null">
+        <app-navigation-art name="stay" />{{ 'nav.apartments' | translate }}
       </a>
-      <a routerLink="/" [queryParams]="{category:'corporate'}" routerLinkActive="current" [routerLinkActiveOptions]="exactFilters" ariaCurrentWhenActive="page">
-        <app-icon name="city" />{{ 'category.corporate' | translate }}
+      <a class="nav-wide" routerLink="/" [queryParams]="{category:'corporate'}" [class.current]="discoverySection() === 'corporate'" [attr.aria-current]="discoverySection() === 'corporate' ? 'page' : null">
+        <app-navigation-art name="corporate" />{{ 'category.corporate' | translate }}
       </a>
-      <a routerLink="/" [queryParams]="{view:'experiences'}" routerLinkActive="current" [routerLinkActiveOptions]="exactFilters" ariaCurrentWhenActive="page">
-        <app-icon name="trips" />{{ 'discover.tabExperiences' | translate }}
+      <a routerLink="/" [queryParams]="{view:'experiences'}" [class.current]="discoverySection() === 'experiences'" [attr.aria-current]="discoverySection() === 'experiences' ? 'page' : null">
+        <app-navigation-art name="services" />{{ 'discover.tabExperiences' | translate }}
       </a>
-      <a routerLink="/assistant" routerLinkActive="current" ariaCurrentWhenActive="page">
-        <app-icon name="assistant" />{{ 'nav.assistant' | translate }}
+      <a routerLink="/" [queryParams]="{view:'map'}" [class.current]="discoverySection() === 'map'" [attr.aria-current]="discoverySection() === 'map' ? 'page' : null">
+        <app-navigation-art name="map" />{{ 'discover.tabMap' | translate }}
+      </a>
+      <a class="nav-wide" routerLink="/assistant" routerLinkActive="current" ariaCurrentWhenActive="page">
+        <app-navigation-art name="assistant" />{{ 'nav.assistant' | translate }}
       </a>
     </nav>
 
     <div class="tools">
-      @if (discoveryPage() && compactNav()) {
-        <button type="button" class="language-toggle nav-size-toggle" [attr.aria-label]="'discover.expandNav' | translate"
-          [attr.aria-expanded]="navExpanded()" (click)="toggleDiscoveryNav()"><app-icon name="expand" /></button>
-      }
       @if (auth.hasRole('Host')) { <a class="host-link" routerLink="/host">{{ 'nav.hosting' | translate }}</a> }
       <button class="language-toggle" type="button"
-        [attr.aria-label]="('language.switch' | translate) + ' · ' + ('language.next' | translate)" (click)="toggleLanguage()">
-        {{ 'language.next' | translate }}
+        [attr.aria-label]="('language.switch' | translate) + ' · ' + ('language.next' | translate)"
+        [attr.title]="'language.next' | translate" (click)="toggleLanguage()">
+        <app-icon name="globe" />
       </button>
       @if (showAdminWorkspace()) {
         <button id="admin-navigation-toggle" class="language-toggle admin-menu-toggle" type="button"

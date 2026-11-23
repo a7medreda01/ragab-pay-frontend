@@ -6,7 +6,8 @@ test('home route hydrates a single copy of the page shell and discovery view', a
   await page.waitForLoadState('networkidle');
   await expect(page.locator('app-root header.header')).toHaveCount(1);
   await expect(page.locator('app-root .layout')).toHaveCount(1);
-  await expect(page.locator('app-root .discovery-tabs')).toHaveCount(1);
+  await expect(page.locator('header #public-navigation')).toHaveCount(1);
+  await expect(page.locator('main .discovery-tabs')).toHaveCount(0);
   await expect(page.getByRole('searchbox').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ragab Pay' })).toHaveCount(1);
   await expect(page.locator('.brand img')).toHaveAttribute('src', 'assets/logo.png');

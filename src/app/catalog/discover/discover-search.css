@@ -61,7 +61,7 @@
   .destination input::placeholder, .guests-segment input::placeholder { font-size:.78rem; }
   .search-date-panel, .search-date-panel:dir(ltr) { inset-inline-start:0; transform:none; inline-size:min(280px,80vw); }
 }
-.hero { position:sticky; inset-block-start:var(--discover-header,0px); z-index:6; }
+.hero { position:sticky; inset-block-start:var(--public-header-height,0px); z-index:6; }
 .search-compact, .search-close { display:none; }
 .search { border-color:#d6e5f3; }
 .search-submit { background:var(--discover-blue,#0d4c92); --icon-stroke:1.8; }

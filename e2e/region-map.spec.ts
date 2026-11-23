@@ -4,10 +4,10 @@ test('home sections stay on the home route and the stay link focuses its map pin
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.goto('/');
-  const tabs = page.getByRole('navigation', { name: 'خيارات الاستكشاف' });
-  await tabs.getByRole('link', { name: 'التجارب' }).click();
+  const tabs = page.locator('#public-navigation');
+  await tabs.getByRole('link', { name: 'الخدمات' }).click();
   await expect(page).toHaveURL(url => url.pathname === '/' && url.searchParams.get('view') === 'experiences');
-  await expect(page.getByRole('heading', { name: 'التجارب والخدمات' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'الخدمات' }).first()).toBeVisible();
   await expect(page.getByRole('searchbox')).toBeVisible();
 
   await tabs.getByRole('link', { name: 'الخريطة' }).click();
@@ -64,15 +64,15 @@ test('the map displays only the selected region and opens clustered pins', async
 test('map tabs and filters have rounded focus and control styling', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto('/');
-  const mapTab = page.locator('.discovery-tabs:visible').getByRole('link', { name: 'الخريطة' }).first();
+  const mapTab = page.locator('#public-navigation').getByRole('link', { name: 'الخريطة' });
   await mapTab.focus();
-  expect(await mapTab.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none');
+  expect(await mapTab.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none');
   expect(await mapTab.evaluate(element => getComputedStyle(element).borderTopLeftRadius)).not.toBe('0px');
   await mapTab.click();
   const region = page.getByLabel('المنطقة').first();
   await expect(region).toBeVisible();
   expect(await region.evaluate(element => getComputedStyle(element).borderRadius)).not.toBe('0px');
-  expect(await region.evaluate(element => getComputedStyle(element).minHeight)).toBe('50px');
+  expect(await region.evaluate(element => getComputedStyle(element).minHeight)).toBe('44px');
   const category = page.getByLabel('نوع الإقامة').first();
   await expect(category).toBeVisible();
 });

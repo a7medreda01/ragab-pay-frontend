@@ -42,15 +42,6 @@
   </section>
   }
 
-  <nav class="discovery-tabs" [attr.aria-label]="'discover.sections' | translate">
-    <a routerLink="/" [queryParams]="{view:null}" queryParamsHandling="merge"
-      [attr.aria-current]="view() === 'stays' ? 'true' : null"><app-icon name="home" />{{ 'discover.tabStays' | translate }}</a>
-    <a routerLink="/" [queryParams]="{view:'experiences'}" queryParamsHandling="merge"
-      [attr.aria-current]="view() === 'experiences' ? 'true' : null"><app-icon name="discover" />{{ 'discover.tabExperiences' | translate }}</a>
-    <a routerLink="/" [queryParams]="{view:'map'}" queryParamsHandling="merge"
-      [attr.aria-current]="view() === 'map' ? 'true' : null"><app-icon name="map" />{{ 'discover.tabMap' | translate }}</a>
-  </nav>
-
   @if (view() === 'experiences') {
     <app-experiences [embedded]="true" [searchQuery]="experienceSearch()" />
   } @else if (view() === 'map') {

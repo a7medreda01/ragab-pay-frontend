@@ -1,0 +1,23 @@
+:host { --public-header-height: 86px; display: block; }
+.header { position: sticky; inset-block-start: 0; z-index: 8; min-height: var(--public-header-height); background: var(--surface); box-shadow: 0 1px var(--line); }
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; width: min(100% - 48px, 1720px); min-height: 86px; margin: auto; }
+.brand { display: inline-flex; justify-self: start; align-items: center; justify-content: center; width: 132px; min-height: 62px; color: var(--ink); text-decoration: none; }
+.brand img { display: block; width: 122px; height: 60px; object-fit: contain; mix-blend-mode: multiply; }
+.desktop-nav, .tools { display: flex; align-items: center; gap: clamp(6px, 1vw, 16px); }
+.desktop-nav a { display: flex; align-items: center; gap: 6px; min-height: 54px; border-radius: 11px; padding-inline: 8px; color: var(--muted); font-size: .84rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.desktop-nav a:is(.current,:hover) { background: var(--surface-subtle); color: var(--ink); }
+.desktop-nav a.current { box-shadow: inset 0 -2px var(--blue); }
+.nav-mobile-label { display: none; }
+.tools { justify-content: end; gap: 7px; }
+.host-link { white-space: nowrap; font-size: .8rem; }
+.language-toggle, .account-menu summary { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 44px; padding-inline: 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .77rem; font-weight: 700; }
+.language-toggle:not(.admin-menu-toggle) { width: 44px; padding: 0; border-color: transparent; color: var(--blue); font-size: .94rem; cursor: pointer; }
+.language-toggle:not(.admin-menu-toggle):is(:hover,:focus-visible) { background: var(--surface-subtle); }
+.account-menu { position: relative; }
+.account-menu summary { cursor: pointer; list-style: none; min-width: 44px; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary app-icon { font-size: 1.05rem; }
+.account-initial { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--surface-subtle); color: var(--blue); }
+.menu-items { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + 6px); width: max-content; min-width: 160px; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow-card); }
+.menu-items :is(a,button) { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; color: var(--ink); background: transparent; text-decoration: none; font-size: .82rem; }
+.menu-items :is(a,button):hover { background: var(--surface-subtle); }
