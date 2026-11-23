@@ -1,8 +1,11 @@
 import { BookingForm } from '../booking-form/booking-form';
 import { DOCUMENT } from '@angular/common';
 import { CurrencyPipe } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { Listing } from '../listing';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CatalogService } from '../catalog.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { FavoriteToggle } from '../favorite-toggle';
 import { RouterLink } from '@angular/router';
@@ -24,6 +27,11 @@ export class ListingSheet {
   readonly dismissed = output<void>();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly document = inject(DOCUMENT);
+  private readonly catalog = inject(CatalogService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroy = inject(DestroyRef);
+  private readonly refreshed = signal<Listing | null>(null);
+  protected readonly currentListing = computed(() => this.refreshed() ?? this.listing());
   private opener: HTMLElement | null = null;
   private dismissedOnce = false;
   private drag: { pointerId: number; startY: number; startedAt: number } | null = null;
@@ -32,7 +40,7 @@ export class ListingSheet {
   protected readonly imageFallback = 'assets/listing-fallback.svg';
 
   protected readonly photos = computed(() => {
-    const listing = this.listing();
+    const listing = this.currentListing();
     return [...new Set([listing.imageUrl || this.imageFallback, ...(listing.galleryUrls ?? [])])];
   });
   protected readonly photoIndex = signal(0);
@@ -55,6 +63,11 @@ export class ListingSheet {
       // autofocus control before Angular's after-render callback runs.
       this.opener = active?.closest<HTMLElement>('.card') ?? active;
       this.dialog().nativeElement.showModal();
+      this.catalog.getById(this.listing().id, this.i18n.language())
+        .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+          next: listing => this.refreshed.set(listing),
+          error: () => {},
+        });
     });
   }
 
