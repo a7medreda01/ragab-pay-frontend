@@ -9,23 +9,28 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { MapPin, MapRegion, MapTiles, RegionMapApi, RegionPins } from '../../core/maps/region-map-api';
 import { loadLeaflet } from '../../core/maps/load-leaflet';
+import { CatalogService } from '../catalog.service';
+import { Listing } from '../listing';
+import { ListingSheet } from '../listing-sheet/listing-sheet';
 
 @Component({
   selector: 'app-region-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, RouterLink, TranslatePipe, Skeleton],
+  imports: [CurrencyPipe, RouterLink, TranslatePipe, Skeleton, ListingSheet],
   templateUrl: './region-map.html',
   styleUrl: './region-map.css',
 })
 export class RegionMap {
   readonly embedded = input(false);
   private readonly api = inject(RegionMapApi);
+  private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroy = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
   private readonly requests = new Subject<void>();
+  private readonly listingRequests = new Subject<string | null>();
   private leaflet?: typeof import('leaflet');
   private map?: LeafletMap;
   private markers?: LayerGroup;
@@ -38,13 +43,22 @@ export class RegionMap {
   protected readonly result = signal<RegionPins | null>(null);
   protected readonly error = signal(false);
   protected readonly loading = signal(false);
-  protected readonly selected = signal<MapPin[]>([]);
+  protected readonly listing = signal<Listing | null>(null);
+  protected readonly listingError = signal(false);
   protected readonly attribution = signal<MapTiles | null>(null);
 
   constructor() {
+    this.listingRequests.pipe(switchMap(id => {
+      this.listingError.set(false);
+      return id ? this.catalog.getById(id, this.i18n.language()).pipe(catchError(() => {
+        this.listingError.set(true);
+        return EMPTY;
+      })) : EMPTY;
+    }), takeUntilDestroyed(this.destroy)).subscribe(listing => this.listing.set(listing));
     this.requests.pipe(switchMap(() => {
       this.error.set(false);
-      this.selected.set([]);
+      this.listingRequests.next(null);
+      this.listing.set(null);
       this.result.set(null);
       this.destroyMap();
       if (!this.region()) { this.loading.set(false); return EMPTY; }
@@ -104,6 +118,12 @@ export class RegionMap {
     else void this.initialize();
   }
 
+  protected openResult(event: MouseEvent, id: string): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.listingRequests.next(id);
+  }
+
   private focusId: string | null = null;
 
   private draw({ region, pins }: RegionPins): void {
@@ -120,7 +140,6 @@ export class RegionMap {
     const focus = pins.find(pin => pin.id === this.focusId);
     if (focus) {
       map.setView([focus.latitude, focus.longitude], Math.max(15, map.getZoom()), { animate: false });
-      this.selected.set([focus]);
     }
     L.control.zoom({ zoomInTitle: this.i18n.text('map.zoomIn'), zoomOutTitle: this.i18n.text('map.zoomOut') }).addTo(map);
     if (this.tiles?.template?.startsWith('https://')) L.tileLayer(this.tiles.template, { noWrap: true }).addTo(map);
@@ -138,27 +157,43 @@ export class RegionMap {
     for (const pin of pins) {
       const pixel = map.project([pin.latitude, pin.longitude]);
       const group = pin.id === this.focusId ? undefined :
-        groups.find(item => item.pins[0].id !== this.focusId && item.anchor.distanceTo(pixel) < 52);
+        groups.find(item => item.pins[0].id !== this.focusId &&
+          Math.abs(item.anchor.x - pixel.x) < 116 && Math.abs(item.anchor.y - pixel.y) < 34);
       if (group) group.pins.push(pin);
       else groups.push({ anchor: pixel, pins: [pin] });
     }
     for (const { anchor, pins: group } of groups) {
       if (group.length === 1) {
         const pin = group[0];
-        const icon = L.divIcon({ className: pin.id === this.focusId ? 'regional-pin regional-pin-focused' : 'regional-pin',
-          iconSize: [30, 30] });
+        const name = L.DomUtil.create('bdi', 'region-pin-text');
+        name.textContent = pin.name;
+        const icon = L.divIcon({
+          className: pin.id === this.focusId ? 'regional-pin regional-pin-focused region-pin-name' : 'regional-pin region-pin-name',
+          html: name, iconSize: [112, 32],
+        });
         const marker = L.marker([pin.latitude, pin.longitude], { icon, title: pin.name })
-          .on('click', () => this.selected.set([pin])).addTo(layer);
+          .on('click', () => {
+            marker.getElement()?.focus({ preventScroll: true });
+            this.listingRequests.next(pin.id);
+          }).addTo(layer);
         marker.getElement()?.setAttribute('aria-label', pin.name);
         continue;
       }
-      const bounds = L.latLngBounds(group.map(pin => L.latLng(pin.latitude, pin.longitude)));
       const title = this.i18n.text('map.cluster').replace('{count}', String(group.length));
       const icon = L.divIcon({ className: 'regional-cluster', html: String(group.length), iconSize: [44, 44] });
-      const marker = L.marker(map.unproject(anchor), { icon, title }).on('click', () => {
-        this.selected.set(group);
-        if (map.getZoom() < 19) map.setView(bounds.getCenter(), Math.min(map.getZoom() + 2, 19), { animate: false });
-      }).addTo(layer);
+      const options = L.DomUtil.create('div', 'region-pin-options');
+      for (const pin of group) {
+        const button = L.DomUtil.create('button', '', options);
+        button.type = 'button';
+        button.dir = 'auto';
+        button.textContent = pin.name;
+        button.addEventListener('click', () => {
+          button.focus({ preventScroll: true });
+          this.listingRequests.next(pin.id);
+        });
+      }
+      const marker = L.marker(map.unproject(anchor), { icon, title })
+        .bindPopup(options, { maxWidth: 235, maxHeight: 180 }).addTo(layer);
       marker.getElement()?.setAttribute('aria-label', title);
     }
   }

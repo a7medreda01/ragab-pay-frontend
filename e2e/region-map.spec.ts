@@ -25,7 +25,14 @@ test('home sections stay on the home route and the stay link focuses its map pin
   await expect(page).toHaveURL(url => url.pathname === '/' && url.searchParams.get('region') === 'new-capital' &&
     url.searchParams.get('listing') === 'dev-capital-family');
   await expect(page.locator('.regional-pin-focused')).toBeVisible();
-  await expect(page.locator('.selection')).toContainText('شقة عائلية واسعة');
+  const marker = page.locator('.region-pin-name.regional-pin-focused');
+  await expect(marker).toHaveText('شقة عائلية واسعة');
+  await marker.click();
+  const stay = page.getByRole('dialog', { name: 'شقة عائلية واسعة' });
+  await expect(stay).toBeVisible();
+  await expect(page).toHaveURL(url => url.searchParams.get('listing') === 'dev-capital-family');
+  await stay.getByRole('button', { name: 'إغلاق التفاصيل' }).click();
+  await expect(stay).toBeHidden();
   await page.reload();
   await expect(page.locator('.regional-pin-focused')).toBeVisible();
 });
@@ -39,9 +46,14 @@ test('the map displays only the selected region and opens clustered pins', async
   await expect(page.getByRole('link', { name: 'شقة أنيقة في الزمالك' })).toHaveCount(0);
   const cluster = page.locator('.regional-cluster').first();
   await expect(cluster).toBeVisible();
-  const pin = page.locator('.regional-pin').first();
-  for (let step = 0; step < 8 && !(await pin.isVisible()); step++) await cluster.click();
-  await expect(pin).toBeVisible();
+  await cluster.click();
+  const name = page.locator('.region-pin-options button').first();
+  const stayName = await name.textContent();
+  await name.click();
+  const stay = page.getByRole('dialog', { name: stayName! });
+  await expect(stay).toBeVisible();
+  await expect(page).toHaveURL(url => url.pathname === '/map' && url.searchParams.get('region') === 'north-coast');
+  await stay.getByRole('button', { name: 'إغلاق التفاصيل' }).click();
 
   await region.selectOption('zamalek');
   await expect(page.getByRole('link', { name: 'شقة أنيقة في الزمالك' })).toBeVisible();
