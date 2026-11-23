@@ -1,11 +1,14 @@
 <main class="layout" id="explore">
-  <section class="hero" aria-labelledby="intro">
+  <section class="hero" [class.search-expanded]="searchExpanded()" (keydown.escape)="closeSearch(); collapsedSearch.focus()" aria-labelledby="intro">
     <div class="hero-content">
       <h1 id="intro" class="visually-hidden">{{ 'discover.title' | translate }}</h1>
-      <form class="search" (submit)="search($event)">
+      <button #collapsedSearch class="search-compact" type="button" (click)="openSearch(destinationInput)" aria-controls="discover-search-form" [attr.aria-expanded]="searchExpanded()">
+        <app-icon name="search" /><span>{{ destination() || ('discover.searchPlaceholder' | translate) }}</span>
+      </button>
+      <form id="discover-search-form" class="search" (submit)="search($event)">
         <label class="destination">
           <span>{{ 'discover.where' | translate }}</span>
-          <input type="search" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate" [attr.placeholder]="'discover.searchPlaceholder' | translate"
+          <input #destinationInput type="search" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate" [attr.placeholder]="'discover.searchPlaceholder' | translate"
             [value]="destination()" (input)="destination.set($any($event.target).value)">
         </label>
         <div class="date-segment">
@@ -28,11 +31,12 @@
         </div>
         <label class="guests-segment">
           <span>{{ 'booking.guests' | translate }}</span>
-          <input type="number" min="1" max="99" [attr.placeholder]="'discover.addGuests' | translate"
+          <input type="number" min="1" max="99" [value]="guests() ?? ''" [attr.placeholder]="'discover.addGuests' | translate"
             (input)="guests.set($any($event.target).valueAsNumber || null)">
         </label>
         <button class="search-submit" type="submit" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate"><app-icon name="search" /></button>
       </form>
+      @if (searchExpanded()) { <button class="search-close" type="button" (click)="closeSearch(); collapsedSearch.focus()"><app-icon name="close" />{{ 'host.cancel' | translate }}</button> }
     </div>
   </section>
 

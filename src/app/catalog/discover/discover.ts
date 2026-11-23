@@ -40,6 +40,17 @@ export class Discover {
   protected readonly loadingMore = signal(false);
   protected readonly priceError = signal(false);
   protected readonly priceFilters = signal<Pick<ListingSearch, 'minimumPrice' | 'maximumPrice' | 'sort'>>({ sort: 'newest' });
+  protected readonly searchExpanded = signal(false);
+  protected openSearch(input: HTMLInputElement): void {
+    this.searchExpanded.set(true);
+    requestAnimationFrame(() => input.focus({ preventScroll: true }));
+  }
+
+  protected closeSearch(): void {
+    this.searchExpanded.set(false);
+    this.datesOpen.set(false);
+  }
+
   protected readonly datesOpen = signal(false);
   protected readonly dateError = signal(false);
   protected readonly today = cairoToday();
@@ -101,7 +112,7 @@ export class Discover {
       return;
     }
     this.dateError.set(false);
-    this.datesOpen.set(false);
+    this.closeSearch();
     if (this.view() === 'experiences') {
       this.experienceSearch.set(this.destination().trim());
       return;

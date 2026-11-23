@@ -4,7 +4,7 @@
       <img src="assets/logo.png" alt="" width="122" height="60" fetchpriority="low">
     </a>
 
-    <nav class="desktop-nav" [attr.aria-label]="'nav.main' | translate">
+    <nav id="public-navigation" class="desktop-nav" [attr.aria-label]="'nav.main' | translate">
       <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="exactFilters" ariaCurrentWhenActive="page">
         <app-icon name="discover" />{{ 'category.all' | translate }}
       </a>
@@ -23,6 +23,10 @@
     </nav>
 
     <div class="tools">
+      @if (discoveryPage() && compactNav()) {
+        <button type="button" class="language-toggle nav-size-toggle" [attr.aria-label]="'discover.expandNav' | translate"
+          [attr.aria-expanded]="navExpanded()" (click)="toggleDiscoveryNav()"><app-icon name="expand" /></button>
+      }
       @if (auth.hasRole('Host')) { <a class="host-link" routerLink="/host">{{ 'nav.hosting' | translate }}</a> }
       <button class="language-toggle" type="button"
         [attr.aria-label]="('language.switch' | translate) + ' · ' + ('language.next' | translate)" (click)="toggleLanguage()">

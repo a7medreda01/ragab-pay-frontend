@@ -33,3 +33,8 @@
 .permalink { display: inline-block; min-height: 44px; padding: 10px 16px 0; color: var(--blue); font-weight: 650; }
 .verified { display: inline-block; margin-block: 4px; padding: 4px 9px; border-radius: 999px; background: #eaf5ff; color: #0d4c92; font-size: .82rem; font-weight: 700; }
 @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.layout { --blue:var(--discover-blue,#0d4c92); --navy:var(--discover-navy,#102e4d); }
+.discovery-tabs a[aria-current="true"] { color:var(--navy); border-color:var(--blue); }
+.discovery-tabs app-icon { color:var(--blue); --icon-stroke:1.7; }
+.card-label h4 { color:var(--navy); }
+.photo span { color:var(--navy); }

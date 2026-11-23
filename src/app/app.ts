@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { afterNextRender } from '@angular/core';
 import { AuthService } from './core/auth/auth.service';
 import { TranslatePipe } from './core/i18n/translate.pipe';
@@ -11,7 +13,12 @@ import { Icon } from './core/icons/icon';
   selector: 'app-root',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe, Icon],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  styleUrls: ['./app.css', './app-discovery.css'],
+  host: {
+    '[class.discovery-shell]': 'discoveryPage()',
+    '[class.discovery-scrolled]': 'discoveryPage() && compactNav()',
+    '[class.discovery-nav-small]': 'discoveryPage() && compactNav() && !navExpanded()',
+  },
 })
 export class App {
   protected readonly i18n = inject(I18nService);
@@ -19,6 +26,14 @@ export class App {
   private readonly router = inject(Router);
   private readonly destroy = inject(DestroyRef);
   protected readonly compactNav = signal(false);
+  protected readonly navExpanded = signal(false);
+  private readonly navigation = toSignal(this.router.events.pipe(filter(event => event instanceof NavigationEnd)));
+  protected readonly discoveryPage = computed(() => {
+    const path = this.navigation()?.urlAfterRedirects ?? this.router.url;
+    return path.split(/[?#]/)[0] === '/';
+  });
+
+  protected toggleDiscoveryNav(): void { this.navExpanded.update(open => !open); }
   protected readonly exactPath = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' } as const;
   protected readonly exactFilters = { ...this.exactPath, queryParams: 'exact' } as const;
   protected readonly adminMenu = signal(false);
@@ -63,7 +78,7 @@ export class App {
       const updateNav = () => {
         const y = window.scrollY;
         if (y > 80) this.compactNav.set(true);
-        else if (y < 32) this.compactNav.set(false);
+        else if (y < 32) { this.compactNav.set(false); this.navExpanded.set(false); }
       };
       updateNav();
       window.addEventListener('scroll', updateNav, { passive: true });

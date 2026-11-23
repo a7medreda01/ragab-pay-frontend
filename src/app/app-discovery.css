@@ -1,0 +1,31 @@
+:host(.discovery-shell) {
+  --discover-header:87px;
+  --discover-blue:#0d4c92;
+  --discover-navy:#102e4d;
+  --discover-tint:#eaf3fb;
+  display:block;
+}
+:host(.discovery-nav-small) { --discover-header:61px; }
+:host(.discovery-shell) .header { position:sticky; inset-block-start:0; z-index:8; background:#fdfefe; border-color:#dae7f2; }
+:host(.discovery-shell) .header .top { min-height:calc(var(--discover-header) - 1px); }
+:host(.discovery-shell) .desktop-nav a { border:0; border-radius:10px; padding-inline:.65rem; min-height:48px; }
+:host(.discovery-shell) .desktop-nav a:is(.current,:hover) { background:var(--discover-tint); color:var(--discover-navy); }
+:host(.discovery-shell) .desktop-nav app-icon { color:var(--discover-blue); --icon-stroke:1.7; }
+:host(.discovery-nav-small) .brand { min-height:44px; }
+:host(.discovery-nav-small) .brand img { height:40px; width:94px; }
+:host(.discovery-nav-small) .desktop-nav a { min-height:42px; }
+:host(.discovery-nav-small) .desktop-nav app-icon { font-size:1.15rem; }
+.nav-size-toggle app-icon { font-size:1rem; color:var(--discover-blue); }
+@media (min-width:561px) and (max-width:950px) {
+  :host(.discovery-shell) { --discover-header:114px; }
+  :host(.discovery-nav-small) { --discover-header:61px; }
+  :host(.discovery-nav-small) .top { padding-block-start:0; }
+  :host(.discovery-nav-small) .desktop-nav { display:none; }
+}
+@media (max-width:560px) {
+  :host(.discovery-shell) { --discover-header:calc(60px + env(safe-area-inset-top)); }
+  :host(.discovery-nav-small) { --discover-header:calc(51px + env(safe-area-inset-top)); }
+  :host(.discovery-nav-small) .brand { width:80px; }
+  .nav-size-toggle { min-inline-size:44px; padding-inline:6px; }
+}
+.nav-size-toggle[aria-expanded="true"] app-icon { transform:rotate(180deg); }
