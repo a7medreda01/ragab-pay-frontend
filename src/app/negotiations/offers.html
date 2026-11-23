@@ -1,7 +1,7 @@
 @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
 @let symbol = i18n.text('currency.symbol');
-<main>
-  <h1>{{ 'offers.title' | translate }}</h1>
+<main class="offers-page guest-collection">
+  <header class="offers-heading"><h1>{{ 'offers.title' | translate }}</h1></header>
   @if (id) { <a routerLink="/offers">{{ 'offers.back' | translate }}</a> }
   @if (failure()) { <p role="alert">{{ failure() | translate }}</p> }
   @if (fetching()) {
@@ -49,11 +49,20 @@
     </section>
   } @else if (!id) {
     @for (item of offers(); track item.id) {
-      <article>
+      <article class="offer-row">
         <a [routerLink]="['/offers', item.id]">{{ ('offers.state.' + item.state) | translate }} · {{ item.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</a>
         <p><bdi>{{ item.checkIn }} – {{ item.checkOut }}</bdi></p>
       </article>
-    } @empty { <p>{{ 'offers.empty' | translate }}</p> }
+    } @empty {
+      @if (!failure() && offset() === 0) {
+        <section class="guest-empty">
+          <app-icon class="guest-empty-icon" name="messages" />
+          <h2>{{ 'offers.empty' | translate }}</h2>
+          <p>{{ 'offers.emptyHint' | translate }}</p>
+          <a class="guest-empty-action" routerLink="/">{{ 'nav.discover' | translate }}</a>
+        </section>
+      }
+    }
     @if (offset() > 0) { <button type="button" (click)="page(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
     @if (offers().length === 20) { <button type="button" (click)="page(offset() + 20)">{{ 'trips.next' | translate }}</button> }
   }

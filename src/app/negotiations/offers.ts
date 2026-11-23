@@ -1,3 +1,4 @@
+import { Icon } from '../core/icons/icon';
 import { Skeleton } from '../shared/skeleton/skeleton';
 import { CurrencyPipe } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -13,9 +14,9 @@ import { CheckoutActions } from '../payments/checkout-actions/checkout-actions';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, RouterLink, TranslatePipe, CheckoutActions, Skeleton],
+  imports: [CurrencyPipe, RouterLink, TranslatePipe, CheckoutActions, Skeleton, Icon],
   templateUrl: './offers.html',
-  styleUrl: './offers.css',
+  styleUrls: ['./offers.css', '../shared/guest-collection.css'],
 })
 export class Offers {
   private readonly api = inject(NegotiationApi);

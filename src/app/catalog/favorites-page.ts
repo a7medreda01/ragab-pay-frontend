@@ -13,7 +13,7 @@ import { Icon } from '../core/icons/icon';
   imports: [CurrencyPipe, RouterLink, TranslatePipe, Skeleton, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './favorites-page.html',
-  styleUrl: './favorites-page.css',
+  styleUrls: ['./favorites-page.css', '../shared/guest-collection.css'],
 })
 export class FavoritesPage {
   private readonly favorites = inject(FavoritesService);

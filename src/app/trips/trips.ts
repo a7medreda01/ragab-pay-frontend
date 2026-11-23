@@ -17,7 +17,7 @@ import { Icon } from '../core/icons/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CurrencyPipe, DatePipe, RouterLink, TranslatePipe, CheckoutActions, AccessPassView, Icon, Skeleton],
   templateUrl: './trips.html',
-  styleUrl: './trips.css',
+  styleUrls: ['./trips.css', '../shared/guest-collection.css'],
 })
 export class Trips {
   private readonly api = inject(BookingApi);
