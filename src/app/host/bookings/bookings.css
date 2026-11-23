@@ -36,3 +36,8 @@ bdi { overflow-wrap: anywhere; }
   .booking-card-actions { justify-content: stretch; }
   .booking-card-actions a { justify-content: center; }
 }
+
+.admin-bookings .booking-card { padding-block:.7rem; margin-block:.45rem; box-shadow:none; }
+.admin-bookings .booking-card h2 { font-size:1rem; }
+.admin-bookings .booking-dates, .admin-bookings .booking-reference { margin-block:.2rem; }
+@media(max-width:650px){.admin-bookings .booking-filters { display:grid; gap:.35rem; } .admin-bookings .booking-filters select { width:100%; }}

@@ -176,10 +176,11 @@
   } @else {
   @for (row of rows(); track row.id) {
     <section>
+      @if (mode === 'admin' && row.imageUrl) { <img class="admin-experience-image" [src]="image(row)" alt="" loading="lazy" decoding="async" (error)="imageFailed($event)"> }
       <h2><a [routerLink]="['/experiences', row.id]">{{ row.title }}</a></h2>
       <p>{{ row.location }} · {{ ('experience.' + row.category) | translate }} · {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</p>
       <p dir="auto">{{ row.description }}</p>
-      <p>{{ row.unitPrice | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
+      <p>{{ row.unitPrice | currency:'EGP':(mode === 'admin' ? ('currency.symbol' | translate) : 'symbol'):'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
       <p>{{ ('status.' + row.status) | translate }}</p>
       <div class="actions">
         @if (mode === 'host' && (row.status === 'Draft' || row.status === 'Paused')) {

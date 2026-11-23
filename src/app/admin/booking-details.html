@@ -10,9 +10,9 @@
   } @else if (booking(); as item) {
     <header class="detail-heading">
       <div>
-        <p class="eyebrow">{{ 'booking.reference' | translate }}</p>
-        <h1><bdi>{{ item.id }}</bdi></h1>
-        <p>{{ item.listingName }} · <bdi>{{ item.checkIn }} — {{ item.checkOut }}</bdi></p>
+        <p class="eyebrow">{{ 'adminBooking.summary' | translate }}</p>
+        <h1>{{ item.listingName }}</h1>
+        <p><bdi>{{ item.checkIn }} — {{ item.checkOut }}</bdi></p>
       </div>
       <span class="status-pill" [attr.data-status]="item.status">{{ ('trips.status.' + item.status) | translate }}</span>
     </header>
@@ -24,9 +24,10 @@
         <h2>{{ 'adminBooking.stay' | translate }}</h2>
         <dl>
           <div><dt>{{ 'host.reviewTitle' | translate }}</dt><dd><a [routerLink]="['/stay', item.listingId]">{{ item.listingName }}</a></dd></div>
+          <div><dt>{{ 'booking.reference' | translate }}</dt><dd><bdi>{{ item.id }}</bdi></dd></div>
           <div><dt>{{ 'booking.checkIn' | translate }}</dt><dd><bdi>{{ item.checkIn }}</bdi></dd></div>
           <div><dt>{{ 'booking.checkOut' | translate }}</dt><dd><bdi>{{ item.checkOut }}</bdi></dd></div>
-          <div><dt>{{ 'discover.guests' | translate }}</dt><dd>{{ 'discover.guests' | translate:{count:item.guests} }}</dd></div>
+          <div><dt>{{ 'host.guests' | translate }}</dt><dd>{{ item.guests }}</dd></div>
           <div><dt>{{ 'adminBooking.created' | translate }}</dt><dd><bdi>{{ formatTime(item.createdAt) }}</bdi></dd></div>
           @if (item.holdExpiresAt && item.status === 'Held') { <div><dt>{{ 'adminBooking.holdExpires' | translate }}</dt><dd><bdi>{{ formatTime(item.holdExpiresAt) }}</bdi></dd></div> }
         </dl>
@@ -36,13 +37,13 @@
         <h2>{{ 'adminBooking.people' | translate }}</h2>
         <dl>
           <div><dt>{{ 'adminBooking.guest' | translate }}</dt><dd>
-            @if (item.guestId) { <a [routerLink]="['/admin/users']" [queryParams]="{search:item.guestId}">{{ item.guestName || item.email }} · {{ 'adminBooking.viewGuest' | translate }}</a> }
+            @if (item.guestId) { <a [routerLink]="['/admin/users']" [queryParams]="{search:item.guestId}">{{ item.guestName?.trim() || item.email }} · {{ 'adminBooking.viewGuest' | translate }}</a> }
             @else { {{ item.guestName || '—' }} }
           </dd></div>
           <div><dt>{{ 'account.email' | translate }}</dt><dd><bdi>{{ item.email }}</bdi></dd></div>
           @if (item.guestId) { <div><dt>{{ 'roles.target' | translate }}</dt><dd><bdi>{{ item.guestId }}</bdi></dd></div> }
           <div><dt>{{ 'adminBooking.owner' | translate }}</dt><dd>
-            @if (item.ownerId) { <a [routerLink]="['/admin/users']" [queryParams]="{search:item.ownerId}">{{ item.ownerName || item.ownerId }} · {{ 'adminBooking.viewOwner' | translate }}</a> }
+            @if (item.ownerId) { <a [routerLink]="['/admin/users']" [queryParams]="{search:item.ownerId}">{{ item.ownerName?.trim() || item.ownerId }} · {{ 'adminBooking.viewOwner' | translate }}</a> }
             @else { {{ item.ownerName || '—' }} }
           </dd></div>
           <div><dt>{{ 'adminBooking.listingId' | translate }}</dt><dd><bdi>{{ item.listingId }}</bdi></dd></div>

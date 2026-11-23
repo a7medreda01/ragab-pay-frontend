@@ -177,3 +177,5 @@
   .experience-detail-section { padding: .8rem !important; border-radius: 12px !important; }
   .experience-detail-list { grid-template-columns: 1fr; gap: .42rem; }
 }
+
+.experience-admin .admin-experience-image { width:min(100%,12rem); aspect-ratio:16/9; object-fit:cover; border-radius:10px; grid-column:1/-1; }

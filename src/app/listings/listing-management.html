@@ -1,6 +1,6 @@
 <main [class.operations]="admin" [class.admin-listings]="admin">
   <h1>{{ (admin ? 'host.reviewTitle' : 'host.title') | translate }}</h1>
-  <a [routerLink]="admin ? '/admin' : '/'">{{ (admin ? 'host.adminBookings' : 'nav.discover') | translate }}</a>
+  <a [routerLink]="admin ? '/admin' : '/'">{{ (admin ? 'admin.title' : 'nav.discover') | translate }}</a>
   @if (!admin) { <a routerLink="/offers">{{ 'offers.title' | translate }}</a> }
   @if (!admin) { <a routerLink="/host/check-in">{{ 'access.scan' | translate }}</a> }
   @if (!admin) { <a routerLink="/host/earnings">{{ 'earnings.title' | translate }}</a> }
@@ -31,11 +31,12 @@
     <div class="rows">
       @for (row of rows(); track row.id) {
         <article>
+          @if (admin && row.imageUrl) { <img class="admin-stay-image" [src]="row.imageUrl" alt="" loading="lazy" decoding="async"> }
           <h2>@if (admin && row.status === 'Published') { <a [routerLink]="['/stay', row.id]">{{ row.name }}</a> } @else { {{ row.name }} }</h2>
           <p>{{ row.location }} · {{ (labels[row.status] ?? row.status) | translate }}</p>
           @if (admin) {
             <p>{{ row.description }}</p>
-            <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'hostBookings.title' | translate }}</a>
+            <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a>
             @if (row.status === 'Published' || row.status === 'Pending') {
               <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}</button>
             }

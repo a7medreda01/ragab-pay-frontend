@@ -15,3 +15,5 @@ a { color: var(--blue); }
 .progress { margin: 0; color: var(--blue); }
 .admin-listings article > h2 a { color: var(--ink); text-decoration: none; }
 .admin-listings article > h2 a:hover { color: var(--blue); text-decoration: underline; }
+
+.admin-stay-image { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; border-radius:10px; margin-block-end:.75rem; }

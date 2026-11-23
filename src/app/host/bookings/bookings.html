@@ -28,7 +28,7 @@
       <article class="booking-card">
         <div class="booking-card-main">
           <div class="booking-card-heading"><h2>{{ row.listingName }}</h2><span class="status-pill" [attr.data-status]="row.status">{{ ('trips.status.' + row.status) | translate }}</span></div>
-          <p class="booking-dates"><bdi>{{ row.checkIn }} – {{ row.checkOut }}</bdi> · {{ 'discover.guests' | translate:{count:row.guests} }}</p>
+          <p class="booking-dates"><bdi>{{ row.checkIn }} – {{ row.checkOut }}</bdi> · @if (admin) { {{ 'host.guests' | translate }}: {{ row.guests }} } @else { {{ 'discover.guests' | translate:{count:row.guests} }} }</p>
           <p class="booking-reference">{{ 'booking.reference' | translate }} <bdi>{{ row.id }}</bdi></p>
         </div>
         <div class="booking-card-actions">
