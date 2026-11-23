@@ -38,6 +38,18 @@
           <span class="demo-badge">{{ 'demoCheckout.badge' | translate }}</span>
           <h2>{{ 'demoCheckout.method' | translate }}</h2>
           <p>{{ 'demoCheckout.hint' | translate }}</p>
+          <fieldset class="demo-card">
+            <legend>{{ 'demoCheckout.demoCard' | translate }}</legend>
+            <label class="card-number">{{ 'demoCheckout.cardNumber' | translate }}
+              <input type="text" value="4242 4242 4242 4242" dir="ltr" readonly autocomplete="off">
+            </label>
+            <label>{{ 'demoCheckout.expiry' | translate }}
+              <input type="text" value="12/30" dir="ltr" readonly autocomplete="off">
+            </label>
+            <label>{{ 'demoCheckout.securityCode' | translate }}
+              <input type="text" value="123" dir="ltr" readonly autocomplete="off">
+            </label>
+          </fieldset>
           @if (paymentError()) { <p role="alert">{{ 'payments.error' | translate }}</p> }
           <button class="checkout-button" type="button" [disabled]="busy()" (click)="confirm()">{{ (busy() ? 'account.working' : 'demoCheckout.confirm') | translate }}</button>
         } @else if (capabilities()?.paymob) {
