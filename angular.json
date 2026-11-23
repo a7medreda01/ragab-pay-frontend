@@ -14,6 +14,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["leaflet", "qrcode", "jsqr"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -22,6 +23,7 @@
               }
             ],
             "styles": [
+              "node_modules/leaflet/dist/leaflet.css",
               "src/styles.css"
             ],
             "server": "src/main.server.ts",
@@ -56,6 +58,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": {
               "buildTarget": "TngProject:build:production"
@@ -88,3 +91,4 @@
     }
   }
 }
+

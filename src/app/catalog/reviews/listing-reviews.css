@@ -1,0 +1,55 @@
+.full { border-block-start: 1px solid var(--line); padding-block-start: 40px; }
+.full > h2 { margin: 0; text-align: center; font-size: 1.1rem; }
+.full > h2 { scroll-margin-block-start: 70px; }
+.review-overview { text-align: center; margin-block: 12px 28px; }
+.overall-score { display: flex; justify-content: center; gap: 12px; align-items: center; font-size: clamp(2.5rem, 5vw, 4.4rem); line-height: 1.18; }
+.overall-score app-icon { font-size: .58em; color: var(--blue); }
+.review-overview p { margin: 8px 0 0; color: var(--muted); }
+.rating-breakdown {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 0;
+  border-block-end: 1px solid var(--line); padding-block: 14px 30px;
+}
+.rating-breakdown > div { display: grid; align-content: start; gap: 7px; padding-inline: clamp(10px, 2vw, 24px); }
+.rating-breakdown > div:not(:last-child) { border-inline-end: 1px solid var(--line); }
+.rating-breakdown strong { font-size: .84rem; }
+.criterion span { font-weight: 700; font-size: 1.06rem; }
+.band { display: flex; align-items: center; gap: 7px; line-height: 1; font-size: .72rem; color: var(--muted); }
+meter { flex: 1; min-inline-size: 0; block-size: 8px; appearance: none; --rating-bar: var(--ink); }
+meter::-webkit-meter-bar { border: 0; border-radius: 9px; background: var(--surface-subtle); }
+meter::-webkit-meter-optimum-value { background: var(--rating-bar); border-radius: 9px; }
+meter::-moz-meter-bar { background: var(--rating-bar); border-radius: 9px; }
+.guest-heading { margin: 26px 0 14px; font-size: 1.2rem; }
+.review-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 20px; }
+.review-filters button {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding-inline: 14px;
+  border-radius: 12px; color: var(--ink); background: var(--surface); box-shadow: 0 4px 16px #14243808;
+}
+.review-filters button[aria-pressed=true] { border-color: var(--blue); background: var(--surface-subtle); }
+.review-filters span { color: var(--muted); font-size: .84rem; }
+.full article { border: 0; border-radius: 0; padding: 12px 0 18px; margin: 0; border-block-end: 1px solid var(--line); }
+.review-author { display: flex; align-items: center; gap: 10px; }
+.review-author h3 { margin: 0; font-size: .98rem; }
+.avatar { inline-size: 42px; block-size: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg, #e9f1f7, #d5e4f1); color: var(--blue); font-size: .95rem; font-weight: 750; }
+.review-author-copy { min-width: 0; }
+.guest-badge { display: block; margin-block-start: 2px; color: var(--muted); font-size: .7rem; }
+.review-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 10px; color: var(--muted); font-size: .83rem; }
+.review-stars { display: flex; gap: 2px; color: var(--ink); font-size: .72rem; }
+.full .message { line-height: 1.85; margin: .5rem 0; }
+.full summary { width: fit-content; color: var(--blue); font-size: .82rem; cursor: pointer; }
+.review-section:not(.full) > h2 { margin-block-end: 10px; font-size: 1.08rem; }
+.review-section:not(.full) .review-list { display: grid; gap: 8px; }
+.review-section:not(.full) .review-list article { margin: 0; padding: 11px 14px; border-radius: 14px; }
+.review-section:not(.full) .review-author { gap: 9px; }
+.review-section:not(.full) .avatar { inline-size: 34px; block-size: 34px; flex-basis: 34px; font-size: .8rem; }
+.review-section:not(.full) .review-author h3 { font-size: .88rem; line-height: 1.35; }
+.review-section:not(.full) .review-meta { gap: 6px; margin-block: 5px; font-size: .72rem; }
+.review-section:not(.full) .message { margin: 5px 0; font-size: .9rem; line-height: 1.55; }
+.review-section:not(.full) details summary { font-size: .75rem; }
+.review-section:not(.full) .scores { gap: 6px; margin-block: 7px; }
+@media (min-width: 950px) {
+  .rating-breakdown { grid-template-columns: minmax(135px, 1.25fr) repeat(6, minmax(0, 1fr)); }
+  .full .review-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 4%; }
+  .full article { padding-block: 9px 12px; }
+  .full .review-meta { gap: 6px; margin-block: 7px; font-size: .76rem; }
+  .full .message { margin: .35rem 0; font-size: .94rem; line-height: 1.65; }
+}

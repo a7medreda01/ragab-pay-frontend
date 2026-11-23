@@ -1,0 +1,17 @@
+main { width: min(1080px, 100% - 32px); margin: 24px auto; }
+form, article { background: #f0f8ff; padding: 18px; border-radius: 16px; }
+form { display: grid; gap: 12px; width: min(540px, 100%); margin: 18px 0; }
+label { display: grid; gap: 5px; min-width: 0; }
+input, textarea, select, button { font: inherit; min-height: 44px; border: 1px solid #aabace; padding: 8px 12px; background: #fff; border-radius: 10px; }
+input, textarea, select { min-width: 0; max-width: 100%; }
+button { color: var(--blue); font-weight: 700; }
+.rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 18px; }
+h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+a { color: var(--blue); }
+.wizard-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.wizard-actions button:first-child { color: #fff; background: var(--blue); }
+.wizard-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .5rem; }
+.wizard-review dd { margin-inline-start: 0; overflow-wrap: anywhere; }
+.progress { margin: 0; color: var(--blue); }
+.admin-listings article > h2 a { color: var(--ink); text-decoration: none; }
+.admin-listings article > h2 a:hover { color: var(--blue); text-decoration: underline; }

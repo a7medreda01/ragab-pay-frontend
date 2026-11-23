@@ -1,0 +1,13 @@
+<div [class]="'data-skeleton data-skeleton--' + variant()" role="status" aria-busy="true" [attr.aria-label]="label()">
+<span class="visually-hidden">{{ label() }}</span>
+@switch (variant()) {
+@case ('cards') { <div class="sk-card-grid">@for (_ of items(count()); track $index) { <article class="sk-card"><span class="sk-block sk-photo"></span><span class="sk-block sk-title"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line sk-short"></span></article> }</div> }
+@case ('detail') { <div class="sk-detail"><span class="sk-block sk-hero"></span><div class="sk-detail-copy"><span class="sk-block sk-title"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line sk-short"></span><span class="sk-block sk-panel"></span><span class="sk-block sk-panel"></span></div></div> }
+@case ('table') { <div class="sk-table"><div class="sk-table-head">@for (_ of items(4); track $index) { <span class="sk-block sk-line"></span> }</div>@for (_ of items(count()); track $index) { <div class="sk-table-row">@for (_ of items(4); track $index) { <span class="sk-block sk-line"></span> }</div> }</div> }
+@case ('dashboard') { <div class="sk-dashboard"><div class="sk-stat-grid">@for (_ of items(3); track $index) { <div class="sk-stat"><span class="sk-block sk-line sk-short"></span><span class="sk-block sk-title"></span></div> }</div>@for (_ of items(3); track $index) { <div class="sk-row"><span class="sk-block sk-title"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line sk-short"></span></div> }</div> }
+@case ('review') { @for (_ of items(count()); track $index) { <article class="sk-review"><span class="sk-block sk-avatar"></span><div><span class="sk-block sk-title"></span><span class="sk-block sk-line sk-short"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line"></span></div></article> } }
+@case ('map') { <span class="sk-block sk-map"></span><div class="sk-map-legend"><span class="sk-block sk-line"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line sk-short"></span></div> }
+@case ('form') { <div class="sk-form-grid">@for (_ of items(count()); track $index) { <div><span class="sk-block sk-line sk-short"></span><span class="sk-block sk-field"></span></div> }</div> }
+@default { @for (_ of items(count()); track $index) { <article class="sk-row"><span class="sk-block sk-avatar"></span><div><span class="sk-block sk-title"></span><span class="sk-block sk-line"></span><span class="sk-block sk-line sk-short"></span></div></article> } }
+}
+</div>

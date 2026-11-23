@@ -1,0 +1,99 @@
+@if (!preview() || busy() || error() || items().length > 0) {
+<section class="review-section" [class.full]="presentation() === 'full'" aria-labelledby="stay-reviews">
+  <h2 id="stay-reviews">{{ 'reviews.title' | translate }}</h2>
+  @if (presentation() === 'full' && summary(); as data) {
+    <div class="review-overview">
+      <div class="overall-score"><app-icon name="star" class="filled" /> <strong>{{ data.average | number:'1.2-2' }}</strong></div>
+      <p>{{ 'listing.reviewCount' | translate:{count:data.count} }}</p>
+    </div>
+    <div class="rating-breakdown">
+      <div class="distribution">
+        <strong>{{ 'reviews.overall' | translate }}</strong>
+        @for (band of distribution(); track band.star) {
+          <div class="band">
+            <span>{{ band.star }}</span>
+            <meter [attr.aria-label]="'reviews.band' | translate:{ stars:band.star, count:band.count }"
+              [value]="band.count" [max]="data.count"></meter>
+          </div>
+        }
+      </div>
+      @for (criterion of criteria; track criterion) {
+        <div class="criterion">
+          <strong>{{ ('reviews.' + criterion) | translate }}</strong>
+          <span>{{ data[criterion].average | number:'1.1-1' }}</span>
+        </div>
+      }
+    </div>
+    <h3 class="guest-heading">{{ 'reviews.guestVoices' | translate }}</h3>
+    <div class="review-filters" [attr.aria-label]="'reviews.topScores' | translate" role="group">
+      @for (criterion of criteria; track criterion) {
+        @if (data[criterion].topCount) {
+          <button type="button" [attr.aria-pressed]="activeCriterion() === criterion" (click)="filter(criterion)">
+            {{ ('reviews.' + criterion) | translate }} <span>{{ data[criterion].topCount }}</span>
+          </button>
+        }
+      }
+    </div>
+  }
+  @if (busy()) { <app-skeleton variant="review" [label]="'state.loading' | translate" /> }
+  @if (error()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  }
+  <div class="review-list">
+  @for (review of visibleItems(); track review.id) {
+    <article>
+      <header class="review-author">
+        <span class="avatar" aria-hidden="true">
+          @if (review.guestName) { {{ guestInitial(review) }} } @else { <app-icon name="person" /> }
+        </span>
+        <div class="review-author-copy">
+          <h3>{{ review.guestName || ((review.isDemo ? 'reviews.demo' : 'reviews.verified') | translate) }}</h3>
+          @if (review.guestName) { <span class="guest-badge">{{ (review.isDemo ? 'reviews.demo' : 'reviews.verified') | translate }}</span> }
+        </div>
+      </header>
+      <div class="review-meta">
+        @if (presentation() === 'full') {
+          <span class="review-stars" aria-hidden="true">
+            @for (star of stars; track star; let index = $index) {
+              <app-icon name="star" [class.filled]="index + .5 <= review.overall" />
+            }
+          </span>
+        }
+        <span>{{ review.overall | number:'1.1-2' }} / 5</span>
+        <time [attr.datetime]="review.createdAt">{{ review.createdAt | date:'mediumDate':undefined:locale() }}</time>
+      </div>
+      @if (review.comment) { <p class="message">{{ review.comment }}</p> }
+      <details>
+        <summary>{{ 'reviews.criteria' | translate }}</summary>
+        <dl class="scores">
+          @for (criterion of criteria; track criterion) {
+            <div><dt>{{ ('reviews.' + criterion) | translate }}</dt><dd>{{ review[criterion] }} / 5</dd></div>
+          }
+        </dl>
+      </details>
+      @if (review.hostReply) {
+        <h4>{{ 'reviews.hostReply' | translate }}</h4>
+        <p class="message">{{ review.hostReply }}</p>
+      } @else if (canReply()) {
+        <form (submit)="reply($event, review.id, response.value)">
+          <label>{{ 'reviews.hostReply' | translate }}<textarea #response maxlength="1000" rows="3" required></textarea></label>
+          <button type="submit" [disabled]="replying()">{{ 'reviews.sendReply' | translate }}</button>
+        </form>
+      }
+    </article>
+  } @empty {
+    @if (!busy() && !error()) { <p>{{ 'reviews.empty' | translate }}</p> }
+  }
+  </div>
+  @if (moreInPreview()) {
+    <a class="more-link" [routerLink]="['/stay', listingId(), 'reviews']"
+      [queryParams]="activeCriterion() ? { criterion: activeCriterion() } : null"
+      [attr.aria-label]="'detail.moreReviews' | translate">{{ 'detail.showMore' | translate }}</a>
+  }
+  @if (!preview()) {
+    @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 10)">{{ 'trips.previous' | translate }}</button> }
+    @if (more()) { <button type="button" [disabled]="busy()" (click)="load(offset() + 10)">{{ 'trips.next' | translate }}</button> }
+  }
+</section>
+}

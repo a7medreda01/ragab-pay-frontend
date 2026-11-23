@@ -1,0 +1,102 @@
+<main class="operations booking-detail" [attr.dir]="i18n.direction()">
+  <a class="back-link" routerLink="/admin/bookings">{{ 'host.adminBookings' | translate }}</a>
+  @if (loading()) {
+    <app-skeleton variant="dashboard" [label]="'state.loading' | translate" />
+  } @else if (failed()) {
+    <section class="detail-panel" role="alert">
+      <h1>{{ 'adminBooking.notFound' | translate }}</h1>
+      <button type="button" (click)="load(routeId)">{{ 'state.retry' | translate }}</button>
+    </section>
+  } @else if (booking(); as item) {
+    <header class="detail-heading">
+      <div>
+        <p class="eyebrow">{{ 'booking.reference' | translate }}</p>
+        <h1><bdi>{{ item.id }}</bdi></h1>
+        <p>{{ item.listingName }} · <bdi>{{ item.checkIn }} — {{ item.checkOut }}</bdi></p>
+      </div>
+      <span class="status-pill" [attr.data-status]="item.status">{{ ('trips.status.' + item.status) | translate }}</span>
+    </header>
+
+    @if (actionError()) { <p role="alert" class="problem">{{ 'adminBooking.actionError' | translate }}</p> }
+
+    <section class="detail-grid" aria-label="{{ 'adminBooking.summary' | translate }}">
+      <article class="detail-panel">
+        <h2>{{ 'adminBooking.stay' | translate }}</h2>
+        <dl>
+          <div><dt>{{ 'host.reviewTitle' | translate }}</dt><dd><a [routerLink]="['/stay', item.listingId]">{{ item.listingName }}</a></dd></div>
+          <div><dt>{{ 'booking.checkIn' | translate }}</dt><dd><bdi>{{ item.checkIn }}</bdi></dd></div>
+          <div><dt>{{ 'booking.checkOut' | translate }}</dt><dd><bdi>{{ item.checkOut }}</bdi></dd></div>
+          <div><dt>{{ 'discover.guests' | translate }}</dt><dd>{{ 'discover.guests' | translate:{count:item.guests} }}</dd></div>
+          <div><dt>{{ 'adminBooking.created' | translate }}</dt><dd><bdi>{{ formatTime(item.createdAt) }}</bdi></dd></div>
+          @if (item.holdExpiresAt && item.status === 'Held') { <div><dt>{{ 'adminBooking.holdExpires' | translate }}</dt><dd><bdi>{{ formatTime(item.holdExpiresAt) }}</bdi></dd></div> }
+        </dl>
+      </article>
+
+      <article class="detail-panel">
+        <h2>{{ 'adminBooking.people' | translate }}</h2>
+        <dl>
+          <div><dt>{{ 'adminBooking.guest' | translate }}</dt><dd>
+            @if (item.guestId) { <a [routerLink]="['/admin/users']" [queryParams]="{search:item.guestId}">{{ item.guestName || item.email }} · {{ 'adminBooking.viewGuest' | translate }}</a> }
+            @else { {{ item.guestName || '—' }} }
+          </dd></div>
+          <div><dt>{{ 'account.email' | translate }}</dt><dd><bdi>{{ item.email }}</bdi></dd></div>
+          @if (item.guestId) { <div><dt>{{ 'roles.target' | translate }}</dt><dd><bdi>{{ item.guestId }}</bdi></dd></div> }
+          <div><dt>{{ 'adminBooking.owner' | translate }}</dt><dd>
+            @if (item.ownerId) { <a [routerLink]="['/admin/users']" [queryParams]="{search:item.ownerId}">{{ item.ownerName || item.ownerId }} · {{ 'adminBooking.viewOwner' | translate }}</a> }
+            @else { {{ item.ownerName || '—' }} }
+          </dd></div>
+          <div><dt>{{ 'adminBooking.listingId' | translate }}</dt><dd><bdi>{{ item.listingId }}</bdi></dd></div>
+          @if (item.ownerId) { <div><dt>{{ 'roles.target' | translate }}</dt><dd><bdi>{{ item.ownerId }}</bdi></dd></div> }
+        </dl>
+      </article>
+
+      <article class="detail-panel">
+        <h2>{{ 'adminBooking.payment' | translate }}</h2>
+        <dl>
+          <div><dt>{{ 'adminBooking.paymentState' | translate }}</dt><dd>{{ item.paymentState || '—' }}</dd></div>
+          <div><dt>{{ 'adminBooking.method' | translate }}</dt><dd>{{ item.paymentMethod || '—' }}</dd></div>
+          <div><dt>{{ 'adminBooking.amount' | translate }}</dt><dd>@if (item.paymentAmount !== null) { {{ item.paymentAmount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }} } @else { — }</dd></div>
+          @if (item.transactionId) { <div><dt>{{ 'review.transaction' | translate }}</dt><dd><bdi>{{ item.transactionId }}</bdi></dd></div> }
+          @if (item.paidAt) { <div><dt>{{ 'adminBooking.paidAt' | translate }}</dt><dd><bdi>{{ formatTime(item.paidAt) }}</bdi></dd></div> }
+          @if (item.refundState) { <div><dt>{{ 'refund.queue' | translate }}</dt><dd>{{ ('refund.state.' + item.refundState | translate) }} · {{ item.refundAmount ?? 0 | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</dd></div> }
+        </dl>
+      </article>
+
+      <article class="detail-panel total-panel">
+        <h2>{{ 'adminBooking.priceSummary' | translate }}</h2>
+        @if (item.quote; as quote) {
+          <dl>
+            <div><dt>{{ 'adminBooking.staySubtotal' | translate }}</dt><dd>{{ quote.subtotal | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</dd></div>
+            @if (quote.discount > 0) { <div><dt>{{ 'adminBooking.discount' | translate }}</dt><dd>−{{ quote.discount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</dd></div> }
+            <div><dt>{{ 'adminBooking.serviceFee' | translate }}</dt><dd>{{ quote.serviceFee | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</dd></div>
+            @if (item.hostCommission !== null) { <div><dt>{{ 'adminBooking.hostCommission' | translate }}</dt><dd>{{ item.hostCommission | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</dd></div> }
+          </dl>
+          <details>
+            <summary>{{ 'adminBooking.nightlyBreakdown' | translate }}</summary>
+            <ul>@for (night of quote.nights; track night.date) { <li><bdi>{{ night.date }}</bdi><span>{{ night.rate | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</span></li> }</ul>
+          </details>
+        }
+        <div class="total-line"><span>{{ 'booking.total' | translate }}</span><strong>{{ item.total | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</strong></div>
+      </article>
+    </section>
+
+    <section class="detail-panel actions-panel" aria-labelledby="admin-booking-actions">
+      <h2 id="admin-booking-actions">{{ 'adminBooking.actions' | translate }}</h2>
+      <div class="action-list">
+        @if (item.canRevokePass) {
+          @if (!confirmRevoke()) {
+            <button type="button" class="danger-button" [disabled]="revoking()" (click)="confirmRevoke.set(true)">{{ 'access.revoke' | translate }}</button>
+          } @else {
+            <p>{{ 'adminBooking.confirmRevoke' | translate }}</p>
+            <button type="button" class="danger-button" [disabled]="revoking()" (click)="revoke()">{{ 'hostBookings.confirmRevoke' | translate }}</button>
+            <button type="button" [disabled]="revoking()" (click)="confirmRevoke.set(false)">{{ 'host.cancel' | translate }}</button>
+          }
+        } @else if (item.passRevoked) { <p role="status">{{ 'access.revoked' | translate }}</p> }
+        @if (item.checkedInAt) { <p>{{ 'access.checkedIn' | translate }} <bdi>{{ formatTime(item.checkedInAt) }}</bdi></p> }
+        <a routerLink="/finance/payments" [queryParams]="{bookingId:item.id}">{{ 'adminBooking.paymentReview' | translate }}</a>
+        <a routerLink="/finance/refunds">{{ 'refund.queue' | translate }}</a>
+        <a routerLink="/support/desk" [queryParams]="{bookingId:item.id}">{{ 'support.desk' | translate }}</a>
+      </div>
+    </section>
+  }
+</main>

@@ -1,0 +1,14 @@
+.admin-home { width: min(100% - 2rem, 78rem); margin: clamp(1rem, 3vw, 2.5rem) auto; padding: clamp(1rem, 3vw, 2rem); }
+.admin-hero { padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: 22px; background: linear-gradient(120deg, #102c49, #175881); color: white; }
+.admin-hero .eyebrow { margin: 0; color: #d4e5f0; font-size: .82rem; font-weight: 700; letter-spacing: .08em; }
+.admin-hero h1 { margin-block: .4rem; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.admin-hero p:last-child { margin: 0; color: #e2edf5; }
+.admin-home section { margin-block: 2rem; }
+.admin-home section h2 { margin-block-end: .9rem; font-size: 1.25rem; }
+.admin-home nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; }
+.admin-home nav a { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; min-height: 106px; padding: 1.15rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-card); transition: border-color var(--motion-fast), transform var(--motion-fast), box-shadow var(--motion-fast); }
+.admin-home nav a:hover { border-color: #9db8cb; box-shadow: 0 12px 28px #12395b18; transform: translateY(-2px); }
+.admin-home nav a span { font-weight: 750; }
+.admin-home nav a small { grid-column: 1; color: var(--muted); line-height: 1.5; }
+.admin-home nav a app-icon { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--blue); }
+@media (max-width: 560px) { .admin-home { width: 100%; padding: 1rem; } }

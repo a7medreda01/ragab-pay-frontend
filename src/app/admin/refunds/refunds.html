@@ -1,0 +1,29 @@
+<main class="operations finance-queue">
+  @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
+  <h1>{{ 'refund.queue' | translate }}</h1>
+  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+  @if (busy()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
+  @for (item of rows(); track item.bookingId) {
+    <article>
+      <p>{{ 'booking.reference' | translate }} <a [routerLink]="['/admin/bookings', item.bookingId]"><bdi>{{ item.bookingId }}</bdi></a></p>
+      <p>{{ 'refund.original' | translate }} <bdi>{{ item.originalTransactionId }}</bdi></p>
+      <p>{{ 'refund.amount' | translate }} {{ item.amount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</p>
+      <p>{{ ('refund.state.' + item.state) | translate }}</p>
+      @if (item.state === 'Pending') {
+        <button type="button" [disabled]="busy()" (click)="claim(item.bookingId)">{{ 'refund.claim' | translate }}</button>
+      } @else if (item.assignedToCaller) {
+      <p>{{ 'refund.instructions' | translate }}</p>
+      <form (submit)="record($event, item)">
+        <label>{{ 'refund.transaction' | translate }} <input name="transaction" inputmode="numeric" pattern="[0-9]+" maxlength="15" dir="ltr" required></label>
+        <label>{{ 'refund.actualAmount' | translate }} <input name="amount" type="number" min="0.01" step="0.01" required></label>
+        <button type="submit" [disabled]="busy()">{{ 'refund.record' | translate }}</button>
+      </form>
+      }
+    </article>
+  } @empty {
+    @if (!busy()) { <p>{{ 'refund.empty' | translate }}</p> }
+  }
+  <button type="button" [disabled]="busy()" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
+  @if (rows().length === 50) { <button type="button" [disabled]="busy()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
+</main>

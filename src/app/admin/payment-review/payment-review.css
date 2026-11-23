@@ -1,0 +1,4 @@
+article { border: 1px solid #d7e2ed; border-radius: 1rem; padding: 1rem; margin-block: .75rem; }
+form, label { display: grid; gap: .5rem; justify-items: start; }
+button, input { min-height: 44px; max-inline-size: 100%; }
+bdi { overflow-wrap: anywhere; }

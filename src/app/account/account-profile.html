@@ -1,0 +1,10 @@
+<main class="profile-page" [attr.dir]="i18n.direction()">
+  <header class="profile-hero"><span class="profile-avatar">{{ auth.user()?.firstName?.slice(0,1) }}</span><div><p class="profile-eyebrow">{{ 'account.profile' | translate }}</p><h1>{{ 'account.welcome' | translate:{name:auth.user()?.firstName ?? ''} }}</h1><p class="profile-email" dir="ltr">{{ auth.user()?.email }}</p></div><button class="logout-button" type="button" (click)="logout()">{{ 'account.logout' | translate }}</button></header>
+  <section class="profile-section"><h2>{{ 'account.quickLinks' | translate }}</h2><div class="profile-links">
+    <a routerLink="/trips"><app-icon name="trips"/><span><strong>{{ 'nav.trips' | translate }}</strong><small>{{ 'account.tripsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+    <a routerLink="/favorites"><app-icon name="heart"/><span><strong>{{ 'favorites.title' | translate }}</strong><small>{{ 'account.favoritesHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+    <a routerLink="/account/notifications"><app-icon name="messages"/><span><strong>{{ 'notice.title' | translate }}</strong><small>{{ 'account.notificationsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+    <a routerLink="/account/verification"><app-icon name="check"/><span><strong>{{ 'kyc.title' | translate }}</strong><small>{{ 'account.verificationHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+    @if (auth.hasRole('Host','Admin')) { <a routerLink="/host"><app-icon name="home"/><span><strong>{{ 'nav.hosting' | translate }}</strong><small>{{ 'account.hostHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a> }
+  </div></section>
+</main>

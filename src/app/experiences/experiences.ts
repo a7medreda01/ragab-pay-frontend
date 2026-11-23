@@ -1,0 +1,234 @@
+import { Skeleton } from '../shared/skeleton/skeleton';
+import { DatePicker } from '../core/date-picker/date-picker';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../core/auth/auth.service';
+import { I18nService } from '../core/i18n/i18n.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { Icon } from '../core/icons/icon';
+
+interface Activity {
+  id: string; title: string; titleEn: string; description: string; descriptionEn: string;
+  location: string; locationEn: string; category: string; pricing: 'Person' | 'Group';
+  unitPrice: number; durationMinutes: number; status: string; imageUrl: string; rating?: number | null; reviewCount?: number;
+  highlightsAr: string[]; highlightsEn: string[]; includesAr: string[]; includesEn: string[];
+  hostNameAr: string; hostNameEn: string;
+}
+interface Slot { id: string; startsAt: string; capacity: number; availableSeats: number; price: number; }
+interface Estimate { activity: string; slot: string; attendees: number; subtotal: number; serviceFee: number; total: number; key: string; }
+
+@Component({
+  selector: 'app-experiences',
+  imports: [CurrencyPipe, DecimalPipe, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './experiences.html',
+  styleUrls: ['../admin/operations.css', './experiences.css'],
+})
+export class Experiences {
+  readonly embedded = input(false);
+  readonly searchQuery = input('');
+  private readonly http = inject(HttpClient);
+  private readonly destroy = inject(DestroyRef);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  protected readonly mode: 'public' | 'host' | 'admin' = inject(ActivatedRoute).snapshot.data['mode'] ?? 'public';
+  protected readonly detailId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  protected readonly selectedExperience = computed(() => this.rows().find(row => row.id === this.detailId));
+  protected readonly headings = { public: 'experience.title', host: 'experience.host', admin: 'experience.admin' };
+  private readonly base = '/api/v1/' + (this.mode === 'public' ? '' : this.mode + '/') + 'experiences';
+  protected readonly categories = ['marine', 'safari', 'tour', 'transfer'];
+  protected readonly rows = signal<Activity[]>([]);
+  protected readonly selectedCategory = signal('all');
+  protected readonly displayedRows = computed(() => {
+    const category = this.selectedCategory();
+    const query = this.searchQuery().trim().toLocaleLowerCase();
+    return this.rows().filter(row => {
+      const matchesCategory = category === 'all' || row.category === category;
+      const searchable = [row.title, row.titleEn, row.location, row.locationEn, row.description, row.descriptionEn]
+        .join(' ').toLocaleLowerCase();
+      return matchesCategory && (!query || searchable.includes(query));
+    });
+  });
+  protected readonly shelves = computed(() => {
+    const groups = new Map<string, Activity[]>();
+    for (const row of this.displayedRows()) {
+      const group = groups.get(row.category);
+      if (group) group.push(row);
+      else groups.set(row.category, [row]);
+    }
+    return Array.from(groups, ([category, rows]) => ({ category, rows }));
+  });
+  protected readonly open = signal('');
+  protected readonly slots = signal<Slot[]>([]);
+  protected readonly estimate = signal<Estimate | null>(null);
+  protected readonly busy = signal(true);
+  protected readonly error = signal(false);
+  protected readonly notice = signal('');
+  protected readonly offset = signal(0);
+  protected readonly more = signal(false);
+
+  constructor() { afterNextRender(() => this.list(0)); }
+
+  protected list(offset: number): void {
+    this.begin();
+    this.http.get<Activity[]>(this.base, { params: { offset } }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: rows => {
+        this.rows.update(current => offset === 0 ? rows.slice(0, 20) : [...current, ...rows.slice(0, 20)]);
+        this.offset.set(offset);
+        this.more.set(rows.length > 20);
+        this.busy.set(false);
+        if (this.detailId && this.mode === 'public' && rows.some(row => row.id === this.detailId)) {
+          this.schedule(this.detailId);
+        }
+      },
+      error: () => this.finish(false),
+    });
+  }
+
+  protected create(event: SubmitEvent): void {
+    const fields = this.form(event);
+    this.begin();
+    this.http.post<Activity>(this.base, {
+      ...fields, unitPrice: Number(fields['unitPrice']), durationMinutes: Number(fields['durationMinutes']),
+    }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => { (event.target as HTMLFormElement).reset(); this.list(0); },
+      error: () => this.finish(false),
+    });
+  }
+
+  protected publish(item: Activity, publish: boolean): void {
+    this.begin();
+    this.http.put<Activity>(this.base + '/' + item.id + '/publication', publish)
+      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: () => this.list(this.offset()), error: () => this.finish(false),
+      });
+  }
+
+  protected schedule(id: string): void {
+    if (this.open() === id) { this.open.set(''); this.slots.set([]); this.estimate.set(null); return; }
+    this.begin();
+    this.open.set(id);
+    this.slots.set([]);
+    this.estimate.set(null);
+    this.http.get<Slot[]>(this.base + '/' + id + '/schedule').pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: slots => { this.slots.set(slots); this.finish(true); }, error: () => this.finish(false),
+    });
+  }
+
+  protected addSlot(event: SubmitEvent, id: string): void {
+    const fields = this.form(event);
+    this.begin();
+    this.http.post(this.base + '/' + id + '/schedule', {
+      date: fields['date'], time: String(fields['time']) + ':00', capacity: Number(fields['capacity']),
+      specialPrice: fields['price'] ? Number(fields['price']) : null,
+    }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => this.schedule(id), error: () => this.finish(false),
+    });
+  }
+
+  protected quote(event: SubmitEvent, activity: string, slot: string): void {
+    const fields = this.form(event);
+    const attendees = Number(fields['attendees']);
+    this.begin();
+    this.estimate.set(null);
+    this.http.get<Pick<Estimate, 'subtotal' | 'serviceFee' | 'total'>>(this.base + '/' + activity + '/quote', {
+      params: { slot, attendees },
+    }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: totals => {
+        this.estimate.set({ activity, slot, attendees, ...totals, key: crypto.randomUUID() });
+        this.finish(true);
+      },
+      error: () => this.finish(false),
+    });
+  }
+
+  protected async reserve(estimate: Estimate): Promise<void> {
+    if (!this.auth.user() && !await this.auth.ensureSession()) {
+      await this.router.navigate(['/account/login'], { queryParams: { returnUrl: '/experiences' } });
+      return;
+    }
+    this.begin();
+    this.http.post(this.base + '/' + estimate.activity + '/reserve', {
+      id: estimate.key, slot: estimate.slot, attendees: estimate.attendees, expectedTotal: estimate.total,
+    }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => void this.router.navigateByUrl('/experiences/reservations'),
+      error: () => this.finish(false),
+    });
+  }
+
+  protected redeem(event: SubmitEvent): void {
+    const { code } = this.form(event);
+    this.begin();
+    this.notice.set('');
+    this.http.post(this.base + '/voucher', { code }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => { this.notice.set('access.checkedIn'); this.finish(true); }, error: () => this.finish(false),
+    });
+  }
+
+  protected time(iso: string): string {
+    return new Intl.DateTimeFormat(this.i18n.language() === 'ar' ? 'ar-EG' : 'en-EG', {
+      timeZone: 'Africa/Cairo', timeStyle: 'short', dateStyle: 'medium',
+    }).format(new Date(iso));
+  }
+
+  protected scrollShelf(event: Event, direction: -1 | 1): void {
+    const track = (event.currentTarget as HTMLElement).closest('.experience-shelf')?.querySelector<HTMLElement>('.experience-shelf-track');
+    if (!track) return;
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    track.scrollBy({ left: direction * track.clientWidth * .82 * (rtl ? -1 : 1), behavior: 'smooth' });
+  }
+
+  protected onShelfScroll(event: Event): void {
+    const rail = event.currentTarget as HTMLElement;
+    const rect = rail.getBoundingClientRect();
+    const firstCard = rail.firstElementChild as HTMLElement | null;
+    if (!firstCard) return;
+    const cardRect = firstCard.getBoundingClientRect();
+    const atLeftEnd = getComputedStyle(rail).direction === 'rtl'
+      ? cardRect.right <= rect.right + 96
+      : cardRect.left <= rect.left + 96;
+    if (atLeftEnd && this.more() && !this.busy()) this.list(this.offset() + 20);
+  }
+
+  protected isEnglish(): boolean { return this.i18n.language() === 'en'; }
+  protected title(row: Activity): string { return this.isEnglish() ? row.titleEn || row.title : row.title; }
+  protected description(row: Activity): string { return this.isEnglish() ? row.descriptionEn || row.description : row.description; }
+  protected location(row: Activity): string { return this.isEnglish() ? row.locationEn || row.location : row.location; }
+  protected hostName(row: Activity): string { return this.isEnglish() ? row.hostNameEn || row.hostNameAr : row.hostNameAr || row.hostNameEn; }
+  protected highlights(row: Activity): string[] { return this.isEnglish() ? row.highlightsEn : row.highlightsAr; }
+  protected includes(row: Activity): string[] { return this.isEnglish() ? row.includesEn : row.includesAr; }
+
+  protected image(row: Activity): string {
+    if (row.imageUrl?.startsWith('/assets/experience-photos/')) return row.imageUrl;
+    const file = row.imageUrl?.split('/').pop() ?? '';
+    const demoPhotos: Record<string, string> = {
+      'exp-pyramids.svg': '/assets/experience-photos/giza-pyramids.jpg',
+      'exp-desert.svg': '/assets/experience-photos/desert-safari.jpg',
+      'exp-cairo.svg': '/assets/experience-photos/old-cairo.jpg',
+      'exp-reef.svg': '/assets/experience-photos/red-sea-snorkeling.jpg',
+      'exp-nile.svg': '/assets/experience-photos/cairo-nile.jpg',
+      'exp-transfer.svg': '/assets/experience-photos/airport-transfer.jpg',
+    };
+    if (file === 'exp-boat.svg') return row.titleEn.toLowerCase().includes('sunset')
+      ? '/assets/experience-photos/el-gouna-yacht.jpg' : '/assets/experience-photos/red-sea-snorkeling.jpg';
+    return demoPhotos[file] ?? row.imageUrl ?? '/assets/exp-cairo.svg';
+  }
+
+  protected imageFailed(event: Event): void {
+    const image = event.currentTarget as HTMLImageElement;
+    image.onerror = null;
+    image.src = '/assets/exp-cairo.svg';
+  }
+
+  private form(event: SubmitEvent) {
+    event.preventDefault();
+    return Object.fromEntries(new FormData(event.currentTarget as HTMLFormElement));
+  }
+
+  private begin(): void { this.busy.set(true); this.error.set(false); }
+  private finish(ok: boolean): void { this.error.set(!ok); this.busy.set(false); }
+}

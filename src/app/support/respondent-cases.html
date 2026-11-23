@@ -1,0 +1,41 @@
+<main class="operations">
+  <a routerLink="/support">{{ 'support.title' | translate }}</a>
+  <h1>{{ 'dispute.incoming' | translate }}</h1>
+  @if (busy()) { <app-skeleton variant="rows" [label]="'state.loading' | translate" /> }
+  @if (error()) {
+    <p role="alert">{{ 'support.actionError' | translate }}</p>
+    <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  }
+  @for (row of rows(); track row.id) {
+    @let claim = row.dispute;
+    <section>
+      <h2>{{ 'booking.reference' | translate }} <bdi>{{ row.bookingId }}</bdi></h2>
+      <p>{{ 'dispute.claimAmount' | translate }} {{ claim.claimedAmount | currency:'EGP':'symbol':'1.2-2' }}</p>
+      <p dir="auto">{{ claim.reason }}</p>
+      @if (claim.response) {
+        <h3>{{ 'dispute.response' | translate }}</h3>
+        <p dir="auto">{{ claim.response }}</p>
+      }
+      @if (claim.awardedAmount !== null) {
+        <p>{{ 'dispute.result' | translate }} {{ claim.awardedAmount | currency:'EGP':'symbol':'1.2-2' }}</p>
+        <p dir="auto">{{ claim.decisionNote }}</p>
+        @if (claim.awardedAmount > 0) {
+          <p>{{ (claim.settlementRecordedAt ? 'dispute.settled' : 'dispute.awaitSettlement') | translate }}</p>
+        }
+      } @else {
+        <p>{{ 'dispute.pending' | translate }}</p>
+        @if (!claim.response) {
+          <form (submit)="respond($event, row.id, reply.value)">
+            <label>{{ 'dispute.response' | translate }}<textarea #reply rows="4" maxlength="2000" required></textarea></label>
+            <p>{{ 'dispute.responseHelp' | translate }}</p>
+            <button type="submit" [disabled]="busy()">{{ 'dispute.sendResponse' | translate }}</button>
+          </form>
+        }
+      }
+    </section>
+  } @empty {
+    @if (!busy() && !error()) { <p>{{ 'dispute.incomingEmpty' | translate }}</p> }
+  }
+  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
+  @if (more()) { <button type="button" [disabled]="busy()" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+</main>

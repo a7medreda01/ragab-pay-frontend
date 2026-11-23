@@ -1,0 +1,16 @@
+<main class="operations kyc-admin" [attr.dir]="i18n.direction()">
+  <a routerLink="/admin">{{ 'host.adminBookings' | translate }}</a><h1>{{ 'kyc.admin' | translate }}</h1>
+  @if (error()) { <p role="alert">{{ 'kyc.error' | translate }}</p> }
+  @if (loading()) { <app-skeleton variant="rows" [label]="'state.loading' | translate" /> } @else {
+  <div class="requests">
+    @for (item of requests(); track item.id) {
+      <article><h2>{{ item.firstName }} {{ item.lastName }}</h2><p>{{ item.email }} · {{ item.documentType }} · {{ item.submittedAtUtc | date:'medium' }}</p>
+        <button type="button" (click)="show(item, 'front')">{{ 'kyc.openFront' | translate }}</button>
+        @if (item.hasBackDocument) { <button type="button" (click)="show(item, 'back')">{{ 'kyc.openBack' | translate }}</button> }
+        @for (side of (item.hasBackDocument ? ['front','back'] : ['front']); track side) { @if (documentUrls()[item.id + '-' + side]; as url) { <a [href]="url" target="_blank" rel="noopener">{{ side }}</a><img [src]="url" alt=""> } }
+        <button type="button" [disabled]="busy()" (click)="review(item, true)">{{ 'kyc.approve' | translate }}</button><button type="button" [disabled]="busy()" (click)="review(item, false)">{{ 'kyc.reject' | translate }}</button>
+      </article>
+    } @empty { <p>{{ 'kyc.noPending' | translate }}</p> }
+  </div>
+  }
+</main>

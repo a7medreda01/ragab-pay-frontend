@@ -1,0 +1,3 @@
+form, label { display: grid; gap: .35rem; justify-items: start; }
+form { margin-block: .75rem; }
+input, button { min-height: 44px; padding-inline: .65rem; }

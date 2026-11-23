@@ -1,0 +1,28 @@
+<details>
+  <summary>{{ 'calendar.title' | translate }}</summary>
+  <form (submit)="submit($event)" (input)="calendar.set(null)">
+    <fieldset [disabled]="busy()">
+      <app-date-picker #start name="start" [label]="'calendar.start' | translate" required />
+      <app-date-picker name="end" [label]="'calendar.end' | translate" [min]="start.value()" required />
+      <label>{{ 'calendar.rate' | translate }} <input name="rate" type="number" min="1" max="1000000" step="0.01"></label>
+      <div class="actions">
+        <button type="submit" value="read">{{ 'calendar.read' | translate }}</button>
+        <button type="submit" value="block">{{ 'calendar.block' | translate }}</button>
+        <button type="submit" value="unblock">{{ 'calendar.unblock' | translate }}</button>
+        <button type="submit" value="rate">{{ 'calendar.addRate' | translate }}</button>
+        <button type="submit" value="removeRate">{{ 'calendar.removeRate' | translate }}</button>
+      </div>
+    </fieldset>
+  </form>
+  @if (error()) { <p role="alert">{{ error() | translate }}</p> }
+  @if (calendar(); as data) {
+    <div role="status">
+      <p>{{ 'calendar.unavailable' | translate }}: {{ data.unavailable.length }}</p>
+      @if (data.unavailable.length) { <p><bdi>{{ data.unavailable.join(', ') }}</bdi></p> }
+      <p>{{ 'calendar.overrides' | translate }}: {{ data.rates.length }}</p>
+      @for (rate of data.rates; track rate.date) {
+        <p><bdi>{{ rate.date }}</bdi> · <bdi>{{ rate.rate }}</bdi></p>
+      }
+    </div>
+  }
+</details>

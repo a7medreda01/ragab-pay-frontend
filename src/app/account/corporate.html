@@ -1,0 +1,69 @@
+<main class="operations">
+  <a [routerLink]="mayCreate ? '/admin' : '/account/verification'">{{ (mayCreate ? 'admin.title' : 'account.profile') | translate }}</a>
+  <h1>{{ 'corporate.title' | translate }}</h1>
+  @if (mayCreate && !creating()) {
+    <button type="button" [disabled]="busy()" (click)="start()">{{ 'corporate.new' | translate }}</button>
+  }
+  @if (busy()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
+  @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
+  @if (creating()) {
+    <form (submit)="create($event)">
+      <fieldset [disabled]="busy()">
+        <legend>{{ 'corporate.new' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'corporate.company' | translate }}<input name="companyName" minlength="2" maxlength="160" required></label>
+          <label>{{ 'corporate.email' | translate }}<input type="email" name="companyEmail" maxlength="254" required></label>
+          <label>{{ 'corporate.listing' | translate }}<input name="listingId" maxlength="80" required></label>
+          <app-date-picker #arrival name="start" [label]="'booking.checkIn' | translate" required />
+          <app-date-picker name="end" [label]="'booking.checkOut' | translate" [min]="arrival.value()" required />
+          <label>{{ 'host.guests' | translate }}<input type="number" name="workers" min="1" max="100" required></label>
+          <label>{{ 'corporate.rate' | translate }}<input type="number" name="monthlyRate" min="0.01" max="10000000" step="0.01" required></label>
+          <label>{{ 'corporate.tax' | translate }}<input type="number" name="monthlyTax" min="0" max="10000000" step="0.01" value="0" required></label>
+        </div>
+        <p>{{ 'corporate.reserveHelp' | translate }}</p>
+        <div class="actions">
+          <button type="submit">{{ 'corporate.save' | translate }}</button>
+          <button type="button" class="secondary" (click)="creating.set(false)">{{ 'host.cancel' | translate }}</button>
+        </div>
+      </fieldset>
+    </form>
+  }
+  @if (current(); as contract) {
+    <section>
+      <h2>{{ contract.companyName }}</h2>
+      <p><bdi>{{ contract.start }} – {{ contract.end }}</bdi> · <bdi>{{ contract.listingId }}</bdi></p>
+      <h3>{{ 'corporate.invoices' | translate }}</h3>
+      @for (invoice of contract.invoices; track invoice.id) {
+        <details>
+          <summary><bdi>{{ invoice.billingMonth.slice(0, 7) }}</bdi> · {{ invoice.net + invoice.tax | currency:'EGP':'symbol':'1.2-2' }}</summary>
+          <p><bdi>RP-CI-{{ invoice.id }}</bdi></p>
+          <p><bdi>{{ invoice.from }} – {{ invoice.throughExclusive }}</bdi></p>
+          <p>{{ 'corporate.net' | translate }} {{ invoice.net | currency:'EGP':'symbol':'1.2-2' }}</p>
+          <p>{{ 'corporate.taxAmount' | translate }} {{ invoice.tax | currency:'EGP':'symbol':'1.2-2' }}</p>
+          @if (invoice.paidAt) {
+            <p>{{ 'corporate.paid' | translate }}</p>
+            @if (finance) { <p dir="auto">{{ invoice.paymentReference }}</p> }
+          } @else if (finance) {
+            <form (submit)="record($event, contract, invoice)">
+              <div class="fields">
+                <label>{{ 'corporate.paymentReference' | translate }}<input name="reference" minlength="3" maxlength="100" required></label>
+                <label>{{ 'corporate.paymentAmount' | translate }}<input name="amount" type="number" min="0.01" step="0.01" required></label>
+              </div>
+              <button type="submit" [disabled]="busy()">{{ 'corporate.record' | translate }}</button>
+            </form>
+          } @else { <p>{{ 'corporate.unpaid' | translate }}</p> }
+        </details>
+      }
+    </section>
+  }
+  <section>
+    <h2>{{ 'corporate.agreements' | translate }}</h2>
+    @for (row of rows(); track row.id) {
+      <p><button type="button" class="secondary" [disabled]="busy()" (click)="details(row.id)">{{ row.companyName }} · <bdi>{{ row.start }}</bdi></button></p>
+    } @empty {
+      @if (!busy()) { <p>{{ 'corporate.empty' | translate }}</p> }
+    }
+    @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
+    @if (more()) { <button type="button" [disabled]="busy()" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+  </section>
+</main>

@@ -1,0 +1,23 @@
+<main>
+  <a routerLink="/account/verification">{{ 'account.profile' | translate }}</a>
+  <h1>{{ 'notice.title' | translate }}</h1>
+  @if (unread() > 0) {
+    <p>{{ 'notice.count' | translate:{ count: unread() } }}</p>
+    <button type="button" [disabled]="busy()" (click)="mark()">{{ 'notice.markAll' | translate }}</button>
+  }
+  @if (busy()) { <app-skeleton variant="rows" [label]="'state.loading' | translate" /> }
+  @if (failed()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
+  }
+  @for (item of items(); track item.id) {
+    <article [class.unread]="!item.readAt">
+      <h2><a [routerLink]="destination(item)" [queryParams]="params(item)">{{ ('notice.' + item.kind) | translate }}</a></h2>
+      <p>{{ item.createdAt | date:'medium' }}</p>
+      @if (!item.readAt) { <button type="button" [disabled]="busy()" (click)="mark(item.id)">{{ 'notice.mark' | translate }}</button> }
+    </article>
+  } @empty {
+    @if (!busy() && !failed()) { <p>{{ 'notice.empty' | translate }}</p> }
+  }
+  @if (more()) { <button type="button" [disabled]="busy()" (click)="load(true)">{{ 'policy.older' | translate }}</button> }
+</main>

@@ -1,0 +1,18 @@
+<main>
+  <a routerLink="/host">{{ 'host.title' | translate }}</a>
+  <h1>{{ 'access.scan' | translate }}</h1>
+  <label>{{ 'access.image' | translate }}
+    <input type="file" accept="image/*" capture="environment" [disabled]="busy()" (change)="image($event)">
+  </label>
+  <form (submit)="submit($event, token.value)">
+    <label>{{ 'access.token' | translate }}
+      <input #token type="text" dir="ltr" maxlength="512" autocomplete="off" required>
+    </label>
+    <button type="submit" [disabled]="busy()">{{ 'access.verify' | translate }}</button>
+  </form>
+  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+  @if (checkedIn(); as record) {
+    <p>{{ 'booking.reference' | translate }} <bdi>{{ record.bookingId }}</bdi></p>
+    <button type="button" [disabled]="busy()" (click)="revoke(record.bookingId)">{{ 'access.revoke' | translate }}</button>
+  }
+</main>

@@ -1,0 +1,49 @@
+<main class="operations">
+  <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <h1>{{ 'translation.title' | translate }}</h1>
+  <div class="fields">
+    <label>{{ 'translation.language' | translate }}
+      <select #languageInput [value]="language()" [disabled]="busy()" (change)="selectLanguage(languageInput.value)">
+        <option value="ar">العربية</option><option value="en">English</option>
+      </select>
+    </label>
+    <label>{{ 'translation.filter' | translate }}
+      <input #filterInput type="search" [disabled]="busy()" (input)="filter.set(filterInput.value)">
+    </label>
+    <label>{{ 'translation.key' | translate }}
+      <select #keyInput dir="ltr" [value]="key()" [disabled]="busy()" (change)="select(keyInput.value)">
+        <option value="">{{ 'translation.choose' | translate }}</option>
+        @if (key() && !keys().includes(key())) { <option [value]="key()">{{ key() }}</option> }
+        @for (option of keys(); track option) { <option [value]="option">{{ option }}</option> }
+      </select>
+    </label>
+  </div>
+  @if (busy()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
+  @if (message()) { <p role="status" [class.problem]="failed()">{{ message() | translate }}</p> }
+  @if (loaded()) {
+    <form (submit)="save(replacement.value, $event)">
+      <p>{{ 'translation.builtIn' | translate }} <bdi>{{ original() }}</bdi></p>
+      <label>{{ 'translation.text' | translate }}
+        <textarea #replacement [dir]="language() === 'ar' ? 'rtl' : 'ltr'" [value]="history()[0]?.text ?? original()"
+          maxlength="800" required rows="3" [disabled]="busy()"></textarea>
+      </label>
+      <div class="actions">
+        <button type="submit" [disabled]="busy()">{{ 'policy.save' | translate }}</button>
+        <button type="button" class="secondary" [disabled]="busy() || !history()[0]?.text" (click)="save(null)">{{ 'translation.restore' | translate }}</button>
+        <button type="button" class="secondary" [disabled]="busy()" (click)="select(key())">{{ 'operations.reload' | translate }}</button>
+      </div>
+    </form>
+    <section>
+      <h2>{{ 'policy.history' | translate }}</h2>
+      @for (row of history(); track row.version) {
+        <details>
+          <summary>{{ 'policy.version' | translate }} {{ row.version }} · {{ row.changedAt | date:'medium':'UTC' }} UTC</summary>
+          <p>{{ 'policy.actor' | translate }} <bdi>{{ row.changedBy }}</bdi></p>
+          <p><bdi>{{ row.text ?? ('translation.restore' | translate) }}</bdi></p>
+        </details>
+      } @empty { <p>{{ 'policy.noHistory' | translate }}</p> }
+    </section>
+  } @else if (key() && failed()) {
+    <button type="button" (click)="select(key())">{{ 'operations.reload' | translate }}</button>
+  }
+</main>

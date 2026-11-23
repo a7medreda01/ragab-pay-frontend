@@ -1,0 +1,38 @@
+<main class="admin-home">
+  <header class="admin-hero">
+    <p class="eyebrow">Ragab Pay</p>
+    <h1>{{ 'admin.title' | translate }}</h1>
+    <p>{{ 'admin.workspaceHint' | translate }}</p>
+  </header>
+  <section aria-labelledby="admin-ops">
+    <h2 id="admin-ops">{{ 'admin.operationsGroup' | translate }}</h2>
+    <nav aria-label="{{ 'admin.operationsGroup' | translate }}">
+      <a routerLink="/admin/bookings"><span>{{ 'host.adminBookings' | translate }}</span><small>{{ 'admin.bookingsHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/listings"><span>{{ 'host.reviewTitle' | translate }}</span><small>{{ 'admin.listingsHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/experiences"><span>{{ 'experience.admin' | translate }}</span><small>{{ 'admin.experiencesHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/kyc"><span>{{ 'kyc.admin' | translate }}</span><small>{{ 'admin.kycHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/support/desk"><span>{{ 'support.desk' | translate }}</span><small>{{ 'admin.supportHint' | translate }}</small><app-icon name="open" /></a>
+    </nav>
+  </section>
+  <section aria-labelledby="admin-config">
+    <h2 id="admin-config">{{ 'admin.controlGroup' | translate }}</h2>
+    <nav aria-label="{{ 'admin.controlGroup' | translate }}">
+      <a routerLink="/admin/reports"><span>{{ 'reports.title' | translate }}</span><small>{{ 'admin.reportsHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/users"><span>{{ 'roles.title' | translate }}</span><small>{{ 'admin.usersHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/booking-policy"><span>{{ 'policy.title' | translate }}</span><small>{{ 'admin.policyHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/translations"><span>{{ 'translation.title' | translate }}</span><small>{{ 'admin.translationsHint' | translate }}</small><app-icon name="open" /></a>
+    </nav>
+  </section>
+  <section aria-labelledby="admin-finance">
+    <h2 id="admin-finance">{{ 'admin.financeGroup' | translate }}</h2>
+    <nav aria-label="{{ 'admin.financeGroup' | translate }}">
+      <a routerLink="/finance/payments"><span>{{ 'review.title' | translate }}</span><small>{{ 'admin.paymentsHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/finance/refunds"><span>{{ 'refund.queue' | translate }}</span><small>{{ 'admin.refundsHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/finance/payouts"><span>{{ 'payout.queue' | translate }}</span><small>{{ 'admin.payoutsHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/finance/corporate"><span>{{ 'corporate.title' | translate }}</span><small>{{ 'admin.corporateHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/finance/disputes"><span>{{ 'dispute.settlements' | translate }}</span><small>{{ 'admin.disputesHint' | translate }}</small><app-icon name="open" /></a>
+    </nav>
+  </section>
+</main>
+
+

@@ -1,0 +1,41 @@
+<main class="operations finance-review">
+  @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
+  <h1>{{ 'review.title' | translate }}</h1>
+  @if (failed()) { <p role="alert">{{ 'state.error' | translate }}</p> }
+  @if (loading() || busy()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
+  @if (enabled()) {
+    <form (submit)="submit($event, booking.value)">
+      <label>{{ 'booking.reference' | translate }} <input #booking [value]="reference()" required maxlength="36" dir="ltr"></label>
+      <button type="submit" [disabled]="busy()">{{ 'review.inquire' | translate }}</button>
+    </form>
+  } @else if (!loading() && !failed()) { <p>{{ 'review.disabled' | translate }}</p> }
+  @if (inquiryFailed()) { <p role="alert">{{ 'review.error' | translate }}</p> }
+  @if (selected(); as item) {
+    <article aria-live="polite">
+      <h2>{{ 'review.result' | translate }}</h2>
+      <p><a [routerLink]="['/admin/bookings', item.bookingId]"><bdi>{{ item.bookingId }}</bdi></a> · {{ ('review.state.' + item.result.state) | translate }}</p>
+      @if (item.result.transactionId) {
+        <p>{{ 'review.transaction' | translate }} <bdi>{{ item.result.transactionId }}</bdi></p>
+        <p>{{ 'review.order' | translate }} <bdi>{{ item.result.orderId }}</bdi></p>
+        <p>{{ item.result.providerAmount | number:'1.2-2':locale }} <bdi>{{ item.result.currency }}</bdi></p>
+        <p>{{ (item.result.matches ? 'review.matches' : 'review.mismatch') | translate }}</p>
+      }
+    </article>
+  }
+  @for (group of groups(); track group.key) {
+    <section>
+      <h2>{{ group.key | translate }}</h2>
+      @for (row of group.rows; track row.transactionId ?? row.bookingId) {
+        <article>
+          <p>@if (!group.experience) { <a [routerLink]="['/admin/bookings', row.bookingId]"><bdi>{{ row.bookingId }}</bdi></a> } @else { <bdi>{{ row.bookingId }}</bdi> } · {{ row.amountCents / 100 | number:'1.2-2':locale }}</p>
+          @if (row.transactionId) { <p>{{ 'review.transaction' | translate }} <bdi>{{ row.transactionId }}</bdi></p> }
+          @if (row.disposition) { <p>{{ ('review.disposition.' + row.disposition) | translate }}</p> }
+          @if (enabled() && !group.experience) { <button type="button" [disabled]="busy()" (click)="inquire(row.bookingId)">{{ 'review.inquire' | translate }}</button> }
+        </article>
+      } @empty { <p>{{ 'review.empty' | translate }}</p> }
+    </section>
+  }
+  <button type="button" [disabled]="loading()" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  @if (offset() > 0) { <button type="button" [disabled]="loading()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
+  @if (more()) { <button type="button" [disabled]="loading()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
+</main>

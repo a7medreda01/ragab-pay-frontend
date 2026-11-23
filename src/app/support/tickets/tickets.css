@@ -1,0 +1,84 @@
+.support-page {
+  width: min(calc(100% - 32px), 840px);
+  margin: clamp(22px, 5vw, 52px) auto 80px;
+  color: var(--ink);
+}
+.support-page.operations { width: min(100% - 2rem, 78rem); max-width: 78rem; margin-block: 1.5rem; }
+
+.support-page > h1 { margin: 0 0 8px; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.25; }
+.support-page > a { display: inline-flex; margin-block: 4px 12px; font-weight: 650; }
+.support-page section, .support-page article {
+  min-width: 0;
+  margin-block: 14px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--line, #d7e2ed);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow-card, 0 8px 24px #1424380b);
+}
+.support-page section > h2 { margin: 0 0 16px; font-size: clamp(1.15rem, 3vw, 1.45rem); }
+.support-page form { display: grid; gap: 14px; width: 100%; max-width: 560px; }
+.support-page form label, .support-page .ticket-filter {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 650;
+}
+.support-page input:not([type="file"]), .support-page select, .support-page textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #cbd8e5;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 450;
+  direction: auto;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.support-page textarea { min-height: 116px; resize: vertical; line-height: 1.6; }
+.support-page input:focus-visible, .support-page select:focus-visible, .support-page textarea:focus-visible {
+  outline: 0;
+  border-color: var(--blue, #14547b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue, #14547b) 16%, transparent);
+}
+.support-page input[name="booking"] { direction: ltr; text-align: left; font: 500 .83rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.support-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  max-width: 100%;
+  padding: 0 17px;
+  border: 1px solid var(--line, #d7e2ed);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--blue, #14547b);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.support-page form > button[type="submit"] { justify-self: start; border-color: var(--blue, #14547b); background: var(--blue, #14547b); color: #fff; }
+.support-page button:disabled { opacity: .62; cursor: wait; }
+.support-page article > a { font-weight: 700; }
+.support-page article p, .support-page section > p { color: var(--muted); line-height: 1.65; }
+.support-page bdi, .support-page h2, .support-page article a { overflow-wrap: anywhere; }
+.support-page ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.support-page li { max-width: min(90%, 620px); justify-self: start; border-radius: 14px; padding: 11px 14px; background: #edf3f7; overflow-wrap: anywhere; }
+.support-page li.mine { justify-self: end; background: #e4eff8; }
+.support-page li p { margin-block: 5px 0; white-space: pre-wrap; line-height: 1.6; }
+.support-page .statement { white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-page .ticket-filter { max-width: 340px; }
+
+@media (max-width: 560px) {
+  .support-page { width: calc(100% - 28px); margin-block: 20px 72px; }
+  .support-page > h1 { margin-block-end: 7px; }
+  .support-page section, .support-page article { border-radius: 16px; }
+  .support-page form > button[type="submit"] { width: 100%; }
+  .support-page li { max-width: 94%; }
+}

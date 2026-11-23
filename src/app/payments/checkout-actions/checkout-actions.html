@@ -1,0 +1,14 @@
+@if (capabilities(); as available) {
+  @if (available.paymob) {
+    <form (submit)="start($event, phone.value)">
+      <label>{{ 'payments.phone' | translate }}
+        <input #phone type="tel" name="phone" autocomplete="tel" placeholder="+201234567890" dir="ltr" maxlength="16" required>
+      </label>
+      <button type="submit" [disabled]="busy()">{{ 'payments.paymob' | translate }}</button>
+    </form>
+  }
+  @if (available.simulation) {
+    <button type="button" [disabled]="busy()" (click)="simulate()">{{ 'trips.simulatePayment' | translate }}</button>
+  }
+}
+@if (status()) { <p role="status">{{ status() | translate }}</p> }

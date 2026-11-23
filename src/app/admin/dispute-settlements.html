@@ -1,0 +1,27 @@
+<main class="operations">
+  <a routerLink="/account/verification">{{ 'account.profile' | translate }}</a>
+  <h1>{{ 'dispute.settlements' | translate }}</h1>
+  <p>{{ 'dispute.settlementHelp' | translate }}</p>
+  @if (busy()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
+  @if (error()) {
+    <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p>
+    <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  }
+  @if (confirmed()) { <p role="status">{{ 'dispute.settled' | translate }}</p> }
+  @for (award of rows(); track award.id) {
+    <section>
+      <h2>{{ award.amount | currency:'EGP':'symbol':'1.2-2' }}</h2>
+      <p>{{ 'booking.reference' | translate }} <bdi>{{ award.bookingId }}</bdi></p>
+      <p>{{ 'dispute.caseReference' | translate }} <bdi>{{ award.id }}</bdi></p>
+      <form (submit)="record($event, award.id)">
+        <div class="fields">
+          <label>{{ 'corporate.paymentReference' | translate }}<input name="reference" minlength="3" maxlength="100" required></label>
+          <label>{{ 'corporate.paymentAmount' | translate }}<input name="amount" type="number" min="0.01" [max]="award.amount" step="0.01" required></label>
+        </div>
+        <button type="submit" [disabled]="busy()">{{ 'dispute.recordSettlement' | translate }}</button>
+      </form>
+    </section>
+  } @empty { @if (!busy() && !error()) { <p>{{ 'dispute.settlementEmpty' | translate }}</p> } }
+  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
+  @if (more()) { <button type="button" [disabled]="busy()" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+</main>

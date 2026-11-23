@@ -1,0 +1,45 @@
+<form [formGroup]="form" (ngSubmit)="continue()">
+  @let field = fields[step()];
+  <p class="progress">{{ 'wizard.progress' | translate:{ current: step() + 1, total: fields.length + 1 } }}</p>
+  <h2 #title tabindex="-1">{{ (field ? field.label : 'wizard.review') | translate }}</h2>
+  @if (field) {
+    <label>
+      <span class="visually-hidden">{{ field.label | translate }}</span>
+      @switch (field.type) {
+        @case ('select') {
+          <select [formControl]="form.controls[field.key]" required>
+            @for (category of categories; track category) {
+              <option [value]="category">{{ ('category.' + category) | translate }}</option>
+            }
+          </select>
+        }
+        @case ('textarea') {
+          <textarea [formControl]="form.controls[field.key]" [attr.minlength]="field.min" [attr.maxlength]="field.max" rows="4" required></textarea>
+        }
+        @case ('number') {
+          <input [formControl]="form.controls[field.key]" type="number" [attr.min]="field.min" [attr.max]="field.max" step="1" required>
+        }
+        @default {
+          <input [formControl]="form.controls[field.key]" [attr.minlength]="field.min" [attr.maxlength]="field.max" required>
+        }
+      }
+    </label>
+    @if (form.controls[field.key].invalid && form.controls[field.key].touched) {
+      <p role="alert">{{ 'wizard.invalid' | translate }}</p>
+    }
+  } @else {
+    @let item = form.getRawValue();
+    <dl class="wizard-review">
+      @for (detail of fields; track detail.key) {
+        <dt>{{ detail.label | translate }}</dt>
+        <dd>{{ detail.key === 'category' ? (('category.' + item.category) | translate) : item[detail.key] }}</dd>
+      }
+    </dl>
+    <p>{{ 'wizard.draftHelp' | translate }}</p>
+  }
+  <div class="wizard-actions">
+    <button type="submit" [disabled]="busy()">{{ (field ? 'wizard.next' : 'wizard.saveDraft') | translate }}</button>
+    @if (step() > 0) { <button type="button" [disabled]="busy()" (click)="move(step() - 1)">{{ 'wizard.back' | translate }}</button> }
+    <button type="button" [disabled]="busy()" (click)="cancelled.emit()">{{ 'host.cancel' | translate }}</button>
+  </div>
+</form>

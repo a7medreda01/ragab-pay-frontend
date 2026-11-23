@@ -1,0 +1,57 @@
+<main [class.operations]="admin" [class.admin-listings]="admin">
+  <h1>{{ (admin ? 'host.reviewTitle' : 'host.title') | translate }}</h1>
+  <a [routerLink]="admin ? '/admin' : '/'">{{ (admin ? 'host.adminBookings' : 'nav.discover') | translate }}</a>
+  @if (!admin) { <a routerLink="/offers">{{ 'offers.title' | translate }}</a> }
+  @if (!admin) { <a routerLink="/host/check-in">{{ 'access.scan' | translate }}</a> }
+  @if (!admin) { <a routerLink="/host/earnings">{{ 'earnings.title' | translate }}</a> }
+  @if (!admin) { <a routerLink="/host/bookings">{{ 'hostBookings.title' | translate }}</a> }
+  @if (!admin) { <a routerLink="/host/experiences">{{ 'experience.host' | translate }}</a> }
+  @if (error()) { <p role="alert">{{ error() | translate }}</p> }
+  @if (!ready()) {
+    <app-skeleton variant="cards" [label]="'state.loading' | translate" />
+  } @else {
+    @if (!admin && creating()) {
+      <app-listing-wizard [busy]="busy()" (saved)="create($event)" (cancelled)="creating.set(false)" />
+    } @else if (!admin && !editing()) {
+      <button type="button" (click)="creating.set(true)">{{ 'host.add' | translate }}</button>
+    }
+    @if (!admin && editing(); as item) {
+      <form (submit)="save($event)">
+        <h2>{{ (item ? 'host.edit' : 'host.add') | translate }}</h2>
+        <label>{{ 'host.name' | translate }} <input name="name" [value]="item?.name ?? ''" minlength="5" maxlength="160" required></label>
+        <label>{{ 'host.location' | translate }} <input name="location" [value]="item?.location ?? ''" minlength="2" maxlength="100" required></label>
+        <label>{{ 'host.category' | translate }} <select name="category" [value]="item?.category ?? 'apartment'" required><option value="apartment">{{ 'category.apartment' | translate }}</option><option value="chalet">{{ 'category.chalet' | translate }}</option><option value="villa">{{ 'category.villa' | translate }}</option><option value="corporate">{{ 'category.corporate' | translate }}</option></select></label>
+        <label>{{ 'host.rate' | translate }} <input name="nightlyRate" type="number" [value]="item?.nightlyRate ?? ''" min="1" max="1000000" required></label>
+        <label>{{ 'host.guests' | translate }} <input name="guests" type="number" [value]="item?.guests ?? ''" min="1" max="100" required></label>
+        <label>{{ 'host.description' | translate }} <textarea name="description" [value]="item?.description ?? ''" minlength="20" maxlength="2000" rows="4" required></textarea></label>
+        <button [disabled]="busy()">{{ (item ? 'host.save' : 'host.submit') | translate }}</button>
+        @if (item) { <button type="button" (click)="editing.set(null)">{{ 'host.cancel' | translate }}</button> }
+      </form>
+    }
+    <div class="rows">
+      @for (row of rows(); track row.id) {
+        <article>
+          <h2>@if (admin && row.status === 'Published') { <a [routerLink]="['/stay', row.id]">{{ row.name }}</a> } @else { {{ row.name }} }</h2>
+          <p>{{ row.location }} · {{ (labels[row.status] ?? row.status) | translate }}</p>
+          @if (admin) {
+            <p>{{ row.description }}</p>
+            <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'hostBookings.title' | translate }}</a>
+            @if (row.status === 'Published' || row.status === 'Pending') {
+              <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}</button>
+            }
+          } @else {
+            <app-listing-calendar [listingId]="row.id" />
+            <a routerLink="/host/bookings" [queryParams]="{listingId: row.id}">{{ 'hostBookings.title' | translate }}</a>
+            <app-offer-setting [listingId]="row.id" />
+            <app-map-point [listingId]="row.id" />
+            @if (row.status === 'Draft' || row.status === 'Paused') {
+              <label>{{ 'host.image' | translate }} <input type="file" accept="image/jpeg,image/png,image/webp" (change)="uploadImage(row, $event)"></label>
+              <button type="button" [disabled]="busy() || creating()" (click)="editing.set(row)">{{ 'host.editAction' | translate }}</button>
+            }
+            <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Pending' ? 'host.withdraw' : row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}</button>
+          }
+        </article>
+      } @empty { <p>{{ 'host.empty' | translate }}</p> }
+    </div>
+  }
+</main>

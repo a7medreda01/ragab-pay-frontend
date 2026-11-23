@@ -1,0 +1,45 @@
+<section [class.embedded]="embedded()" [attr.role]="embedded() ? null : 'main'" aria-labelledby="map-heading">
+  @if (embedded()) {
+    <h2 id="map-heading">{{ 'map.title' | translate }}</h2>
+  } @else {
+    <a routerLink="/">{{ 'nav.discover' | translate }}</a>
+    <h1 id="map-heading">{{ 'map.title' | translate }}</h1>
+  }
+  <div class="filters">
+    <div class="filter">
+      <label for="map-region">{{ 'map.region' | translate }}</label>
+      <select id="map-region" [value]="region()" (change)="selectRegion($any($event.target).value)">
+        @if (!embedded() || !regions().length) { <option value="">{{ 'map.choose' | translate }}</option> }
+        @for (item of regions(); track item.slug) {
+          <option [value]="item.slug">{{ i18n.language() === 'ar' ? item.nameAr : item.nameEn }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter">
+      <label for="map-category">{{ 'host.category' | translate }}</label>
+      <select id="map-category" [value]="category()" (change)="selectCategory($any($event.target).value)">
+        <option value="">{{ 'category.all' | translate }}</option>
+        @for (type of categories; track type) { <option [value]="type">{{ ('category.' + type) | translate }}</option> }
+      </select>
+    </div>
+  </div>
+  @if (loading()) { <app-skeleton variant="map" [label]="'state.loading' | translate" /> }
+  @if (error()) { <p role="alert">{{ 'state.error' | translate }}</p><button type="button" (click)="retry()">{{ 'state.retry' | translate }}</button> }
+  <div class="surface" #surface dir="ltr" [class.awaiting]="!result()" [attr.aria-label]="'map.title' | translate"></div>
+  @if (result() && attribution(); as source) {
+    <p class="attribution" dir="ltr"><a [href]="source.attributionUrl">{{ source.attribution }}</a></p>
+  }
+  @for (pin of selected(); track pin.id) {
+    <p class="selection"><a [routerLink]="['/stay', pin.id]">{{ pin.name }}</a></p>
+  }
+  @if (result(); as data) {
+    <p>{{ 'map.approximate' | translate }}</p>
+    @if (data.truncated) { <p>{{ 'map.truncated' | translate }}</p> }
+    <ul>
+      @for (pin of data.pins; track pin.id) {
+        <li><a [routerLink]="['/stay', pin.id]">{{ pin.name }}</a>
+          <span>{{ pin.nightlyRate | currency:'EGP':i18n.text('currency.symbol'):'1.0-0':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }} / {{ 'discover.night' | translate }}</span></li>
+      } @empty { <li>{{ 'state.empty' | translate }}</li> }
+    </ul>
+  }
+</section>

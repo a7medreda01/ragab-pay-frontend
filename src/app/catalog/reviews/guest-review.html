@@ -1,0 +1,33 @@
+<main>
+  <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
+  <h1>{{ 'reviews.write' | translate }}</h1>
+  @if (saved(); as review) {
+    <p role="status">{{ 'reviews.saved' | translate }} · {{ review.overall }} / 5</p>
+    <p>{{ review.comment }}</p>
+  } @else {
+    @if (error()) {
+      <p role="alert">{{ 'state.error' | translate }}</p>
+      @if (!allowed()) { <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button> }
+    }
+    @if (allowed()) {
+      <form (submit)="submit($event)">
+        <fieldset [disabled]="busy()">
+          <legend>{{ 'reviews.criteria' | translate }}</legend>
+          <div class="scores">
+            @for (criterion of criteria; track criterion) {
+              <label>{{ ('reviews.' + criterion) | translate }}
+                <select [name]="criterion" required>
+                  <option value="">{{ 'reviews.choose' | translate }}</option>
+                  @for (score of scores; track score) { <option [value]="score">{{ score }} / 5</option> }
+                </select>
+              </label>
+            }
+          </div>
+          <label>{{ 'reviews.comment' | translate }}<textarea name="comment" maxlength="1200" rows="4"></textarea></label>
+          <button type="submit">{{ 'reviews.send' | translate }}</button>
+        </fieldset>
+      </form>
+    } @else if (busy()) { <app-skeleton variant="form" [label]="'state.loading' | translate" /> }
+    @else if (!error()) { <p>{{ 'reviews.unavailable' | translate }}</p> }
+  }
+</main>

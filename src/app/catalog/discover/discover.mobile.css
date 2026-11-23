@@ -1,0 +1,46 @@
+@media (max-width: 560px) {
+  .layout { --gutter: max(16px, 4.7vw); width: 100%; margin: 0 auto 24px; }
+  .catalog-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .catalog { padding: 0; }
+  .catalog-heading { display: block; margin-block-end: 3px; }
+  .discovery-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-inline: var(--gutter);
+    background: linear-gradient(#f5f7fa, var(--surface));
+    border-block-end: 1px solid var(--line);
+  }
+  .discovery-tabs a {
+    display: grid; justify-items: center; align-content: center; gap: 3px; position: relative;
+    min-height: 65px; color: var(--muted); text-align: center; text-decoration: none; font-size: .78rem; font-weight: 650;
+  }
+  .discovery-tabs app-icon { font-size: 1.32rem; color: var(--blue); }
+  .discovery-tabs a[aria-current] { color: var(--ink); box-shadow: none; }
+  .discovery-tabs [aria-current]::after {
+    content: ''; position: absolute; inset-block-end: 0; width: 48%; height: 2px; border-radius: 99px; background: var(--ink);
+  }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px var(--gutter) 6px; }
+  .filters button { flex: none; white-space: nowrap; padding: 5px 11px; font-size: .72rem; letter-spacing: 0; }
+  .grid { display: block; }
+  .catalog > p, .catalog > .retry, .grid > p { margin-inline: var(--gutter); }
+  .shelf { display: block; margin-block: 9px 13px; }
+  .shelf > h3 { display: block; margin: 0 var(--gutter) 8px; font-size: clamp(.97rem, 4.1vw, 1.14rem); line-height: 1.45; }
+  .shelf-cards {
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(42%, 198px); align-items: stretch; gap: 10px;
+    overflow-x: auto; padding: 0 var(--gutter) 4px; scroll-padding-inline: var(--gutter); scroll-snap-type: inline proximity; scrollbar-width: none;
+  }
+  .grid article { border: 0; border-radius: 14px; scroll-snap-align: start; }
+  .card { display: block; border-radius: 14px; }
+  .photo { border-radius: 14px; aspect-ratio: 1; }
+  .photo span { inset-block-start: 8px; inset-inline-start: 7px; padding: 4px 6px; max-width: calc(100% - 52px); font-size: .62rem; line-height: 1.45; }
+  .save-control { inset-block-start: 1px; inset-inline-end: 1px; }
+  .card-label { padding: 5px 1px 0; }
+  .card-label h4 { margin: 0 0 2px; font-size: .84rem; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-label p { margin: 0; font-size: .71rem; line-height: 1.65; }
+  .card-price-rating { gap: 4px; margin-block-start: 1px; }
+  .card-price-rating .card-price, .card-price-rating .card-rating { font-size: .69rem; }
+  .card-price-rating .card-rating { gap: 2px; }
+  .card-price-rating .card-rating app-icon { font-size: .82em; }
+  .card-location { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-location span, .verified { display: none; }
+  .permalink { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .permalink:focus-visible { position: static; width: auto; height: auto; padding: 6px 0; clip-path: none; }
+}

@@ -1,0 +1,130 @@
+<main class="support-page" [class.operations]="staff" [attr.dir]="i18n.direction()">
+  <h1>{{ (staff ? 'support.desk' : 'support.title') | translate }}</h1>
+  @if (!staff) { <a routerLink="/support/disputes">{{ 'dispute.incoming' | translate }}</a> }
+  @if (id()) { <a [routerLink]="path">{{ 'support.back' | translate }}</a> }
+  @if (fetching()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
+  @if (loadError()) {
+    <p role="alert">{{ 'support.loadError' | translate }}</p>
+    <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
+  }
+  @if (actionError()) { <p role="alert">{{ 'support.actionError' | translate }}</p> }
+  @if (ticket(); as item) {
+    @if (!loadError()) {
+      <section>
+        @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
+        <h2>{{ item.subject }}</h2>
+        <p>{{ ('support.category.' + item.category) | translate }} · {{ ('support.status.' + item.status) | translate }}</p>
+        @if (item.bookingId) { <p>{{ 'booking.reference' | translate }} @if (staff) { <a [routerLink]="['/admin/bookings', item.bookingId]"><bdi>{{ item.bookingId }}</bdi></a> } @else { <bdi>{{ item.bookingId }}</bdi> }</p> }
+        @if (item.assigned) { <p>{{ (staff && item.assignedToCaller ? 'support.assignedSelf' : 'support.assigned') | translate }}</p> }
+        @if (staff && ((!item.assigned && item.status === 'Open') || item.assignedToCaller || (item.assigned && administer()))) {
+          <button type="button" [disabled]="busy()" (click)="assign(item)">{{ (item.assigned ? 'support.unassign' : 'support.assign') | translate }}</button>
+        }
+        @if (!item.dispute || item.dispute.awardedAmount !== null || item.status !== 'Open') {
+          <button type="button" [disabled]="busy()" (click)="setStatus(item)">{{ (item.status === 'Open' ? 'support.resolve' : 'support.reopen') | translate }}</button>
+        }
+        @if (item.dispute; as claim) {
+          <h3>{{ 'dispute.title' | translate }}</h3>
+          <p>{{ 'dispute.claimAmount' | translate }} {{ claim.claimedAmount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</p>
+          <p class="statement" dir="auto">{{ claim.reason }}</p>
+          @if (claim.response) {
+            <h4>{{ 'dispute.response' | translate }}</h4>
+            <p class="statement" dir="auto">{{ claim.response }}</p>
+          }
+          @if (claim.awardedAmount !== null) {
+            <p>{{ 'dispute.result' | translate }} {{ claim.awardedAmount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</p>
+            <p class="statement" dir="auto">{{ claim.decisionNote }}</p>
+            @if (claim.awardedAmount > 0) {
+              <p>{{ (claim.settlementRecordedAt ? 'dispute.settled' : 'dispute.awaitSettlement') | translate }}</p>
+            }
+          } @else {
+            <p>{{ 'dispute.pending' | translate }}</p>
+            @if (administer()) {
+              <form (submit)="decide($event, item)">
+                <label>{{ 'dispute.award' | translate }} <input name="amount" type="number" min="0" [max]="claim.claimedAmount" step="0.01" required></label>
+                <label>{{ 'dispute.note' | translate }} <textarea name="note" maxlength="2000" required></textarea></label>
+                <p>{{ 'dispute.recordOnly' | translate }}</p>
+                <button type="submit" [disabled]="busy()">{{ 'dispute.decide' | translate }}</button>
+              </form>
+            }
+          }
+        } @else if (!staff && item.category === 'Dispute' && item.status === 'Open') {
+          <form (submit)="fileClaim($event, item)">
+            <h3>{{ 'dispute.title' | translate }}</h3>
+            <label>{{ 'dispute.claimAmount' | translate }} <input name="amount" type="number" min="0.01" max="100000000" step="0.01" required></label>
+            <label>{{ 'dispute.reason' | translate }} <textarea name="reason" maxlength="2000" required></textarea></label>
+            <p>{{ 'dispute.shareHelp' | translate }}</p>
+            <button type="submit" [disabled]="busy()">{{ 'dispute.file' | translate }}</button>
+          </form>
+        }
+      </section>
+      <section>
+        <h2>{{ 'support.attachments' | translate }}</h2>
+        @for (file of attachments(); track file.id) {
+          <p><button type="button" [disabled]="busy()" (click)="download(item, file)">{{ 'support.download' | translate }} <bdi>{{ file.fileName }}</bdi></button></p>
+        }
+        @if (item.status === 'Open' && attachments().length < 5) {
+          <form (submit)="upload($event, item)">
+            <label>{{ 'support.chooseFile' | translate }} <input name="file" type="file" accept="image/jpeg,image/png,application/pdf" required></label>
+            <button type="submit" [disabled]="busy()">{{ 'support.upload' | translate }}</button>
+          </form>
+        }
+      </section>
+      <section>
+        <h2>{{ 'support.conversation' | translate }}</h2>
+        @if (older()) { <button type="button" [disabled]="busy()" (click)="loadOlder()">{{ 'offers.older' | translate }}</button> }
+        <ol role="log">
+          @for (message of messages(); track message.id) {
+            <li [class.mine]="message.mine">
+              <small>{{ (message.mine ? 'offers.you' : message.staff ? 'support.team' : message.kind === 'ClaimResponse' ? 'dispute.other' : 'support.requester') | translate }} · {{ localTime(message.sentAt) }}</small>
+              @if (message.kind === 'Message') { <p dir="auto">{{ message.text }}</p> }
+              @else { <p>{{ ('support.event.' + message.kind) | translate }}</p> }
+            </li>
+          }
+        </ol>
+        @if (item.status === 'Open') {
+          <form (submit)="reply($event)">
+            <label>{{ 'offers.message' | translate }} <textarea name="reply" maxlength="2000" required></textarea></label>
+            <button type="submit" [disabled]="busy()">{{ 'offers.send' | translate }}</button>
+          </form>
+        }
+      </section>
+    }
+  } @else if (!id()) {
+    @if (!staff) {
+      <section>
+        <h2>{{ 'support.open' | translate }}</h2>
+        <form (submit)="create($event)">
+          <label>{{ 'support.subject' | translate }} <input name="subject" maxlength="120" required></label>
+          <label for="support-category">{{ 'support.category' | translate }}
+          <select id="support-category" [value]="category()" (change)="category.set($any($event.target).value)">
+            @for (option of categories; track option) { <option [value]="option">{{ ('support.category.' + option) | translate }}</option> }
+          </select>
+          </label>
+          <label>{{ 'booking.reference' | translate }} <input name="booking" dir="ltr" maxlength="36" [value]="booking() ?? ''"
+            [required]="category() === 'Booking' || category() === 'Dispute'"></label>
+          <label>{{ 'offers.message' | translate }} <textarea name="message" maxlength="2000" required></textarea></label>
+          <button type="submit" [disabled]="busy()">{{ 'support.create' | translate }}</button>
+        </form>
+      </section>
+    }
+    <section>
+      <label class="ticket-filter" for="ticket-status">{{ 'support.filter' | translate }}
+      <select id="ticket-status" [value]="status()" [disabled]="fetching()" (change)="filter($any($event.target).value)">
+        <option value="">{{ 'support.all' | translate }}</option>
+        <option value="Open">{{ 'support.status.Open' | translate }}</option>
+        <option value="Resolved">{{ 'support.status.Resolved' | translate }}</option>
+      </select>
+      </label>
+      @if (!fetching() && !loadError()) {
+        @for (item of tickets(); track item.id) {
+          <article>
+            <a [routerLink]="path" [queryParams]="{ ticket: item.id }">{{ item.subject }}</a>
+            <p>{{ ('support.category.' + item.category) | translate }} · {{ ('support.status.' + item.status) | translate }}</p>
+          </article>
+        } @empty { <p>{{ 'support.empty' | translate }}</p> }
+        @if (offset() > 0) { <button type="button" (click)="page(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
+        @if (more()) { <button type="button" (click)="page(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+      }
+    </section>
+  }
+</main>

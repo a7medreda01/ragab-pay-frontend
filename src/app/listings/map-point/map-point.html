@@ -1,0 +1,23 @@
+<details (toggle)="open($event)">
+  <summary>{{ 'map.point' | translate }}</summary>
+  @if (regions(); as options) {
+    <form (submit)="save($event)">
+      <fieldset [disabled]="busy()">
+        <p>{{ 'map.publicPosition' | translate }}</p>
+        <label>{{ 'map.region' | translate }}
+          <select name="region" required>
+            <option value="" [selected]="!point()">{{ 'map.choose' | translate }}</option>
+            @for (region of options; track region.slug) {
+              <option [value]="region.slug" [selected]="point()?.regionSlug === region.slug">{{ i18n.language() === 'ar' ? region.nameAr : region.nameEn }}</option>
+            }
+          </select>
+        </label>
+        <label>{{ 'map.latitude' | translate }} <input type="number" name="latitude" min="-90" max="90" step="0.001" [value]="point()?.latitude ?? ''" required></label>
+        <label>{{ 'map.longitude' | translate }} <input type="number" name="longitude" min="-180" max="180" step="0.001" [value]="point()?.longitude ?? ''" required></label>
+        <button type="submit">{{ 'host.save' | translate }}</button>
+        @if (point()) { <button type="button" (click)="remove()">{{ 'map.remove' | translate }}</button> }
+      </fieldset>
+    </form>
+  }
+  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+</details>

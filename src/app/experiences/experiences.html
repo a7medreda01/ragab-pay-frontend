@@ -1,0 +1,233 @@
+<section class="operations" [class.experience-admin]="mode === 'admin'" [class.experience-embedded]="embedded()" [attr.role]="embedded() ? null : 'main'" aria-labelledby="experience-heading">
+  @if (embedded()) {
+    <h2 id="experience-heading">{{ headings[mode] | translate }}</h2>
+  } @else if (mode === 'public') {
+    <h1 id="experience-heading" class="experience-sr-only">{{ headings[mode] | translate }}</h1>
+  } @else {
+    <h1 id="experience-heading">{{ headings[mode] | translate }}</h1>
+  }
+  @switch (mode) {
+    @case ('public') { }
+    @case ('admin') { <a routerLink="/admin">{{ 'admin.title' | translate }}</a> }
+    @case ('host') { <a routerLink="/host">{{ 'host.title' | translate }}</a> }
+  }
+  @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
+  @if (notice()) { <p role="status">{{ notice() | translate }}</p> }
+  @if (mode === 'host') {
+    <details>
+      <summary>{{ 'experience.create' | translate }}</summary>
+      <form (submit)="create($event)">
+        <div class="fields">
+          <label>{{ 'experience.name' | translate }}<input name="title" minlength="5" maxlength="120" required></label>
+          <label>{{ 'host.location' | translate }}<input name="location" minlength="2" maxlength="120" required></label>
+          <label>{{ 'host.category' | translate }}
+            <select name="category" required>@for (category of categories; track category) {
+              <option [value]="category">{{ ('experience.' + category) | translate }}</option>
+            }</select>
+          </label>
+          <label>{{ 'experience.pricing' | translate }}
+            <select name="pricing"><option value="Person">{{ 'experience.Person' | translate }}</option><option value="Group">{{ 'experience.Group' | translate }}</option></select>
+          </label>
+          <label>{{ 'experience.price' | translate }}<input name="unitPrice" type="number" min="0.01" max="1000000" step="0.01" required></label>
+          <label>{{ 'experience.duration' | translate }}<input name="durationMinutes" type="number" min="15" max="1440" required></label>
+        </div>
+        <label>{{ 'host.description' | translate }}<textarea name="description" minlength="20" maxlength="2000" required rows="4"></textarea></label>
+        <button type="submit" [disabled]="busy()">{{ 'wizard.saveDraft' | translate }}</button>
+      </form>
+    </details>
+    <details>
+      <summary>{{ 'experience.redeem' | translate }}</summary>
+      <form class="actions" (submit)="redeem($event)">
+        <label>{{ 'experience.voucher' | translate }}<input name="code" dir="ltr" maxlength="32" minlength="32" required></label>
+        <button type="submit" [disabled]="busy()">{{ 'experience.redeem' | translate }}</button>
+      </form>
+    </details>
+  }
+  @if (mode === 'public') {
+    @if (detailId) {
+      @if (selectedExperience(); as row) {
+        <article class="experience-detail-page">
+          <nav class="experience-detail-topbar" [attr.aria-label]="'experience.back' | translate">
+            <a class="experience-back" routerLink="/experiences"><app-icon name="back" />{{ 'experience.back' | translate }}</a>
+          </nav>
+          <div class="experience-detail-hero">
+            <section class="experience-detail-overview">
+              <span class="experience-detail-overview-label"><app-icon name="check" />{{ 'experience.curated' | translate }}</span>
+              <p class="experience-detail-overview-copy" dir="auto">{{ description(row) }}</p>
+              <div class="experience-detail-overview-price">
+                <small>{{ 'experience.priceFrom' | translate }}</small>
+                <strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong>
+                <span>{{ ('experience.' + row.pricing) | translate }}</span>
+              </div>
+            </section>
+            <div class="experience-detail-visual">
+              <figure class="experience-detail-cover"><img [src]="image(row)" [alt]="title(row)" decoding="async" fetchpriority="high" (error)="imageFailed($event)"></figure>
+              <div class="experience-detail-title-block">
+              <span class="experience-detail-kicker">{{ ('experience.' + row.category) | translate }}</span>
+              <h1>{{ title(row) }}</h1>
+              <div class="experience-detail-meta">
+                <span><app-icon name="map" />{{ location(row) }}</span>
+                <span><app-icon name="clock" />{{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</span>
+              </div>
+              <span class="experience-detail-host"><span class="host-avatar"><app-icon name="person" /></span>
+                {{ 'experience.hostedBy' | translate }} <strong>{{ hostName(row) }}</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="experience-detail-layout">
+            <div class="experience-detail-content">
+              <section class="experience-detail-section">
+                <h3><app-icon name="star" /> {{ 'experience.highlights' | translate }}</h3>
+                <ul class="experience-detail-list">@for (highlight of highlights(row); track highlight) { <li><app-icon name="check" />{{ highlight }}</li> }</ul>
+              </section>
+              <section class="experience-detail-section">
+                <h3><app-icon name="ticket" /> {{ 'experience.included' | translate }}</h3>
+                <ul class="experience-detail-list">@for (item of includes(row); track item) { <li><app-icon name="check" />{{ item }}</li> }</ul>
+              </section>
+            </div>
+            <aside class="experience-booking-panel" aria-labelledby="experience-booking-title">
+              <div class="experience-booking-price"><small>{{ 'experience.priceFrom' | translate }}</small><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate }}</span></div>
+              <h3 id="experience-booking-title">{{ 'experience.chooseSession' | translate }}</h3>
+              @if (busy() && !slots().length) { <app-skeleton variant="rows" [count]="2" [label]="'state.loading' | translate" /> }
+              <div class="experience-detail-sessions">
+                @for (slot of slots(); track slot.id) {
+                  <details class="experience-detail-session">
+                    <summary><span><app-icon name="calendar" />{{ time(slot.startsAt) }}</span><small>{{ 'experience.available' | translate:{count:slot.availableSeats} }}</small></summary>
+                    <p class="experience-session-price">{{ slot.price | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
+                    @if (slot.availableSeats > 0) {
+                      <form class="experience-detail-quote" (submit)="quote($event, row.id, slot.id)">
+                        <label>{{ 'experience.attendees' | translate }}<input name="attendees" type="number" min="1" [max]="slot.availableSeats" value="1" required></label>
+                        <button type="submit" [disabled]="busy()"><app-icon name="ticket" />{{ 'booking.quote' | translate }}</button>
+                      </form>
+                    }
+                    @if (estimate(); as price) {
+                      @if (price.slot === slot.id) {
+                        <div class="experience-price-summary">
+                          <span>{{ 'experience.attendees' | translate }}: {{ price.attendees }}</span>
+                          <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</span>
+                          <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':'symbol':'1.2-2' }}</strong>
+                          <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate }}</button>
+                        </div>
+                      }
+                    }
+                  </details>
+                } @empty { @if (!busy()) { <p class="experience-no-sessions">{{ 'experience.noSlots' | translate }}</p> } }
+              </div>
+            </aside>
+          </div>
+        </article>
+      } @else if (busy()) {
+        <app-skeleton variant="detail" [label]="'state.loading' | translate" />
+      } @else {
+        <section class="experience-not-found"><h2>{{ 'experience.notFound' | translate }}</h2><a routerLink="/experiences">{{ 'experience.back' | translate }}</a></section>
+      }
+    } @else {
+    <section class="catalog experience-explorer" aria-labelledby="experience-explorer-title">
+      <div class="catalog-heading">
+        <h2 id="experience-explorer-title">{{ 'experience.title' | translate }}</h2>
+        <div class="experience-heading-actions">
+          <div class="filters" role="group" [attr.aria-label]="'experience.categories' | translate">
+            <button type="button" [attr.aria-pressed]="selectedCategory() === 'all'" (click)="selectedCategory.set('all')">{{ 'experience.all' | translate }}</button>
+            @for (category of categories; track category) {
+              <button type="button" [attr.aria-pressed]="selectedCategory() === category" (click)="selectedCategory.set(category)">{{ ('experience.' + category) | translate }}</button>
+            }
+          </div>
+          <a class="experience-reservations-link" routerLink="/experiences/reservations">{{ 'experience.mine' | translate }}</a>
+        </div>
+      </div>
+      @if (busy() && !rows().length) { <app-skeleton variant="cards" [label]="'state.loading' | translate" /> }
+      @if (error()) { <p role="alert">{{ 'experience.failed' | translate }}</p><button class="retry" type="button" (click)="list(0)">{{ 'state.retry' | translate }}</button> }
+      @if (!busy() && !error()) {
+        @if (!displayedRows().length) { <p role="status">{{ 'experience.empty' | translate }}</p> }
+        <div class="grid experience-grid">
+          @for (shelf of shelves(); track shelf.category) {
+            <section class="shelf" [attr.aria-labelledby]="'experience-shelf-' + shelf.category">
+              <h3 [id]="'experience-shelf-' + shelf.category">{{ ('experience.' + shelf.category) | translate }}</h3>
+              <div class="shelf-cards" (scroll.passive)="onShelfScroll($event)">
+                @for (row of shelf.rows; track row.id) {
+                  <article>
+                    <a class="card experience-card-link" [routerLink]="['/experiences', row.id]" [attr.aria-label]="title(row)">
+                      <div class="photo">
+                        <img [src]="image(row)" [alt]="title(row)" loading="lazy" decoding="async" (error)="imageFailed($event)">
+                        <span>{{ ('experience.' + row.category) | translate }}</span>
+                        <span class="experience-duration"><app-icon name="clock" /> {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</span>
+                      </div>
+                      <div class="card-label">
+                        <h4>{{ title(row) }}</h4>
+                        <p class="card-location">{{ location(row) }} · {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</p>
+                        <div class="experience-price-rating">
+                          <p class="experience-card-price"><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>· {{ ('experience.' + row.pricing) | translate }}</span></p>
+                          @if (row.rating != null) {
+                            <p class="experience-card-rating"><app-icon name="star" class="filled" /><strong>{{ row.rating | number:'1.1-2' }}</strong><span>({{ row.reviewCount ?? 0 }})</span></p>
+                          }
+                        </div>
+                      </div>
+                    </a>
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      }
+      @if (busy() && rows().length) { <app-skeleton variant="cards" [count]="3" [label]="'experience.loading' | translate" /> }
+    </section>
+    }
+  } @else {
+  @for (row of rows(); track row.id) {
+    <section>
+      <h2><a [routerLink]="['/experiences', row.id]">{{ row.title }}</a></h2>
+      <p>{{ row.location }} · {{ ('experience.' + row.category) | translate }} · {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</p>
+      <p dir="auto">{{ row.description }}</p>
+      <p>{{ row.unitPrice | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
+      <p>{{ ('status.' + row.status) | translate }}</p>
+      <div class="actions">
+        @if (mode === 'host' && (row.status === 'Draft' || row.status === 'Paused')) {
+          <button type="button" [disabled]="busy()" (click)="publish(row, true)">{{ 'experience.submit' | translate }}</button>
+        }
+        @if (mode === 'admin' && row.status === 'Pending') {
+          <button type="button" [disabled]="busy()" (click)="publish(row, true)">{{ 'host.publish' | translate }}</button>
+        }
+        @if (row.status === 'Pending' || row.status === 'Published') {
+          <button type="button" class="secondary" [disabled]="busy()" (click)="publish(row, false)">{{ (row.status === 'Pending' ? 'host.withdraw' : 'host.pause') | translate }}</button>
+        }
+      </div>
+      @if (mode !== 'admin') {
+        <button type="button" [disabled]="busy()" (click)="schedule(row.id)">{{ 'experience.schedule' | translate }}</button>
+      }
+      @if (open() === row.id) {
+        @if (mode === 'host') {
+          <form (submit)="addSlot($event, row.id)">
+            <fieldset [disabled]="busy()">
+              <legend>{{ 'experience.newSlot' | translate }}</legend>
+              <div class="fields">
+                <app-date-picker name="date" [label]="'experience.date' | translate" required />
+                <label>{{ 'experience.time' | translate }}<input name="time" type="time" required></label>
+                <label>{{ 'experience.capacity' | translate }}<input name="capacity" type="number" min="1" max="150" required></label>
+                <label>{{ 'experience.override' | translate }}<input name="price" type="number" min="0.01" max="1000000" step="0.01"></label>
+              </div>
+              <button type="submit">{{ 'experience.addSlot' | translate }}</button>
+            </fieldset>
+          </form>
+        }
+        @for (slot of slots(); track slot.id) {
+          <details>
+            <summary>{{ time(slot.startsAt) }} · {{ 'experience.available' | translate:{count:slot.availableSeats} }}</summary>
+            <p>{{ slot.price | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
+            @if (estimate(); as price) {
+              @if (price.slot === slot.id) {
+                <p>{{ 'experience.attendees' | translate }} {{ price.attendees }}</p>
+                <p>{{ 'experience.fee' | translate }} {{ price.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</p>
+                <p>{{ 'experience.total' | translate }} {{ price.total | currency:'EGP':'symbol':'1.2-2' }}</p>
+                <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate }}</button>
+              }
+            }
+          </details>
+        } @empty { @if (!busy()) { <p>{{ 'experience.noSlots' | translate }}</p> } }
+      }
+    </section>
+  } @empty { @if (!busy() && !error()) { <p>{{ 'experience.empty' | translate }}</p> } }
+  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="list(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
+  @if (more()) { <button type="button" [disabled]="busy()" (click)="list(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+  }
+</section>

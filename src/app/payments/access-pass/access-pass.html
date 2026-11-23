@@ -1,0 +1,8 @@
+@if (pass(); as entry) {
+  <img [src]="entry.qr" [alt]="'access.qr' | translate" width="256" height="256">
+  <p>{{ 'access.validFrom' | translate }} <bdi>{{ format(entry.data.validFrom) }}</bdi></p>
+  <p>{{ 'access.expires' | translate }} <bdi>{{ format(entry.data.expiresAt) }}</bdi></p>
+} @else {
+  <button type="button" [disabled]="busy()" (click)="view()">{{ 'access.show' | translate }}</button>
+}
+@if (error()) { <p role="alert">{{ 'access.error' | translate }}</p> }

@@ -1,0 +1,43 @@
+dialog { border: 0; padding: 0; border-radius: 26px; width: min(570px, 100% - 32px); max-height: 90dvh; color: var(--ink); background: var(--surface); box-shadow: var(--shadow-sheet); transition: transform var(--motion-standard) cubic-bezier(.2,.75,.25,1); }
+dialog.dragging { transition: none; }
+dialog { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a7b9c9 var(--surface); }
+dialog::backdrop { background: #14243888; }
+section { position: relative; }
+.media { position: relative; }
+img { width: 100%; display: block; aspect-ratio: 1.75; object-fit: cover; background: #d8e9f6; }
+.close { position: absolute; z-index: 1; inset-block-start: 12px; inset-inline-start: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); font-size: 1.6rem; }
+.sheet-favorite { position: absolute; z-index: 1; inset-block-start: 12px; inset-inline-end: 12px; }
+.sheet-open { position: absolute; z-index: 1; inset-block-start: 12px; inset-inline-end: 64px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--blue); box-shadow: var(--shadow-card); text-decoration: none; }
+.handle { display: none; }
+.content { padding-block: 22px max(24px, env(safe-area-inset-bottom)); padding-inline: 24px; }
+h2 { margin: 0; }
+.photo-caption { color: var(--muted); font-size: .8rem; margin-block: 0 .35rem; }
+p { line-height: 1.75; }
+footer, .full-detail { display: none; }
+.reviews-link { min-height: 44px; margin-inline-end: 12px; padding: 0; border: 0; background: transparent; color: var(--blue); text-decoration: underline; font-size: .85rem; }
+.review-panel { margin-block-start: 26px; scroll-margin-block-start: 14px; }
+.verified { font-weight: 650; color: var(--blue); }
+@media (max-width: 600px) {
+  dialog { inset: auto 0 0; margin: 0; width: 100%; max-width: 100%; max-height: 94dvh; border-radius: 23px 23px 0 0; scrollbar-width: none; }
+  .handle { position: sticky; inset-block-start: 0; z-index: 4; display: grid; justify-items: center; block-size: 36px; margin-block-end: -36px; padding-block-start: 8px; background: linear-gradient(var(--surface) 0 58%, transparent); touch-action: none; cursor: grab; }
+  .handle:active { cursor: grabbing; }
+  .handle span { background: var(--blue); box-shadow: 0 1px 3px #13263944; inline-size: 42px; block-size: 4px; border-radius: 999px; }
+  .sheet-favorite, .sheet-open { inset-block-start: 48px; }
+  img { aspect-ratio: auto; height: clamp(210px, 44dvh, 430px); }
+  .content { position: relative; margin-block-start: -16px; padding: 18px 18px 26px; border-radius: 19px 19px 0 0; background: var(--surface); }
+  header { text-align: center; padding-block-end: 16px; border-block-end: 1px solid var(--line); }
+  h2 { font-size: clamp(1.18rem, 5.6vw, 1.7rem); line-height: 1.4; }
+  header p { margin: 5px 0 0; font-size: .84rem; color: var(--muted); }
+  header .verified { color: var(--blue); }
+  header .photo-caption { font-size: .7rem; }
+  .desktop-rate { display: none; }
+  .full-detail { display: inline-flex; align-items: center; min-height: 44px; font-size: .82rem; }
+  .booking { scroll-margin-block-start: 12px; }
+  footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px;
+    position: sticky; z-index: 2; inset-block-end: 0; padding: 9px 16px max(9px, env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--line); background: var(--surface);
+  }
+  footer p { margin: 0; font-size: .88rem; }
+  footer button { min-height: 44px; min-width: 132px; padding: 5px 12px; border: 0; border-radius: 10px; background: var(--blue); color: white; font-weight: 700; }
+}

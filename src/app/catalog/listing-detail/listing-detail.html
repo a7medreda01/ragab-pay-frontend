@@ -1,0 +1,97 @@
+<main class="detail" [attr.dir]="i18n.direction()">
+  <a class="detail-back" routerLink="/" [attr.aria-label]="'nav.discover' | translate">
+    <app-icon name="back" /><span>{{ 'nav.discover' | translate }}</span>
+  </a>
+
+  @if (listing(); as item) {
+    <div class="title-bar">
+      <h1>{{ item.name }}</h1>
+      <div class="title-actions">
+        <button type="button" (click)="share()">{{ 'detail.share' | translate }}</button>
+        <app-favorite-toggle class="detail-favorite" [listingId]="item.id" />
+        @if (shareStatus()) { <span class="share-status" role="status">{{ shareStatus() | translate }}</span> }
+      </div>
+    </div>
+
+    <figure id="stay-photos" class="gallery-section">
+      <div class="gallery-grid" [class.multi]="photos().length > 1">
+        @for (photo of photos().slice(0, 5); track photo; let index = $index) {
+          <button class="photo-tile" type="button" (click)="openGallery(index)"
+            [attr.aria-label]="'detail.photoNumber' | translate:{number:index + 1,total:photos().length}">
+            <img [src]="photo" [attr.srcset]="photoSrcSet(photo)" sizes="(max-width: 767px) 100vw, 50vw" [attr.loading]="index === 0 ? 'eager' : 'lazy'" alt="" (error)="imageFailed($event)" [attr.fetchpriority]="index === 0 ? 'high' : null">
+          </button>
+        }
+        @if (photos().length > 1) {
+          <button class="all-photos" type="button" (click)="openGallery(0)">{{ 'detail.allPhotos' | translate }}</button>
+        }
+      </div>
+      @if (item.imageUrl.startsWith('/assets/demo-stays/')) {
+        <figcaption>{{ 'listing.demoPhoto' | translate }}</figcaption>
+      }
+    </figure>
+
+    <nav class="detail-nav" [attr.aria-label]="'detail.sections' | translate">
+      <a [href]="sectionUrl('stay-photos')">{{ 'detail.photos' | translate }}</a>
+      <a [href]="sectionUrl('stay-amenities')">{{ 'listing.amenities' | translate }}</a>
+      <a [href]="sectionUrl('stay-reviews')">{{ 'reviews.title' | translate }}</a>
+      <a [href]="sectionUrl('stay-location')">{{ 'reviews.location' | translate }}</a>
+    </nav>
+
+    <div class="body-grid">
+      <article class="details">
+        <header>
+          <h2>{{ ('category.' + item.category) | translate }} · {{ item.location }}</h2>
+          <p>{{ 'discover.guests' | translate:{count:item.guests} }}</p>
+          @if (item.ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
+        </header>
+        @if (item.rating != null) {
+          <a class="rating-card" [href]="sectionUrl('stay-reviews')">
+            <span class="rating-icon"><app-icon name="star" class="filled" /></span>
+            <span class="rating-label">{{ 'reviews.guestVoices' | translate }}</span>
+            <strong>{{ item.rating | number:'1.2-2' }}</strong>
+            <span>{{ 'listing.reviewCount' | translate:{count:item.reviewCount ?? 0} }}</span>
+          </a>
+        }
+        <div class="description">
+          <app-listing-description [listing]="item" />
+        </div>
+        <div id="stay-amenities"><app-listing-features [listing]="item" [showRating]="false" /></div>
+      </article>
+
+      <aside class="booking-card" [attr.aria-label]="'booking.requestStay' | translate">
+        <p class="nightly-price"><strong>{{ item.nightlyRate | currency:'EGP':'symbol':'1.0-0':locale() }}</strong> / {{ 'discover.night' | translate }}</p>
+        <app-booking-form [listing]="item" />
+      </aside>
+    </div>
+
+    <app-listing-reviews class="detail-reviews" presentation="full" [listingId]="item.id" [preview]="true" />
+
+    <section id="stay-location" class="location-section">
+      <h2>{{ 'reviews.location' | translate }}</h2>
+      <app-listing-location [listing]="item" />
+    </section>
+
+    <dialog #gallery class="gallery-viewer" [attr.aria-label]="'detail.photos' | translate" (keydown)="galleryKeys($event)" (close)="galleryOpen.set(false)">
+      <header>
+        <span aria-live="polite">{{ 'detail.photoNumber' | translate:{number:photoIndex() + 1,total:photos().length} }}</span>
+        <button type="button" class="viewer-icon" [attr.aria-label]="'details.close' | translate" (click)="closeGallery()">
+          <app-icon name="close" />
+        </button>
+      </header>
+      @if (galleryOpen()) {
+        <img [src]="photos()[photoIndex()]" [alt]="'detail.photoNumber' | translate:{number:photoIndex() + 1,total:photos().length}"
+          (error)="imageFailed($event)">
+      }
+      @if (photos().length > 1) {
+        <div class="viewer-controls">
+          <button type="button" (click)="movePhoto(-1)">{{ 'trips.previous' | translate }}</button>
+          <button type="button" (click)="movePhoto(1)">{{ 'trips.next' | translate }}</button>
+        </div>
+      }
+    </dialog>
+  } @else if (error()) {
+    <p role="alert">{{ 'detail.unavailable' | translate }}</p>
+  } @else {
+    <app-skeleton variant="detail" [label]="'state.loading' | translate" />
+  }
+</main>

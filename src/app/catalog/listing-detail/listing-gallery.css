@@ -1,0 +1,36 @@
+.gallery-section { margin: 0; }
+.gallery-grid {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+  overflow: hidden; border-radius: 16px; block-size: clamp(240px, 30vw, 480px); gap: 8px;
+  background: var(--surface-subtle);
+}
+.gallery-grid.multi { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.photo-tile { display: block; min-inline-size: 0; min-block-size: 0; border: 0; border-radius: 0; padding: 0; background: transparent; overflow: hidden; }
+.gallery-grid.multi .photo-tile:first-child { grid-row: span 2; }
+.photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter var(--motion-standard) ease; }
+.photo-tile:hover img { filter: brightness(.92); }
+.photo-tile:focus-visible { outline-offset: -4px; }
+.all-photos {
+  position: absolute; inset-block-end: 15px; inset-inline-end: 15px; padding: 7px 13px;
+  background: var(--surface); border: 1px solid var(--ink); border-radius: 9px; font-weight: 650; font-size: .85rem;
+}
+figcaption { margin-block-start: 6px; color: var(--muted); font-size: .73rem; }
+.gallery-viewer {
+  width: min(900px, calc(100% - 24px)); max-height: 92dvh; border: 0; border-radius: 16px;
+  padding: 12px; color: var(--ink); background: var(--surface);
+}
+.gallery-viewer::backdrop { background: #102438c9; }
+.gallery-viewer header, .viewer-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gallery-viewer header { padding-block-end: 8px; }
+.gallery-viewer img { display: block; width: 100%; height: min(68dvh, 580px); object-fit: contain; background: #102438; }
+.viewer-controls { padding-block-start: 8px; }
+.viewer-icon { display: grid; place-items: center; width: 44px; padding: 0; }
+@media (max-width: 700px) {
+  .gallery-grid.multi { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .gallery-grid.multi .photo-tile:first-child { grid-row: auto; }
+  .gallery-grid.multi .photo-tile:not(:first-child) { display: none; }
+}
+@media (max-width: 560px) {
+  .gallery-grid { border-radius: 0; block-size: clamp(230px, 44dvh, 420px); }
+  figcaption { margin-inline: 17px; }
+}

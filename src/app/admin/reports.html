@@ -1,0 +1,68 @@
+<main class="operations">
+  <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <h1>{{ 'reports.title' | translate }}</h1>
+  <form class="actions dates" (submit)="submit($event, start.value(), end.value())">
+    <app-date-picker #start [label]="'reports.start' | translate" [value]="firstDate" [max]="today" required />
+    <app-date-picker #end [label]="'reports.end' | translate" [value]="today" [min]="start.value()" [max]="today" required />
+    <button type="submit" [disabled]="busy()">{{ 'reports.show' | translate }}</button>
+  </form>
+  @if (busy()) { <app-skeleton variant="dashboard" [label]="'state.loading' | translate" /> }
+  @if (problem()) { <p role="alert" class="problem">{{ problem() | translate }}</p> }
+  @if (report(); as data) {
+    <section aria-labelledby="volume">
+      <h2 id="volume">{{ 'reports.volume' | translate }}</h2>
+      <p>{{ 'reports.captureHelp' | translate }}</p>
+      <dl class="cards">
+        <div><dt>{{ 'reports.bookings' | translate }}</dt><dd>{{ totals().bookings | number }}</dd></div>
+        <div><dt>{{ 'reports.sandboxMoney' | translate }}</dt><dd>{{ totals().sandboxAmount | number:'1.2-2' }}</dd></div>
+        <div><dt>{{ 'reports.simMoney' | translate }}</dt><dd>{{ totals().simulatedAmount | number:'1.2-2' }}</dd></div>
+      </dl>
+      <div class="bar-chart" dir="ltr" aria-hidden="true">
+        @for (day of data.days; track day.date) {
+          <div class="bar-slot" [title]="day.date + ' · ' + day.bookings">
+            <span [style.height.%]="100 * day.bookings / peak()"></span>
+          </div>
+        }
+      </div>
+      <p class="axis" dir="ltr" aria-hidden="true">
+        <span>{{ data.days[0].date }}</span><span>{{ data.days[data.days.length - 1].date }}</span>
+      </p>
+      <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="'reports.daily' | translate">
+        <table>
+          <caption>{{ 'reports.daily' | translate }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'reports.date' | translate }}</th>
+              <th scope="col">{{ 'reports.bookings' | translate }}</th>
+              <th scope="col">{{ 'reports.sandboxCount' | translate }}</th>
+              <th scope="col">{{ 'reports.sandboxMoney' | translate }}</th>
+              <th scope="col">{{ 'reports.simCount' | translate }}</th>
+              <th scope="col">{{ 'reports.simMoney' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (day of data.days; track day.date) {
+              <tr>
+                <th scope="row"><bdi>{{ day.date }}</bdi></th>
+                <td>{{ day.bookings | number }}</td>
+                <td>{{ day.sandboxPayments | number }}</td>
+                <td>{{ day.sandboxAmount | number:'1.2-2' }}</td>
+                <td>{{ day.simulatedPayments | number }}</td>
+                <td>{{ day.simulatedAmount | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="queues">
+      <h2 id="queues">{{ 'reports.queues' | translate }}</h2>
+      <dl class="cards">
+        <div><dt>{{ 'reports.tickets' | translate }}</dt><dd>{{ data.queues.openTickets | number }}</dd></div>
+        <div><dt>{{ 'reports.disputes' | translate }}</dt><dd>{{ data.queues.pendingDisputes | number }}</dd></div>
+        <div><dt>{{ 'reports.refunds' | translate }}</dt><dd>{{ data.queues.pendingRefunds | number }}</dd></div>
+        <div><dt>{{ 'reports.payouts' | translate }}</dt><dd>{{ data.queues.pendingPayouts | number }}</dd></div>
+      </dl>
+    </section>
+  }
+</main>

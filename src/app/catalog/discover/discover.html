@@ -1,0 +1,130 @@
+<main class="layout" id="explore">
+  <section class="hero" aria-labelledby="intro">
+    <div class="hero-content">
+      <h1 id="intro" class="visually-hidden">{{ 'discover.title' | translate }}</h1>
+      <form class="search" (submit)="search($event)">
+        <label class="destination">
+          <span>{{ 'discover.where' | translate }}</span>
+          <input type="search" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate" [attr.placeholder]="'discover.searchPlaceholder' | translate"
+            [value]="destination()" (input)="destination.set($any($event.target).value)">
+        </label>
+        <div class="date-segment">
+          <button class="date-trigger" type="button" [attr.aria-expanded]="datesOpen()" aria-controls="search-dates"
+            (click)="datesOpen.set(!datesOpen())">
+            <strong>{{ 'discover.when' | translate }}</strong>
+            @if (arrival() && departure()) {
+              <span>{{ arrival() | date:'d MMM':undefined:locale() }} – {{ departure() | date:'d MMM':undefined:locale() }}</span>
+            } @else { <span>{{ 'discover.addDates' | translate }}</span> }
+          </button>
+          @if (datesOpen()) {
+            <div id="search-dates" class="search-date-panel">
+              <app-date-picker [label]="'booking.checkIn' | translate" [min]="today" [value]="arrival()" (valueChange)="setArrival($event)" />
+              <app-date-picker [label]="'booking.checkOut' | translate" [min]="nextDay(arrival() || today)" [value]="departure()"
+                (valueChange)="departure.set($event); dateError.set(false)" />
+              @if (dateError()) { <p role="alert">{{ 'discover.dateError' | translate }}</p> }
+              <button class="clear-dates" type="button" (click)="clearDates()">{{ 'discover.clearDates' | translate }}</button>
+            </div>
+          }
+        </div>
+        <label class="guests-segment">
+          <span>{{ 'booking.guests' | translate }}</span>
+          <input type="number" min="1" max="99" [attr.placeholder]="'discover.addGuests' | translate"
+            (input)="guests.set($any($event.target).valueAsNumber || null)">
+        </label>
+        <button class="search-submit" type="submit" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate"><app-icon name="search" /></button>
+      </form>
+    </div>
+  </section>
+
+  <nav class="discovery-tabs" [attr.aria-label]="'discover.sections' | translate">
+    <a routerLink="/" [queryParams]="{view:null}" queryParamsHandling="merge"
+      [attr.aria-current]="view() === 'stays' ? 'true' : null"><app-icon name="home" />{{ 'discover.tabStays' | translate }}</a>
+    <a routerLink="/" [queryParams]="{view:'experiences'}" queryParamsHandling="merge"
+      [attr.aria-current]="view() === 'experiences' ? 'true' : null"><app-icon name="discover" />{{ 'discover.tabExperiences' | translate }}</a>
+    <a routerLink="/" [queryParams]="{view:'map'}" queryParamsHandling="merge"
+      [attr.aria-current]="view() === 'map' ? 'true' : null"><app-icon name="map" />{{ 'discover.tabMap' | translate }}</a>
+  </nav>
+
+  @if (view() === 'experiences') {
+    <app-experiences [embedded]="true" [searchQuery]="experienceSearch()" />
+  } @else if (view() === 'map') {
+    <app-region-map [embedded]="true" />
+  } @else {
+  <section class="catalog" aria-labelledby="stays">
+    <div class="catalog-heading">
+      <h2 id="stays">{{ 'discover.stays' | translate }}</h2>
+      <div class="filters" role="group" [attr.aria-label]="'discover.categories' | translate">
+        <button type="button" [attr.aria-pressed]="category() === ''" (click)="selectCategory('')">{{ 'category.all' | translate }}</button>
+        @for (type of categories; track type) {
+          <button type="button" [attr.aria-pressed]="category() === type" (click)="selectCategory(type)">{{ ('category.' + type) | translate }}</button>
+        }
+      </div>
+    </div>
+
+    <details class="refine">
+      <summary>{{ 'discover.refine' | translate }}</summary>
+      <form class="refine-fields" (submit)="applyFilters($event)">
+        <label>{{ 'discover.minimumPrice' | translate }}<input name="minimumPrice" type="number" min="0" step="1" [value]="priceFilters().minimumPrice ?? ''"></label>
+        <label>{{ 'discover.maximumPrice' | translate }}<input name="maximumPrice" type="number" min="0" step="1" [value]="priceFilters().maximumPrice ?? ''"></label>
+        <label>{{ 'discover.sort' | translate }}<select name="sort" [value]="priceFilters().sort">
+          <option value="newest">{{ 'discover.newest' | translate }}</option>
+          <option value="price_asc">{{ 'discover.priceAsc' | translate }}</option>
+          <option value="price_desc">{{ 'discover.priceDesc' | translate }}</option>
+        </select></label>
+        <button type="submit">{{ 'discover.apply' | translate }}</button>
+        @if (priceError()) { <p role="alert">{{ 'discover.priceError' | translate }}</p> }
+      </form>
+    </details>
+    @switch (status()) {
+      @case ('loading') { <app-skeleton variant="cards" [label]="'state.loading' | translate" /> }
+      @case ('error') {
+        <p role="alert">{{ 'state.error' | translate }}</p>
+        <button class="retry" type="button" (click)="retry()">{{ 'state.retry' | translate }}</button>
+      }
+      @case ('ready') {
+        <div class="grid">
+          @for (shelf of shelves(); track shelf.type; let firstShelf = $first) {
+            <section class="shelf" [attr.aria-labelledby]="'shelf-' + shelf.type">
+              <h3 [id]="'shelf-' + shelf.type">{{ ('discover.shelf.' + shelf.type) | translate }}</h3>
+              <div class="shelf-cards" (scroll.passive)="onShelfScroll($event)">
+          @for (listing of shelf.listings; track listing.id; let position = $index) {
+            <article>
+              <a class="card" [href]="stayUrl(listing.id)" (click)="openListing($event, listing)">
+                <div class="photo">
+                  <img [src]="cardPhoto(listing.imageUrl)" alt="" (error)="imageFailed($event)" [attr.loading]="firstShelf && position < 2 ? 'eager' : 'lazy'" [attr.fetchpriority]="firstShelf && position === 0 ? 'high' : null" decoding="async">
+                  <span>{{ ('category.' + listing.category) | translate }}</span>
+                </div>
+                <div class="card-label">
+                  <h4>{{ listing.name }}</h4>
+                  @if (listing.ownerVerified) { <span class="verified">{{ 'listing.verified' | translate }}</span> }
+                  <p class="card-location">{{ listing.location }}<span> · {{ 'discover.guests' | translate:{ count: listing.guests } }}</span></p>
+                  <div class="card-price-rating">
+                    <p class="card-price"><strong>{{ listing.nightlyRate | currency:'EGP':'symbol':'1.0-0':locale() }}</strong><span>/ {{ 'discover.night' | translate }}</span></p>
+                    @if (listing.rating != null) {
+                      <p class="card-rating">
+                        <app-icon name="star" class="filled" /> <strong>{{ listing.rating | number:'1.1-2' }}</strong><span class="rating-count">({{ listing.reviewCount }})</span>
+                      </p>
+                    }
+                  </div>
+                </div>
+              </a>
+              <app-favorite-toggle class="save-control" [listingId]="listing.id" />
+              <a class="permalink" [routerLink]="['/stay', listing.id]">{{ 'detail.open' | translate }}</a>
+            </article>
+          }
+              </div>
+            </section>
+          } @empty {
+            <p role="status">{{ 'state.empty' | translate }}</p>
+          }
+        </div>
+      }
+    }
+    @if (loadingMore()) { <app-skeleton variant="cards" [count]="3" [label]="'state.loading' | translate" /> }
+  </section>
+  }
+</main>
+
+@if (selected(); as listing) {
+  <app-listing-sheet [listing]="listing" (dismissed)="selected.set(null)" />
+}

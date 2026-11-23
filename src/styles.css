@@ -1,1 +1,84 @@
-/* You can add global styles to this file, and also import other style files */
+@import './app/experiences/experiences.css';
+
+@font-face {
+  font-family: 'Ragab Pay Numbers';
+  src: local('Bahnschrift Light'), local('Bahnschrift'), local('Segoe UI Light'), local('Segoe UI'), local('Arial');
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 94%;
+  unicode-range: U+0030-0039, U+0660-0669, U+066A-066C;
+}
+
+@font-face {
+  font-family: 'Alexandria Arabic';
+  src: url('@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #142438;
+  --muted: #526577;
+  --blue: #124d78;
+  --navy: #102c49;
+  --surface: #fff;
+  --canvas: #f6f8fa;
+  --surface-subtle: #edf3f7;
+  --line: #d7e1e9;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-card: 22px;
+  --radius-sheet: 26px;
+  --radius-pill: 999px;
+  --shadow-card: 0 10px 30px #12395b12;
+  --shadow-sheet: 0 18px 84px #0f172a40;
+  --z-header: 10;
+  --z-dialog: 100;
+  --motion-fast: 160ms;
+  --motion-standard: 240ms;
+  color: var(--ink);
+  font-family: 'Ragab Pay Numbers', 'Alexandria Arabic', 'Inter', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); }
+a { color: var(--blue); text-underline-offset: .2em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { background-color: var(--surface); }
+input[type='file'] { min-inline-size: 0; max-inline-size: 100%; }
+button { cursor: pointer; }
+:where(main button) {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: .55rem .9rem;
+}
+:where(main button:disabled) { cursor: default; }
+:where(main h1, main h2, main h3, main bdi) { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.more-link { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: 6px; font-weight: 700; }
+
+html:has(dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+.regional-pin, .regional-cluster {
+  background: #144b7e;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 2px 7px #172f4e59;
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+}
+.regional-pin::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.regional-pin.regional-pin-focused { background: #0e4675; outline: 6px solid #23659e55; }

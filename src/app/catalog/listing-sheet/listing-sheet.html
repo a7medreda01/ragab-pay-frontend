@@ -1,0 +1,48 @@
+<dialog #dialog aria-labelledby="listing-title" [style.transform]="'translateY(' + offset() + 'px)'"
+  [class.dragging]="dragging()" (close)="closed()" (click)="closeFromBackdrop($event)">
+  <section>
+    <div class="handle" aria-hidden="true" (pointerdown)="start($event)" (pointermove)="move($event)"
+      (pointerup)="end($event)" (pointercancel)="end($event)" (lostpointercapture)="end($event)"><span></span></div>
+    <div class="media">
+      <button type="button" class="close" [attr.aria-label]="'details.close' | translate" (click)="close()" autofocus>×</button>
+      <app-favorite-toggle class="sheet-favorite" [listingId]="listing().id" />
+      <a class="sheet-open" [routerLink]="['/stay', listing().id]" [attr.aria-label]="'detail.open' | translate">
+        <app-icon name="open" />
+      </a>
+      <img [src]="listing().imageUrl || imageFallback" alt="" (error)="imageFailed($event)">
+    </div>
+    <div class="content">
+      <header>
+        <h2 id="listing-title">{{ listing().name }}</h2>
+        <p>{{ listing().location }} · {{ 'discover.guests' | translate:{ count: listing().guests } }}</p>
+        @if (listing().ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
+        @if (listing().imageUrl.startsWith('/assets/demo-stays/')) {
+          <p class="photo-caption">{{ 'listing.demoPhoto' | translate }}</p>
+        }
+      </header>
+      <app-listing-description [listing]="listing()" />
+      <app-listing-features [listing]="listing()" />
+      @if ((listing().reviewCount ?? 0) > 0) {
+        <button class="reviews-link" type="button"
+          (click)="scrollToReviews()">{{ 'reviews.title' | translate }}</button>
+      }
+      <a class="full-detail" [routerLink]="['/stay', listing().id]">{{ 'detail.open' | translate }}</a>
+      <p class="desktop-rate"><strong>{{ listing().nightlyRate | currency:'EGP':'symbol':'1.0-0':'ar-EG' }}</strong> / {{ 'discover.night' | translate }}</p>
+      <div #booking class="booking" tabindex="-1">
+        <app-booking-form [listing]="listing()" />
+      </div>
+      @if ((listing().reviewCount ?? 0) > 0) {
+        <div #reviewPanel class="review-panel" tabindex="-1">
+          <app-listing-reviews [listingId]="listing().id" [preview]="true" />
+        </div>
+      }
+      <app-listing-location [listing]="listing()" />
+    </div>
+  </section>
+  <footer>
+    <p><strong>{{ listing().nightlyRate | currency:'EGP':'symbol':'1.0-0':'ar-EG' }}</strong> / {{ 'discover.night' | translate }}</p>
+    <button type="button" (click)="booking.focus({preventScroll:true}); booking.scrollIntoView({block:'start'})">{{ 'booking.submit' | translate }}</button>
+  </footer>
+</dialog>
+
+

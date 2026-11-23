@@ -1,0 +1,57 @@
+<main [class.operations]="admin" [class.admin-bookings]="admin">
+  <a class="section-back" [routerLink]="admin ? '/admin' : '/host'">{{ (admin ? 'admin.title' : 'host.title') | translate }}</a>
+  @if (!admin) { <a routerLink="/host/check-in">{{ 'access.scan' | translate }}</a> }
+  <h1>{{ (admin ? 'host.adminBookings' : 'hostBookings.title') | translate }}</h1>
+  @if (listing()) { <a [routerLink]="pagePath">{{ 'hostBookings.allListings' | translate }}</a> }
+  @if (admin) {
+    <form class="booking-search" (submit)="search($event, referenceInput.value)">
+      <label for="admin-booking-reference">{{ 'booking.reference' | translate }}
+        <input #referenceInput type="search" maxlength="36"
+          id="admin-booking-reference" [value]="reference()" placeholder="{{ 'adminBooking.referencePlaceholder' | translate }}"
+          pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}">
+      </label>
+      <button type="submit" [disabled]="loading()">{{ 'adminBookings.search' | translate }}</button>
+    </form>
+  }
+  <div class="booking-filters"><label for="host-booking-range">{{ 'hostBookings.range' | translate }}</label>
+  <select id="host-booking-range" [value]="range()" [disabled]="loading() || revoking()" (change)="filter($any($event.target).value)">
+    @for (option of ranges; track option) { <option [value]="option">{{ ('hostBookings.' + option) | translate }}</option> }
+  </select></div>
+  @if (loading()) {
+    <app-skeleton variant="table" [label]="'state.loading' | translate" />
+  } @else if (failed()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  } @else {
+    @if (revokeError()) { <p role="alert">{{ 'access.error' | translate }}</p> }
+    @for (row of rows(); track row.id) {
+      <article class="booking-card">
+        <div class="booking-card-main">
+          <div class="booking-card-heading"><h2>{{ row.listingName }}</h2><span class="status-pill" [attr.data-status]="row.status">{{ ('trips.status.' + row.status) | translate }}</span></div>
+          <p class="booking-dates"><bdi>{{ row.checkIn }} – {{ row.checkOut }}</bdi> · {{ 'discover.guests' | translate:{count:row.guests} }}</p>
+          <p class="booking-reference">{{ 'booking.reference' | translate }} <bdi>{{ row.id }}</bdi></p>
+        </div>
+        <div class="booking-card-actions">
+          @if (admin) { <a class="detail-link" [routerLink]="['/admin/bookings', row.id]" target="_blank" rel="noopener">{{ 'adminBooking.open' | translate }}</a> }
+          @if (!admin) {
+            <a routerLink="/support" [queryParams]="{bookingId: row.id}">{{ 'support.bookingHelp' | translate }}</a>
+          }
+        </div>
+        @if (row.checkedInAt) { <p>{{ 'access.checkedIn' | translate }} <bdi>{{ localTime(row.checkedInAt) }}</bdi></p> }
+        @if (row.passRevoked) { <p role="status">{{ 'access.revoked' | translate }}</p> }
+        @if (row.canRevoke && selection() !== row.id) {
+          <button type="button" [disabled]="revoking()" (click)="selection.set(row.id)">{{ 'access.revoke' | translate }}</button>
+        }
+        @if (selection() === row.id) {
+          <button type="button" [disabled]="revoking()" (click)="revoke(row.id)">{{ 'hostBookings.confirmRevoke' | translate }}</button>
+          <button type="button" [disabled]="revoking()" (click)="selection.set(null)">{{ 'host.cancel' | translate }}</button>
+        }
+      </article>
+    } @empty { <p>{{ 'hostBookings.empty' | translate }}</p> }
+    @if (offset() > 0 || more()) { <nav class="booking-pagination" [attr.aria-label]="'trips.title' | translate">
+      <button type="button" [disabled]="revoking() || offset() === 0" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button>
+      <span>{{ offset() / 20 + 1 }}</span>
+      <button type="button" [disabled]="revoking() || !more()" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button>
+    </nav> }
+  }
+</main>

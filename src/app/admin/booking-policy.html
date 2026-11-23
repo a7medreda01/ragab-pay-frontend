@@ -1,0 +1,126 @@
+<main class="operations">
+  <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <h1>{{ 'policy.title' | translate }}</h1>
+  <p>{{ 'policy.applies' | translate }}</p>
+  @if (message()) { <p role="status" [class.problem]="error()">{{ message() | translate }}</p> }
+  @if (draft(); as policy) {
+    <form #edit="ngForm" (ngSubmit)="save(policy)">
+      <fieldset [disabled]="busy()">
+        <legend>{{ 'policy.pricing' | translate }}</legend>
+        <div class="fields">
+          <label>{{ 'policy.fee' | translate }}
+            <input name="serviceFeeRate" type="number" min="0" max="100" step="0.01" required [(ngModel)]="policy.serviceFeeRate">
+          </label>
+          <label>{{ 'policy.threshold' | translate }}
+            <input name="largeStayThreshold" type="number" min="0.01" max="100000000" step="0.01" required [(ngModel)]="policy.largeStayThreshold">
+          </label>
+          <label>{{ 'policy.largeFee' | translate }}
+            <input name="largeStayFeeRate" type="number" min="0" max="100" step="0.01" required [(ngModel)]="policy.largeStayFeeRate">
+          </label>
+          <label>{{ 'policy.commission' | translate }}
+            <input name="hostCommissionRate" type="number" min="0" max="100" step="0.01" required [(ngModel)]="policy.hostCommissionRate">
+          </label>
+          <label>{{ 'policy.window' | translate }}
+            <input name="negotiatedHoldMinutes" type="number" min="1" max="360" step="1" required [(ngModel)]="policy.negotiatedHoldMinutes">
+          </label>
+        </div>
+      </fieldset>
+      <fieldset [disabled]="busy()">
+        <legend>{{ 'policy.cancellation' | translate }}</legend>
+        <p>{{ 'policy.ruleHelp' | translate }}</p>
+        @for (rule of policy.cancellationRules; track rule; let i = $index) {
+          <div class="rule">
+            <label>{{ 'policy.days' | translate }}
+              <input [name]="'days' + i" type="number" min="0" max="730" step="1" required [(ngModel)]="rule.minimumDaysBeforeCheckIn">
+            </label>
+            <label>{{ 'policy.refund' | translate }}
+              <input [name]="'refund' + i" type="number" min="0" max="100" step="0.01" required [(ngModel)]="rule.accommodationRefundRate">
+            </label>
+            <label class="check"><input [name]="'fee' + i" type="checkbox" [(ngModel)]="rule.refundServiceFee">
+              {{ 'policy.refundFee' | translate }}
+            </label>
+            <button type="button" class="secondary" (click)="policy.cancellationRules.splice(i, 1)">{{ 'policy.remove' | translate }}</button>
+          </div>
+        }
+        <button type="button" class="secondary" [disabled]="policy.cancellationRules.length >= 20" (click)="addRule(policy)">{{ 'policy.add' | translate }}</button>
+      </fieldset>
+      <fieldset [disabled]="busy()">
+        <legend>{{ 'coupon.title' | translate }}</legend>
+        @for (row of coupons(); track row; let i = $index) {
+          <div class="rule">
+            <label>{{ 'coupon.code' | translate }}<input [name]="'couponCode' + i" dir="ltr"
+              minlength="3" maxlength="30" pattern="[A-Za-z0-9_\-]{3,30}" required [(ngModel)]="row.code"></label>
+            <label>{{ 'coupon.rate' | translate }}<input [name]="'couponRate' + i" type="number"
+              min="0.01" max="100" step="0.01" required [(ngModel)]="row.discountRate"></label>
+            <label>{{ 'coupon.minimum' | translate }}<input [name]="'couponMinimum' + i" type="number"
+              min="0" max="100000000" step="0.01" required [(ngModel)]="row.minimumSubtotal"></label>
+            <label>{{ 'coupon.maximum' | translate }}<input [name]="'couponMaximum' + i" type="number"
+              min="0.01" max="1000000" step="0.01" required [(ngModel)]="row.maximumDiscount"></label>
+            <app-date-picker [name]="'couponLastDay' + i" [label]="'coupon.lastDay' | translate"
+              required [(ngModel)]="row.lastValidDate" />
+            <button type="button" class="secondary" (click)="removeCoupon(i)">{{ 'coupon.remove' | translate }}</button>
+          </div>
+        }
+        <button type="button" class="secondary" [disabled]="coupons().length >= 50" (click)="addCoupon()">{{ 'coupon.add' | translate }}</button>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" [disabled]="busy() || historyBusy() || edit.invalid">{{ 'policy.save' | translate }}</button>
+        <button type="button" class="secondary" [disabled]="busy() || historyBusy()" (click)="reload()">{{ 'operations.reload' | translate }}</button>
+      </div>
+    </form>
+  } @else if (busy()) {
+    <app-skeleton variant="form" [label]="'state.loading' | translate" />
+  } @else {
+    <button type="button" (click)="reload()">{{ 'operations.reload' | translate }}</button>
+  }
+
+  @if (draft()) {
+    <section aria-labelledby="versions">
+      <h2 id="versions">{{ 'policy.history' | translate }}</h2>
+      @if (historyProblem()) {
+        <p role="status" class="problem">{{ 'operations.failed' | translate }}</p>
+        <button type="button" class="secondary" [disabled]="historyBusy()" (click)="loadHistory()">{{ 'operations.reload' | translate }}</button>
+      } @else if (historyBusy() && !history().length) {
+        <app-skeleton variant="form" [label]="'state.loading' | translate" />
+      } @else if (!history().length) {
+        <p>{{ 'policy.noHistory' | translate }}</p>
+      }
+      @for (revision of history(); track revision.version) {
+        <details>
+          <summary>{{ 'policy.version' | translate }} {{ revision.version }} · {{ revision.changedAt | date:'medium':'UTC' }} UTC</summary>
+          <p>{{ 'policy.actor' | translate }} <bdi>{{ revision.changedBy }}</bdi></p>
+          <div class="fields">
+            <div><h3>{{ 'policy.before' | translate }}</h3><ng-container *ngTemplateOutlet="values; context: { $implicit: revision.previous }" /></div>
+            <div><h3>{{ 'policy.after' | translate }}</h3><ng-container *ngTemplateOutlet="values; context: { $implicit: revision.policy }" /></div>
+          </div>
+        </details>
+      }
+      @if (more()) { <button type="button" class="secondary" [disabled]="busy() || historyBusy()" (click)="loadHistory(true)">{{ 'policy.older' | translate }}</button> }
+    </section>
+  }
+</main>
+
+<ng-template #values let-policy>
+  <dl>
+    <dt>{{ 'policy.fee' | translate }}</dt><dd>{{ policy.serviceFeeRate * 100 | number:'1.0-2' }}</dd>
+    <dt>{{ 'policy.threshold' | translate }}</dt><dd>{{ policy.largeStayThreshold | number:'1.2-2' }}</dd>
+    <dt>{{ 'policy.largeFee' | translate }}</dt><dd>{{ policy.largeStayFeeRate * 100 | number:'1.0-2' }}</dd>
+    <dt>{{ 'policy.commission' | translate }}</dt><dd>{{ policy.hostCommissionRate * 100 | number:'1.0-2' }}</dd>
+    <dt>{{ 'policy.window' | translate }}</dt><dd>{{ policy.negotiatedHoldMinutes }}</dd>
+  </dl>
+  <h4>{{ 'policy.cancellation' | translate }}</h4>
+  <ul>
+    @for (rule of policy.cancellationRules; track rule.minimumDaysBeforeCheckIn) {
+      <li>{{ rule.minimumDaysBeforeCheckIn }} {{ 'policy.auditDays' | translate }} ·
+        {{ rule.accommodationRefundRate * 100 | number:'1.0-2' }}% ·
+        {{ (rule.refundServiceFee ? 'policy.refundFee' : 'policy.keepFee') | translate }}</li>
+    } @empty { <li>{{ 'policy.noRules' | translate }}</li> }
+  </ul>
+  <h4>{{ 'coupon.title' | translate }}</h4>
+  <ul>
+    @for (entry of policy.coupons | keyvalue; track entry.key) {
+      <li><bdi>{{ entry.key }}</bdi> · {{ $any(entry.value).discountRate * 100 | number:'1.0-2' }}% ·
+        <bdi>{{ $any(entry.value).lastValidDate }}</bdi></li>
+    } @empty { <li>{{ 'coupon.none' | translate }}</li> }
+  </ul>
+</ng-template>

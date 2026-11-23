@@ -1,0 +1,37 @@
+<main>
+  @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
+  @let symbol = i18n.text('currency.symbol');
+  <a routerLink="/host">{{ 'host.title' | translate }}</a>
+  <h1>{{ 'earnings.title' | translate }}</h1>
+  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+  @if (failed()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
+  } @else if (balance(); as rows) {
+    @for (row of rows; track row.simulation) {
+      <section>
+        <h2>{{ (row.simulation ? 'earnings.simulated' : 'earnings.sandbox') | translate }}</h2>
+        <dl>
+          <div><dt>{{ 'earnings.held' | translate }}</dt><dd>{{ row.held | currency:'EGP':symbol:'1.2-2':locale }}</dd></div>
+          <div><dt>{{ 'earnings.released' | translate }}</dt><dd>{{ row.released | currency:'EGP':symbol:'1.2-2':locale }}</dd></div>
+        </dl>
+        @if (row.released > 0) {
+          <button type="button" [disabled]="busy()" (click)="request(row)">{{ 'payout.request' | translate }}</button>
+        }
+      </section>
+    } @empty { <p>{{ 'earnings.empty' | translate }}</p> }
+    @if (history().length || offset() > 0) {
+      <h2>{{ 'payout.history' | translate }}</h2>
+      @for (item of history(); track item.id) {
+        <section>
+          <p>{{ (item.simulation ? 'earnings.simulated' : 'earnings.sandbox') | translate }}</p>
+          <p>{{ ('payout.state.' + item.state) | translate }} · {{ item.amount | currency:'EGP':symbol:'1.2-2':locale }}</p>
+        </section>
+      }
+      @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
+      @if (history().length === 50) { <button type="button" [disabled]="busy()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
+    }
+  } @else {
+    <app-skeleton variant="dashboard" [label]="'state.loading' | translate" />
+  }
+</main>

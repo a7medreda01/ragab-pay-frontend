@@ -1,0 +1,6 @@
+.verify{box-sizing:border-box;width:min(100% - 2rem,38rem);margin:2.5rem auto;padding:2rem;border:1px solid #e5e7eb;border-radius:1.25rem;background:white;color:#172554}.verify form{display:grid;gap:1rem;margin-block:1.5rem}.verify label{display:grid;gap:.5rem}.verify input,.verify select{font:inherit;padding:.75rem;border:1px solid #cbd5e1;border-radius:.6rem}.verify button{padding:.8rem;border:0;border-radius:.6rem;background:#0b4dbb;color:white;font:inherit}.verify button:disabled{opacity:.5}
+.finance-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.finance-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.verify { padding: clamp(1rem, 5vw, 2rem); }
+.verify label { min-inline-size: 0; }
+.verify input, .verify select { min-inline-size: 0; max-inline-size: 100%; inline-size: 100%; }

@@ -1,0 +1,11 @@
+main { width: min(100% - 2rem, 42rem); margin-inline: auto; }
+.review-section { margin-block: 2rem; }
+fieldset, article { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; margin-block: 1rem; }
+legend, label, summary { font-weight: 650; }
+label { display: grid; gap: .35rem; min-width: 0; }
+select, textarea, button { min-height: 44px; min-width: 0; border: 1px solid var(--line); border-radius: .5rem; padding: .55rem; font: inherit; }
+textarea { width: 100%; }
+button { margin-block-start: .5rem; color: #fff; background: var(--blue); }
+.scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; margin-block-end: 1rem; }
+.message { overflow-wrap: anywhere; white-space: pre-wrap; }
+dd { margin-inline-start: 0; }

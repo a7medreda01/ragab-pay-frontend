@@ -1,0 +1,15 @@
+<details (toggle)="open($event)">
+  <summary>{{ 'offers.setting' | translate }}</summary>
+  @if (setting(); as value) {
+    <form (submit)="save($event)">
+      <fieldset [disabled]="busy()">
+        <label><input type="checkbox" name="enabled" [checked]="value.enabled"> {{ 'offers.enable' | translate }}</label>
+        <label>{{ 'offers.minimum' | translate }} <input type="number" name="minimum" min="0" max="30000000" step="0.01" [value]="value.minimumSubtotal"></label>
+        <button type="submit">{{ 'host.save' | translate }}</button>
+      </fieldset>
+    </form>
+  } @else if (busy()) {
+    <app-skeleton variant="form" [label]="'state.loading' | translate" />
+  }
+  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+</details>

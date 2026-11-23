@@ -1,0 +1,46 @@
+<span class="field-label">{{ label() }}</span>
+<button #trigger class="trigger" type="button" aria-haspopup="dialog"
+  [attr.aria-label]="label() + ' · ' + (displayValue() || ('date.choose' | translate))"
+  [attr.aria-invalid]="invalid() ? 'true' : null" [disabled]="disabled() || formDisabled()" (click)="open()">
+  <span [class.placeholder]="!displayValue()">{{ displayValue() || ('date.choose' | translate) }}</span>
+  <app-icon name="calendar" />
+</button>
+<!-- Keeps ISO dates and required validation available to existing FormData forms. -->
+<input class="visually-hidden" type="text" tabindex="-1" aria-hidden="true" autocomplete="off"
+  [attr.name]="name() || null" [value]="value()" [required]="required()"
+  [attr.pattern]="value() && !allowed(value()) ? '(?!)' : null"
+  [disabled]="disabled() || formDisabled()" (invalid)="showRequired($event)">
+
+<dialog #dialog [attr.aria-label]="label()" (close)="restoreFocus()" (click)="backdrop($event)">
+  @if (opened()) {
+  <div class="calendar">
+    <header>
+      <h2>{{ label() }}</h2>
+      <button class="icon-button" type="button" [attr.aria-label]="'date.close' | translate" (click)="close()">
+        <app-icon name="close" />
+      </button>
+    </header>
+    <div class="month-nav">
+      <button class="icon-button previous" type="button" [attr.aria-label]="'date.previous' | translate"
+        [disabled]="!canNavigate(-1)" (click)="navigate(-1)"><app-icon name="back" /></button>
+      <strong aria-live="polite">{{ monthTitle() }}</strong>
+      <button class="icon-button next" type="button" [attr.aria-label]="'date.next' | translate"
+        [disabled]="!canNavigate(1)" (click)="navigate(1)"><app-icon name="back" /></button>
+    </div>
+    <div class="days" (keydown)="handleKeys($event)">
+      @for (weekday of weekdays(); track $index) { <span class="weekday">{{ weekday }}</span> }
+      @for (day of days(); track day.date) {
+        @if (day.inMonth) {
+          <button type="button" class="day" [attr.data-date]="day.date" [attr.aria-label]="day.label"
+            [attr.aria-pressed]="value() === day.date" [attr.aria-current]="today() === day.date ? 'date' : null"
+            [attr.tabindex]="focused() === day.date ? 0 : -1" [disabled]="!allowed(day.date)"
+            (click)="select(day.date)">{{ day.number }}</button>
+        } @else { <span aria-hidden="true"></span> }
+      }
+    </div>
+    @if (value() && !required()) {
+      <button class="clear" type="button" (click)="select('')">{{ 'date.clear' | translate }}</button>
+    }
+  </div>
+  }
+</dialog>

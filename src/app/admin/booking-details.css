@@ -1,0 +1,33 @@
+.booking-detail { max-width: 78rem; }
+.back-link { display: inline-flex; min-height: 44px; align-items: center; margin-block-end: 1rem; font-weight: 700; }
+.detail-heading { display: flex; justify-content: space-between; align-items: start; gap: 1.5rem; margin-block-end: 1.5rem; }
+.detail-heading h1 { margin-block: .2rem .45rem; font-size: clamp(1.45rem, 2.5vw, 2.15rem); }
+.detail-heading p { margin: 0; color: var(--muted); }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .04em; }
+.status-pill { display: inline-flex; align-items: center; min-height: 36px; padding: .3rem .8rem; border-radius: 999px; background: #edf3f7; color: var(--navy); font-weight: 700; white-space: nowrap; }
+.status-pill[data-status='Confirmed'] { background: #e8f5ee; color: #17643d; }
+.status-pill[data-status='Cancelled'], .status-pill[data-status='Expired'] { background: #f1f2f4; color: #596574; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.detail-panel { min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
+.detail-panel h2 { margin-block: 0 1rem; font-size: 1.1rem; }
+.detail-panel dl { display: grid; gap: 0; margin: 0; }
+.detail-panel dl > div { display: grid; grid-template-columns: minmax(8rem, .8fr) minmax(0, 1.2fr); gap: 1rem; padding-block: .68rem; border-block-end: 1px solid #edf1f4; }
+.detail-panel dl > div:last-child { border: 0; }
+.detail-panel dt { color: var(--muted); font-size: .9rem; }
+.detail-panel dd { min-width: 0; margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.total-panel details { margin-block-start: .8rem; }
+.total-panel summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--blue); font-weight: 700; }
+.total-panel ul { list-style: none; padding: 0; margin: .5rem 0; }
+.total-panel li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-block-end: 1px solid #edf1f4; }
+.total-line { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: 1rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); font-size: 1.1rem; }
+.actions-panel { margin-block-start: 1rem; }
+.action-list { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.action-list a, .action-list button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--blue); text-decoration: none; font-weight: 700; }
+.action-list a:hover, .action-list button:hover { background: var(--surface-subtle); }
+.action-list .danger-button { border-color: #aa3434; background: #aa3434; color: #fff; }
+.problem { color: #a52e28; }
+@media (max-width: 760px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-heading { flex-direction: column; align-items: stretch; }
+  .status-pill { align-self: start; }
+}

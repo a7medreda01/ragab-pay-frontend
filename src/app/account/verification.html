@@ -1,0 +1,38 @@
+<main class="verify" [attr.dir]="i18n.direction()">
+  <a routerLink="/">{{ 'nav.discover' | translate }}</a>
+  <button type="button" (click)="logout()">{{ 'account.logout' | translate }}</button>
+  <h1>{{ 'kyc.title' | translate }}</h1>
+  <nav class="finance-links" [attr.aria-label]="'support.title' | translate">
+    <a routerLink="/account/notifications">{{ 'notice.title' | translate }}</a>
+    <a routerLink="/corporate/contracts">{{ 'corporate.title' | translate }}</a>
+    <a routerLink="/support">{{ 'support.title' | translate }}</a>
+    @if (canManageSupport()) { <a routerLink="/support/desk">{{ 'support.desk' | translate }}</a> }
+  </nav>
+  @if (canManageFinance()) {
+    <nav class="finance-links" [attr.aria-label]="'finance.title' | translate">
+      <a routerLink="/finance/payments">{{ 'review.title' | translate }}</a>
+      <a routerLink="/finance/refunds">{{ 'refund.queue' | translate }}</a>
+      <a routerLink="/finance/payouts">{{ 'payout.queue' | translate }}</a>
+      <a routerLink="/finance/corporate">{{ 'corporate.finance' | translate }}</a>
+      <a routerLink="/finance/disputes">{{ 'dispute.settlements' | translate }}</a>
+    </nav>
+  }
+  @if (verificationLoading()) {
+    <app-skeleton variant="form" [label]="'state.loading' | translate" />
+  } @else if (verification(); as item) {
+    <p role="status">{{ (item.status === 'Approved' ? 'kyc.approved' : item.status === 'Rejected' ? 'kyc.rejected' : 'kyc.pending') | translate }}</p>
+    @if (item.reviewNote) { <p>{{ item.reviewNote }}</p> }
+  } @else { <p>{{ 'kyc.none' | translate }}</p> }
+  @if (!identityApproved() && verification()?.status !== 'Pending') {
+    <form (submit)="submit($event)">
+      <label>{{ 'kyc.type' | translate }} <select [value]="docType()" (change)="docType.set($any($event.target).value)"><option value="NationalId">{{ 'kyc.nationalId' | translate }}</option><option value="CommercialRegistration">{{ 'kyc.commercial' | translate }}</option><option value="TaxCard">{{ 'kyc.tax' | translate }}</option></select></label>
+      <label>{{ 'kyc.front' | translate }} <input type="file" accept="image/jpeg,image/png,application/pdf" required (change)="choose($event, 'front')"></label>
+      <label>{{ 'kyc.back' | translate }} <input type="file" accept="image/jpeg,image/png,application/pdf" (change)="choose($event, 'back')"></label>
+      @if (message()) { <p role="alert">{{ message() | translate }}</p> }
+      <button [disabled]="busy()">{{ 'kyc.submit' | translate }}</button>
+    </form>
+  }
+  @if (hostError()) { <p role="alert">{{ hostError() | translate }}</p> }
+  @if (!isHost()) { <button type="button" [disabled]="busy()" (click)="activateHost()">{{ 'host.activate' | translate }}</button> }
+  @else { <a routerLink="/host">{{ 'host.title' | translate }}</a> }
+</main>

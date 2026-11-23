@@ -1,0 +1,63 @@
+<main class="operations admin-users">
+  <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <h1>{{ 'roles.title' | translate }}</h1>
+  <form (submit)="search($event, termInput.value)">
+    <label for="account-search">{{ 'roles.search' | translate }}</label>
+    <input #termInput id="account-search" type="search" maxlength="254" dir="auto" [value]="term()">
+    <button type="submit" [disabled]="userLoading() || busy()">{{ 'roles.find' | translate }}</button>
+  </form>
+  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+  @if (userLoading()) {
+    <app-skeleton variant="rows" [label]="'state.loading' | translate" />
+  } @else if (userError()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="loadUsers(userOffset())">{{ 'state.retry' | translate }}</button>
+  } @else {
+    @for (account of users(); track account.id) {
+      <article>
+        <h2>{{ account.firstName }} {{ account.lastName }}</h2>
+        <p><bdi>{{ account.email }}</bdi> · <bdi>{{ account.id }}</bdi></p>
+        <p>{{ 'roles.current' | translate }}
+          @for (role of account.roles; track role) { <span class="role">{{ ('roles.role.' + role) | translate }}</span> }
+        </p>
+        <div class="actions">
+          <a class="button secondary" routerLink="/admin/bookings" [queryParams]="{accountId: account.id}">{{ 'adminBooking.accountBookings' | translate }}</a>
+          @for (role of roles; track role) {
+            <button type="button" [disabled]="busy() || auditLoading() || account.status !== 'Active'"
+              (click)="setRole(account, role)">
+              {{ (account.roles.includes(role) ? 'roles.revoke' : 'roles.grant') | translate }}
+              {{ ('roles.role.' + role) | translate }}
+            </button>
+          }
+          <button type="button" [disabled]="auditLoading() || busy()" (click)="audit(account.id)">{{ 'roles.history' | translate }}</button>
+        </div>
+      </article>
+    } @empty { <p>{{ 'roles.empty' | translate }}</p> }
+    @if (userOffset() > 0) { <button type="button" [disabled]="busy()" (click)="loadUsers(userOffset() - 20)">{{ 'trips.previous' | translate }}</button> }
+    @if (userMore()) { <button type="button" [disabled]="busy()" (click)="loadUsers(userOffset() + 20)">{{ 'trips.next' | translate }}</button> }
+  }
+  <section>
+    <h2>{{ 'roles.audit' | translate }}</h2>
+    @if (target(); as userId) {
+      <p><bdi>{{ userId }}</bdi></p>
+      <button type="button" [disabled]="auditLoading() || busy()" (click)="audit(null)">{{ 'roles.all' | translate }}</button>
+    }
+    @if (auditLoading()) {
+      <app-skeleton variant="rows" [label]="'state.loading' | translate" />
+    } @else if (auditError()) {
+      <p role="alert">{{ 'state.error' | translate }}</p>
+      <button type="button" (click)="loadAudit(auditOffset())">{{ 'state.retry' | translate }}</button>
+    } @else {
+      @for (entry of events(); track entry.id) {
+        <article>
+          <p>{{ ('roles.action.' + entry.action) | translate }} {{ ('roles.role.' + entry.role) | translate }}
+            · <bdi>{{ localTime(entry.occurredAt) }}</bdi></p>
+          <p>{{ 'roles.actor' | translate }} <bdi>{{ entry.actorId }}</bdi></p>
+          <p>{{ 'roles.target' | translate }} <bdi>{{ entry.userId }}</bdi></p>
+        </article>
+      } @empty { <p>{{ 'roles.noEvents' | translate }}</p> }
+      @if (auditOffset() > 0) { <button type="button" [disabled]="busy()" (click)="loadAudit(auditOffset() - 20)">{{ 'trips.previous' | translate }}</button> }
+      @if (auditMore()) { <button type="button" [disabled]="busy()" (click)="loadAudit(auditOffset() + 20)">{{ 'trips.next' | translate }}</button> }
+    }
+  </section>
+</main>
