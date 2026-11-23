@@ -1,98 +1,69 @@
-.support-page {
-  width: min(calc(100% - 32px), 840px);
-  margin: clamp(22px, 5vw, 52px) auto 80px;
-  color: var(--ink);
+.support-page { width:min(calc(100% - 28px), 760px); margin:22px auto 64px; color:var(--ink); font-size:.86rem; }
+.support-page.operations { width:min(calc(100% - 28px), 920px); margin:18px auto 64px; }
+.support-page :is(h1,h2,h3,p) { margin:0; }
+.support-page h1 { font-size:clamp(1.1rem, 5vw, 1.55rem); line-height:1.45; overflow-wrap:anywhere; }
+.support-page h2 { font-size:.96rem; }
+.support-page :is(h3,h4) { font-size:.86rem; }
+.support-page :is(section,.create-ticket) { min-width:0; margin-block:10px; padding:12px; border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:none; }
+.support-page :is([role=alert],.statement) { margin-block:8px; overflow-wrap:anywhere; }
+.support-page .statement { white-space:pre-wrap; }
+.support-page form { display:grid; gap:9px; width:100%; max-width:540px; margin-block-start:9px; }
+.support-page label { display:grid; gap:5px; min-width:0; font-size:.8rem; font-weight:650; }
+.support-page :is(input:not([type=file]),select,textarea) {
+  width:100%; min-width:0; min-height:44px; padding:8px 10px; border:1px solid var(--line);
+  border-radius:10px; background:var(--surface); color:var(--ink); font:inherit;
 }
-.support-page.operations { width: min(100% - 2rem, 78rem); max-width: 78rem; margin-block: 1.5rem; }
-
-.support-page > h1 { margin: 0 0 8px; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.25; }
-.support-page > a { display: inline-flex; margin-block: 4px 12px; font-weight: 650; }
-.support-page section, .support-page article {
-  min-width: 0;
-  margin-block: 14px;
-  padding: clamp(16px, 3vw, 24px);
-  border: 1px solid var(--line, #d7e2ed);
-  border-radius: 18px;
-  background: var(--surface, #fff);
-  box-shadow: var(--shadow-card, 0 8px 24px #1424380b);
-}
-.support-page section > h2 { margin: 0 0 16px; font-size: clamp(1.15rem, 3vw, 1.45rem); }
-.support-page form { display: grid; gap: 14px; width: 100%; max-width: 560px; }
-.support-page form label, .support-page .ticket-filter {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-  color: var(--ink);
-  font-size: .92rem;
-  font-weight: 650;
-}
-.support-page input:not([type="file"]), .support-page select, .support-page textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 11px 13px;
-  border: 1px solid #cbd8e5;
-  border-radius: 11px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 450;
-  direction: auto;
-  transition: border-color .16s ease, box-shadow .16s ease;
-}
-.support-page textarea { min-height: 116px; resize: vertical; line-height: 1.6; }
-.support-page input:focus-visible, .support-page select:focus-visible, .support-page textarea:focus-visible {
-  outline: 0;
-  border-color: var(--blue, #14547b);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue, #14547b) 16%, transparent);
-}
-.support-page input[name="booking"] { direction: ltr; text-align: left; font: 500 .83rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.support-page textarea { min-height:78px; resize:vertical; }
+.support-page input[name=booking] { text-align:start; }
 .support-page button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  max-width: 100%;
-  padding: 0 17px;
-  border: 1px solid var(--line, #d7e2ed);
-  border-radius: 11px;
-  background: #fff;
-  color: var(--blue, #14547b);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 11px;
+  border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--blue);
+  font:inherit; font-weight:700;
 }
-.support-page form > button[type="submit"] { justify-self: start; border-color: var(--blue, #14547b); background: var(--blue, #14547b); color: #fff; }
-.support-page button:disabled { opacity: .62; cursor: wait; }
-.support-page article > a { font-weight: 700; }
-.support-page article p, .support-page section > p { color: var(--muted); line-height: 1.65; }
-.support-page bdi, .support-page h2, .support-page article a { overflow-wrap: anywhere; }
-.support-page ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.support-page li { max-width: min(90%, 620px); justify-self: start; border-radius: 14px; padding: 11px 14px; background: #edf3f7; overflow-wrap: anywhere; }
-.support-page li.mine { justify-self: end; background: #e4eff8; }
-.support-page li p { margin-block: 5px 0; white-space: pre-wrap; line-height: 1.6; }
-.support-page .statement { white-space: pre-wrap; overflow-wrap: anywhere; }
-.support-page .ticket-filter { max-width: 340px; }
-
-@media (max-width: 560px) {
-  .support-page { width: calc(100% - 28px); margin-block: 20px 72px; }
-  .support-page > h1 { margin-block-end: 7px; }
-  .support-page section, .support-page article { border-radius: 16px; }
-  .support-page form > button[type="submit"] { width: 100%; }
-  .support-page li { max-width: 94%; }
+.support-page button[type=submit] { justify-self:start; background:var(--blue-action); border-color:var(--blue); color:#fff; }
+.support-page button:disabled { opacity:.62; }
+.support-links { display:flex; flex-wrap:wrap; gap:6px; margin-block:8px; }
+.support-links a,.ticket-back { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--blue); text-decoration:none; }
+.support-links a { padding:0 10px; background:var(--surface-subtle); border-radius:9px; }
+.ticket-back:dir(rtl) app-icon,.reply-form button:dir(rtl) app-icon { transform:scaleX(-1); }
+.ticket-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; }
+.ticket-identity { flex:1 1 170px; min-width:0; }
+.ticket-identity p { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:3px; color:var(--muted); font-size:.73rem; }
+.ticket-overview > p,.ticket-overview > h3 { margin-top:9px; }
+.ticket-overview bdi { overflow-wrap:anywhere; }
+.ticket-badge,.attachment-count { padding:3px 8px; border-radius:999px; background:var(--surface-subtle); font-size:.72rem; }
+.ticket-badge.is-open { color:#195943; background:#e5f5ef; }
+.ticket-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.support-page .conversation { display:grid; gap:9px; background:#f6f9fc; }
+.conversation ol { display:flex; flex-direction:column; gap:7px; max-height:min(52dvh, 430px); overflow:auto; margin:0; padding:3px; list-style:none; }
+.conversation li { align-self:flex-start; max-width:min(90%, 580px); padding:7px 10px; border:1px solid var(--line); border-radius:13px; background:#fff; overflow-wrap:anywhere; }
+.conversation li.mine { align-self:flex-end; background:#e5f0f9; border-color:#d1e4f2; }
+.conversation li small { display:block; color:var(--muted); font-size:.69rem; }
+.conversation li p { margin-top:2px; line-height:1.55; white-space:pre-wrap; }
+.conversation .empty-conversation { align-self:center; border:0; color:var(--muted); background:transparent; }
+.support-page .reply-form { grid-template-columns:minmax(0,1fr) auto; align-items:end; max-width:none; margin-top:0; }
+.support-page .reply-form textarea { min-height:44px; max-height:120px; line-height:1.45; }
+.attachment-panel { margin:0; border-block-start:1px solid var(--line); }
+.attachment-panel summary,.create-ticket summary { display:flex; align-items:center; gap:7px; min-height:44px; cursor:pointer; font-weight:700; }
+.attachment-panel summary::-webkit-details-marker,.create-ticket summary::-webkit-details-marker { display:none; }
+.attachment-panel summary app-icon:last-child,.create-ticket summary app-icon:last-child { margin-inline-start:auto; }
+.attachment-panel[open] summary app-icon:last-child,.create-ticket[open] summary app-icon:last-child { transform:rotate(180deg); }
+.attachment-list { display:grid; gap:6px; }
+.support-page .attachment-download { justify-content:start; width:100%; min-width:0; text-align:start; }
+.attachment-download bdi,.attachment-draft bdi { flex:1; min-width:0; overflow-wrap:anywhere; text-align:start; }
+.support-page .attachment-picker { display:inline-flex; justify-self:start; align-items:center; gap:7px; min-height:44px; padding-inline:10px; border-radius:9px; background:var(--surface-subtle); color:var(--blue); cursor:pointer; }
+.attachment-picker:focus-within { outline:2px solid var(--blue); outline-offset:2px; }
+.attachment-draft { display:flex; align-items:center; gap:7px; min-width:0; padding-inline:8px; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
+.attachment-draft small,.attachment-hint { font-size:.72rem; color:var(--muted); }
+.attachment-draft button { border:0; padding-inline:8px; }
+.support-page .attachment-hint[role=alert] { color:#9e1734; }
+.ticket-filter { max-width:270px; margin-block-end:10px; }
+.support-page .ticket-row { position:relative; margin-block:6px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; box-shadow:none; }
+.ticket-row a { font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
+.ticket-row a::after { content:""; position:absolute; inset:0; }
+.ticket-row p { margin-block-start:3px; color:var(--muted); font-size:.73rem; }
+@media (max-width:560px) {
+  .support-page,.support-page.operations { margin-block:10px 52px; }
+  .support-page .conversation { padding:9px; }
+  .support-page .reply-form button { padding-inline:9px; }
 }
-
-.support-links { display:flex; flex-wrap:wrap; gap:.45rem; }
-.support-links a { display:inline-flex; min-height:44px; align-items:center; padding:.4rem .7rem; border:1px solid var(--line); border-radius:9px; color:var(--blue); text-decoration:none; }
-.support-page .conversation { background:#f7fbff; }
-.support-page .conversation ol { margin-block:.75rem; }
-.support-page .conversation li { background:white; border:1px solid #e1eaf2; }
-.support-page .conversation li.mine { background:#e0effd; border-color:#cfe3f7; }
-.support-page .conversation li small { color:var(--muted); font-size:.72rem; }
-.support-page .reply-form { max-width:none; gap:.6rem; padding-block-start:.65rem; border-block-start:1px solid var(--line); }
-.support-page .reply-form textarea { min-height:70px; }
-.support-page .ticket-row { position:relative; margin-block:.55rem; padding:.75rem; box-shadow:none; }
-.support-page .ticket-row p { margin:.25rem 0 0; font-size:.78rem; }
-.support-page .ticket-row a { color:var(--navy); text-decoration:none; }
-.support-page .ticket-row a::after { content:""; position:absolute; inset:0; }

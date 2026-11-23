@@ -1,12 +1,12 @@
 <main class="support-page" [class.operations]="staff" [attr.dir]="i18n.direction()">
-  <h1>{{ (staff ? 'support.desk' : 'support.title') | translate }}</h1>
+  @if (!ticket()) { <h1>{{ (staff ? 'support.desk' : 'support.title') | translate }}</h1> }
   @if (!staff && !id()) {
     <nav class="support-links" [attr.aria-label]="'nav.messages' | translate">
       <a routerLink="/offers">{{ 'offers.title' | translate }}</a>
       <a routerLink="/support/disputes">{{ 'dispute.incoming' | translate }}</a>
     </nav>
   }
-  @if (id()) { <a [routerLink]="path">{{ 'support.back' | translate }}</a> }
+  @if (id()) { <a class="ticket-back" [routerLink]="path"><app-icon name="back" />{{ 'support.back' | translate }}</a> }
   @if (fetching()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
   @if (loadError()) {
     <p role="alert">{{ 'support.loadError' | translate }}</p>
@@ -15,10 +15,14 @@
   @if (actionError()) { <p role="alert">{{ 'support.actionError' | translate }}</p> }
   @if (ticket(); as item) {
     @if (!loadError()) {
-      <section>
+      <section class="ticket-overview">
         @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
-        <h2>{{ item.subject }}</h2>
-        <p>{{ ('support.category.' + item.category) | translate }} · {{ ('support.status.' + item.status) | translate }}</p>
+        <div class="ticket-top">
+        <div class="ticket-identity">
+          <h1 dir="auto">{{ item.subject }}</h1>
+          <p>{{ ('support.category.' + item.category) | translate }} <span class="ticket-badge" [class.is-open]="item.status === 'Open'">{{ ('support.status.' + item.status) | translate }}</span></p>
+        </div>
+        <div class="ticket-actions">
         @if (item.bookingId) { <p>{{ 'booking.reference' | translate }} @if (administer()) { <a [routerLink]="['/admin/bookings', item.bookingId]"><bdi>{{ item.bookingId }}</bdi></a> } @else { <bdi>{{ item.bookingId }}</bdi> }</p> }
         @if (item.assigned) { <p>{{ (staff && item.assignedToCaller ? 'support.assignedSelf' : 'support.assigned') | translate }}</p> }
         @if (staff && ((!item.assigned && item.status === 'Open') || item.assignedToCaller || (item.assigned && administer()))) {
@@ -27,6 +31,8 @@
         @if (!item.dispute || item.dispute.awardedAmount !== null || item.status !== 'Open') {
           <button type="button" [disabled]="busy()" (click)="setStatus(item)">{{ (item.status === 'Open' ? 'support.resolve' : 'support.reopen') | translate }}</button>
         }
+        </div>
+        </div>
         @if (item.dispute; as claim) {
           <h3>{{ 'dispute.title' | translate }}</h3>
           <p>{{ 'dispute.claimAmount' | translate }} {{ claim.claimedAmount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</p>
@@ -62,42 +68,64 @@
           </form>
         }
       </section>
-      <section>
-        <h2>{{ 'support.attachments' | translate }}</h2>
-        @for (file of attachments(); track file.id) {
-          <p><button type="button" [disabled]="busy()" (click)="download(item, file)">{{ 'support.download' | translate }} <bdi>{{ file.fileName }}</bdi></button></p>
-        }
-        @if (item.status === 'Open' && attachments().length < 5) {
-          <form (submit)="upload($event, item)">
-            <label>{{ 'support.chooseFile' | translate }} <input name="file" type="file" accept="image/jpeg,image/png,application/pdf" required></label>
-            <button type="submit" [disabled]="busy()">{{ 'support.upload' | translate }}</button>
-          </form>
-        }
-      </section>
       <section class="conversation">
         <h2>{{ 'support.conversation' | translate }}</h2>
         @if (older()) { <button type="button" [disabled]="busy()" (click)="loadOlder()">{{ 'offers.older' | translate }}</button> }
-        <ol role="log">
+        <ol #messageLog role="log" [attr.aria-label]="'support.conversation' | translate">
           @for (message of messages(); track message.id) {
             <li [class.mine]="message.mine">
               <small>{{ (message.mine ? 'offers.you' : message.staff ? 'support.team' : message.kind === 'ClaimResponse' ? 'dispute.other' : 'support.requester') | translate }} · {{ localTime(message.sentAt) }}</small>
               @if (message.kind === 'Message') { <p dir="auto">{{ message.text }}</p> }
               @else { <p>{{ ('support.event.' + message.kind) | translate }}</p> }
             </li>
-          }
+          } @empty { <li class="empty-conversation">{{ 'support.emptyConversation' | translate }}</li> }
         </ol>
         @if (item.status === 'Open') {
           <form class="reply-form" (submit)="reply($event)">
-            <label>{{ 'offers.message' | translate }} <textarea name="reply" rows="2" maxlength="2000" required></textarea></label>
-            <button type="submit" [disabled]="busy()">{{ 'offers.send' | translate }}</button>
+            <textarea name="reply" rows="1" maxlength="2000" required dir="auto" [attr.aria-label]="'offers.message' | translate" [placeholder]="'offers.message' | translate"></textarea>
+            <button type="submit" [disabled]="busy()"><app-icon name="send" /><span>{{ 'offers.send' | translate }}</span></button>
           </form>
+        }
+        @if (item.status === 'Open' || attachments().length) {
+          <details class="attachment-panel">
+            <summary><app-icon name="attachment" />{{ 'support.attachments' | translate }} <span class="attachment-count">{{ attachments().length }}</span><app-icon name="expand" /></summary>
+            @if (attachments().length) {
+              <div class="attachment-list">
+                @for (file of attachments(); track file.id) {
+                  <button class="attachment-download" type="button" [disabled]="busy()" (click)="download(item, file)"
+                    [attr.aria-label]="('support.download' | translate) + ' ' + file.fileName">
+                    <app-icon name="attachment" /><bdi>{{ file.fileName }}</bdi><app-icon name="download" />
+                  </button>
+                }
+              </div>
+            }
+            @if (item.status === 'Open' && attachments().length < 5) {
+              <form class="attachment-form" (submit)="upload($event, item)">
+                <label class="attachment-picker">
+                  <input #fileInput class="visually-hidden" name="file" type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"
+                    [disabled]="busy()" [attr.aria-label]="'support.chooseFile' | translate" (change)="chooseAttachment(fileInput)">
+                  <app-icon name="attachment" />{{ 'support.selectAttachment' | translate }}
+                </label>
+                <p class="attachment-hint">{{ 'support.chooseFile' | translate }}</p>
+                @if (selectedFile(); as selected) {
+                  <div class="attachment-draft"><bdi>{{ selected.name }}</bdi><small>{{ attachmentSize(selected.size) }}</small>
+                    <button type="button" [disabled]="busy()" [attr.aria-label]="'support.removeAttachment' | translate" (click)="clearAttachment(fileInput)"><app-icon name="close" /></button>
+                  </div>
+                  <button type="submit" [disabled]="busy()">{{ 'support.upload' | translate }}</button>
+                }
+                @if (attachmentError()) { <p class="attachment-hint" role="alert">{{ attachmentError() | translate }}</p> }
+              </form>
+            } @else if (item.status === 'Open') {
+              <p class="attachment-hint">{{ 'support.attachmentLimit' | translate }}</p>
+            }
+          </details>
         }
       </section>
     }
   } @else if (!id()) {
     @if (!staff) {
-      <section>
-        <h2>{{ 'support.open' | translate }}</h2>
+      <details class="create-ticket" [open]="!!booking()">
+        <summary><app-icon name="ticket" />{{ 'support.open' | translate }}<app-icon name="expand" /></summary>
         <form (submit)="create($event)">
           <label>{{ 'support.subject' | translate }} <input name="subject" maxlength="120" required></label>
           <label for="support-category">{{ 'support.category' | translate }}
@@ -110,7 +138,7 @@
           <label>{{ 'offers.message' | translate }} <textarea name="message" maxlength="2000" required></textarea></label>
           <button type="submit" [disabled]="busy()">{{ 'support.create' | translate }}</button>
         </form>
-      </section>
+      </details>
     }
     <section>
       <label class="ticket-filter" for="ticket-status">{{ 'support.filter' | translate }}

@@ -1,7 +1,7 @@
 import { Skeleton } from '../../shared/skeleton/skeleton';
 import { CurrencyPipe, DOCUMENT } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HubConnection, HubConnectionBuilder, HttpTransportType } from '@microsoft/signalr';
@@ -9,6 +9,7 @@ import { catchError, EMPTY, forkJoin, Observable, Subject, switchMap, tap } from
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { Icon } from '../../core/icons/icon';
 
 interface Ticket {
   id: string; subject: string; category: string; status: 'Open' | 'Resolved'; bookingId: string | null;
@@ -19,7 +20,7 @@ interface Evidence { id: string; fileName: string; }
 interface Message { id: number; text: string; kind: string; staff: boolean; mine: boolean; sentAt: string; }
 
 @Component({
-  imports: [CurrencyPipe, RouterLink, TranslatePipe, Skeleton],
+  imports: [CurrencyPipe, RouterLink, TranslatePipe, Skeleton, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tickets.html',
   styleUrls: ['../../admin/operations.css', './tickets.css'],
@@ -31,6 +32,8 @@ export class Tickets {
   private readonly destroy = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly log = viewChild<ElementRef<HTMLOListElement>>('messageLog');
   private readonly refresh = new Subject<void>();
   private hub?: HubConnection;
   private timer?: ReturnType<typeof setInterval>;
@@ -43,6 +46,8 @@ export class Tickets {
   protected readonly ticket = signal<Ticket | null>(null);
   protected readonly messages = signal<Message[]>([]);
   protected readonly attachments = signal<Evidence[]>([]);
+  protected readonly selectedFile = signal<File | null>(null);
+  protected readonly attachmentError = signal('');
   protected readonly id = signal<string | null>(null);
   protected readonly booking = signal<string | null>(null);
   protected readonly category = signal('General');
@@ -67,6 +72,8 @@ export class Tickets {
         this.ticket.set(null);
         this.messages.set([]);
         this.attachments.set([]);
+        this.selectedFile.set(null);
+        this.attachmentError.set('');
         this.history = [];
         this.loadedHistory = false;
         this.actionError.set(false);
@@ -149,15 +156,40 @@ export class Tickets {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
     const data = new FormData(form);
-    const file = data.get('file');
-    if (!(file instanceof File) || file.size < 1 || file.size > 5 * 1024 * 1024) {
-      this.actionError.set(true);
-      return;
-    }
+    if (!this.selectedFile() || this.id() !== item.id) return;
     this.save(this.http.post(this.detailUrl(item.id) + '/attachments', data), () => {
       form.reset();
+      if (this.id() === item.id) this.selectedFile.set(null);
       this.load();
     });
+  }
+
+  protected chooseAttachment(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    this.attachmentError.set('');
+    this.selectedFile.set(null);
+    if (!file) return;
+    const supported = file.type ? ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)
+      : /\.(jpe?g|png|pdf)$/i.test(file.name);
+    if (!supported || file.size < 1 || file.size > 5 * 1024 * 1024) {
+      input.value = '';
+      this.attachmentError.set('support.invalidAttachment');
+      return;
+    }
+    this.selectedFile.set(file);
+  }
+
+  protected clearAttachment(input: HTMLInputElement): void {
+    input.value = '';
+    this.selectedFile.set(null);
+    this.attachmentError.set('');
+    input.focus();
+  }
+
+  protected attachmentSize(bytes: number): string {
+    return new Intl.NumberFormat(this.i18n.language(), {
+      style: 'unit', unit: 'kilobyte', maximumFractionDigits: 1,
+    }).format(bytes / 1024);
   }
 
   protected download(ticket: Ticket, file: Evidence): void {
@@ -208,8 +240,17 @@ export class Tickets {
         this.ticket.set(ticket);
         this.attachments.set(attachments);
         const recent = messages.slice(-50);
+        const previous = this.messages();
+        const log = this.log()?.nativeElement;
+        const follow = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 70 || recent.at(-1)?.mine;
         const earliest = recent[0]?.id ?? 0;
         this.messages.set([...this.history.filter(row => row.id < earliest), ...recent]);
+        if (follow && previous.at(-1)?.id !== recent.at(-1)?.id) {
+          afterNextRender(() => {
+            const current = this.log()?.nativeElement;
+            if (current && this.id() === id) current.scrollTop = current.scrollHeight;
+          }, { injector: this.injector });
+        }
         if (!this.loadedHistory) this.older.set(messages.length > 50);
       }))
       : this.http.get<Ticket[]>(this.api, { params }).pipe(tap(rows => {

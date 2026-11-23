@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 const icons = {
   search: 'M20 20l-4.2-4.2m1.7-5.1a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z',
+  attachment: 'm9 13 5.5-5.5a2 2 0 0 1 3 3L10 18a4 4 0 0 1-5.5-5.5l8-8a5 5 0 0 1 7 7l-7 7',
+  download: 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
+  send: 'm3 10 18-6-6 17-4-8Zm8 3 5-5',
   globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3.5 12h17M12 3c2.2 2.4 3.2 5.4 3.2 9s-1 6.6-3.2 9c-2.2-2.4-3.2-5.4-3.2-9S9.8 5.4 12 3Z',
   filter: 'M4 6h4m4 0h8M8 3v6m-4 3h10m4 0h2m-6-3v6M4 18h4m4 0h8m-12-3v6',
   home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6',

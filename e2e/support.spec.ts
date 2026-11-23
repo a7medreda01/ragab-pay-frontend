@@ -74,6 +74,7 @@ test('guest opens a private booking dispute, receives a live reply, and reopens 
   const privatePath = api + '/support/tickets/' + id;
   expect((await request.get(privatePath + '/messages', { headers: outsider.headers })).status()).toBe(404);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAOSaZ1sAAAAASUVORK5CYII=', 'base64');
+  await page.locator('.attachment-panel summary').click();
   await page.getByLabel('اختار صورة أو ملف PDF بحجم لحد 5 ميجابايت').setInputFiles({
     name: 'booking-proof.png', mimeType: 'image/png', buffer: png,
   });
