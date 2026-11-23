@@ -10,7 +10,7 @@ test('home route hydrates a single copy of the page shell and discovery view', a
   await expect(page.locator('main .discovery-tabs')).toHaveCount(0);
   await expect(page.getByRole('searchbox').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ragab Pay' })).toHaveCount(1);
-  await expect(page.locator('.brand img')).toHaveAttribute('src', 'assets/logo.png');
+  await expect(page.locator('.brand img')).toHaveAttribute('src', 'assets/logo-blue.png');
 });
 
 const publicPages = ['/', '/map', '/trips', '/account/login', '/account/register', '/experiences',

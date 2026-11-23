@@ -6,7 +6,7 @@
 }
 .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; width: min(100% - 48px, 1720px); min-height: 86px; margin: auto; }
 .brand { display: inline-flex; justify-self: start; align-items: center; justify-content: center; width: 132px; min-height: 62px; color: var(--ink); text-decoration: none; }
-.brand img { display: block; width: 122px; height: 60px; object-fit: contain; mix-blend-mode: multiply; }
+.brand img { display: block; width: 122px; height: 60px; object-fit: cover; object-position: center top; }
 .desktop-nav, .tools { display: flex; align-items: center; gap: clamp(6px, 1vw, 16px); }
 .desktop-nav a { display: flex; align-items: center; gap: 6px; min-height: 54px; border: 1px solid transparent; border-radius: 100px; padding-inline: 8px; color: var(--muted); font-size: .84rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .desktop-nav a:hover { background: #eaf2f978; color: var(--ink); }
