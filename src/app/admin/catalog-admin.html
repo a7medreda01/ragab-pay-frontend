@@ -65,10 +65,10 @@
       @for (row of rows(); track row.id) {
         <article>
           <div class="thumbnail">@if (row.imageUrl) { <img [src]="row.imageUrl" alt="" loading="lazy" (error)="imageFailed($event)"> }</div>
-          <div><h2><a [routerLink]="[path,row.id]">{{ row.name || row.title }}</a></h2><p>{{ row.location }}</p></div>
+          <div><h2>{{ row.name || row.title }}</h2><p>{{ row.location }}</p></div>
           <span class="badge">{{ ('status.' + row.status) | translate }}</span>
           <strong>{{ (row.price ?? row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</strong>
-          <a class="manage" [routerLink]="[path,row.id]">{{ i18n.language() === 'ar' ? 'الإدارة' : 'Manage' }}</a>
+          <a class="manage" [routerLink]="[path,row.id]" [attr.aria-label]="(i18n.language() === 'ar' ? 'إدارة ' : 'Manage ') + (row.name || row.title)">{{ i18n.language() === 'ar' ? 'الإدارة' : 'Manage' }}</a>
         </article>
       } @empty { <p role="status">{{ (experiences ? 'experience.empty' : 'host.empty') | translate }}</p> }
     </div>
