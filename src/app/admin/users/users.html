@@ -1,4 +1,4 @@
-<main class="operations admin-users">
+<main class="operations admin-users admin-management">
   <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
   <h1>{{ 'roles.title' | translate }}</h1>
   <form (submit)="search($event, termInput.value)">
@@ -15,7 +15,7 @@
   } @else {
     @for (account of users(); track account.id) {
       <article>
-        <h2>{{ account.firstName }} {{ account.lastName }}</h2>
+        <h2><bdi>{{ (account.firstName + ' ' + account.lastName).trim() || account.email }}</bdi></h2>
         <p><bdi>{{ account.email }}</bdi> · <bdi>{{ account.id }}</bdi></p>
         <p>{{ 'roles.current' | translate }}
           @for (role of account.roles; track role) { <span class="role">{{ ('roles.role.' + role) | translate }}</span> }

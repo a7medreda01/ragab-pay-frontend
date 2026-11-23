@@ -51,3 +51,13 @@
 .operations :is(th, td) { padding: .7rem; border-block-end: 1px solid #e5ebf0; text-align: start; white-space: nowrap; }
 .operations tbody tr:last-child :is(th, td) { border-block-end: 0; }
 @media (max-width: 600px) { .operations { width: 100%; padding: .85rem; } .operations :is(th, td) { padding: .55rem; } }
+
+.admin-management > a:first-child { display:inline-flex; align-items:center; min-height:44px; font-size:.85rem; }
+.admin-management > form { display:grid; gap:.75rem; padding:1rem; background:var(--surface); border:1px solid var(--line); border-radius:14px; margin-block:1rem; }
+.admin-management > form > button { justify-self:start; }
+.admin-management article + article { margin-block-start:.6rem; }
+.admin-management article h2 { margin-block:0 .45rem; font-size:1rem; }
+.admin-management article .actions { padding-block-start:.55rem; border-block-start:1px solid var(--line); }
+.admin-management :is(fieldset, details) { box-shadow:none; }
+.admin-management .table-scroll { max-inline-size:100%; }
+.admin-management :is(select, input, textarea):focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
