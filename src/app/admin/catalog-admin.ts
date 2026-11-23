@@ -9,7 +9,7 @@ import { I18nService } from '../core/i18n/i18n.service';
 interface Entry {
   id: string; name?: string; title?: string; location: string; category: string;
   description: string; imageUrl?: string; status: string; nightlyRate?: number;
-  unitPrice?: number; price?: number; guests?: number; durationMinutes?: number; pricing?: string;
+  unitPrice?: number; price?: number; commissionOverride?: number | null; guests?: number; durationMinutes?: number; pricing?: string;
 }
 
 @Component({
@@ -30,6 +30,9 @@ export class CatalogAdmin {
   protected readonly id = this.route.snapshot.paramMap.get('id');
   protected readonly rows = signal<Entry[]>([]);
   protected readonly offset = signal(0);
+  protected readonly search = signal('');
+  protected readonly statusFilter = signal('');
+  protected readonly statuses = ['Draft', 'Pending', 'Published', 'Paused', 'Archived'];
   protected readonly more = signal(false);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
@@ -55,19 +58,23 @@ export class CatalogAdmin {
     });
   }
 
+  protected find(event: SubmitEvent, search: string, status: string): void {
+    event.preventDefault();
+    this.search.set(search.trim());
+    this.statusFilter.set(status);
+    this.load();
+  }
+
   private read(offset: number): void {
-    this.http.get<Entry[]>(this.api, { params: this.experiences ? { offset } : {} })
+    const params: Record<string, string | number> = { offset };
+    this.offset.set(offset);
+    if (this.search()) params['search'] = this.search();
+    if (this.statusFilter()) params['status'] = this.statusFilter();
+    this.http.get<Entry[]>('/api/v1/admin/catalog/' + this.section, { params })
       .pipe(takeUntilDestroyed(this.destroy)).subscribe({
         next: rows => {
-          const page = this.experiences ? rows.slice(0, 20) : rows;
-          const match = this.id ? page.filter(row => row.id === this.id) : page;
-          if (this.id && !match.length && this.experiences && rows.length > 20 && offset < 10000) {
-            this.read(offset + 20);
-            return;
-          }
-          this.rows.set(match);
-          this.offset.set(offset);
-          this.more.set(this.experiences && rows.length > 20);
+          this.rows.set(rows.slice(0, 20));
+          this.more.set(rows.length > 20 && offset < 10000);
           this.loading.set(false);
         },
         error: () => { this.failed.set(true); this.loading.set(false); },
@@ -85,6 +92,8 @@ export class CatalogAdmin {
       });
   }
 
+  protected commissionPercent(rate: number): number { return Math.round(rate * 10000) / 100; }
+
   protected save(event: SubmitEvent): void {
     event.preventDefault();
     if (this.busy()) return;
@@ -92,6 +101,7 @@ export class CatalogAdmin {
     this.mutate(this.http.put<Entry>(this.detailApi, {
       name: data.get('name'), location: data.get('location'),
       description: data.get('description'), price: Number(data.get('price')),
+      commissionOverride: data.get('commission') ? Math.round(Number(data.get('commission')) * 100) / 10000 : null,
     }));
   }
 

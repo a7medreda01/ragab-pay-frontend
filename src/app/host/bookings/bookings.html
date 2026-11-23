@@ -11,8 +11,12 @@
           <button type="button" [attr.aria-pressed]="range() === option" [disabled]="loading() || revoking()" (click)="filter(option)">{{ ('hostBookings.' + option) | translate }}</button>
         }
       </div>
+      <select [attr.aria-label]="'adminSearch.status' | translate" (change)="statusFilter.set($any($event.target).value); load(0)" [disabled]="loading() || revoking()">
+        <option value="">{{ 'adminSearch.status' | translate }}</option>
+        @for (status of statuses; track status) { <option [value]="status">{{ ('trips.status.' + status) | translate }}</option> }
+      </select>
       <form (submit)="search($event, referenceInput.value)">
-        <input #referenceInput type="search" dir="ltr" maxlength="36" [value]="reference()" [attr.aria-label]="'booking.reference' | translate" [placeholder]="'adminBooking.referencePlaceholder' | translate" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}">
+        <input #referenceInput type="search" dir="ltr" maxlength="40" [value]="reference()" [attr.aria-label]="'adminSearch.booking' | translate" [placeholder]="'adminSearch.booking' | translate">
         <button type="submit" [disabled]="loading()">{{ 'roles.find' | translate }}</button>
       </form>
     </div>

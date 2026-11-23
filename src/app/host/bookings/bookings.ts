@@ -29,6 +29,8 @@ export class HostBookings {
   protected readonly accountId = signal('');
   protected readonly i18n = inject(I18nService);
   protected readonly range = signal(this.admin ? 'all' : 'upcoming');
+  protected readonly statusFilter = signal('');
+  protected readonly statuses = ['Held', 'Confirmed', 'Completed', 'Cancelled', 'Expired', 'Corporate'];
   protected readonly reference = signal('');
   protected readonly ranges = ['upcoming', 'past', 'all'];
   protected readonly rows = signal<HostBooking[]>([]);
@@ -67,8 +69,11 @@ export class HostBookings {
     this.offset.set(offset);
     const params: Record<string, string | number> = { offset, range: this.range(), language: this.i18n.language(), listingId: this.listing() };
     if (this.admin && this.accountId()) params['accountId'] = this.accountId();
+    if (this.admin && this.statusFilter()) params['status'] = this.statusFilter();
+    const query = this.reference();
+    const field = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query) ? 'bookingId' : 'phone';
     this.http.get<HostBooking[]>('/api/v1' + this.pagePath, {
-      params: this.admin && this.reference() ? { ...params, bookingId: this.reference() } : params,
+      params: this.admin && this.reference() ? { ...params, [field]: query } : params,
     }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: records => {
         this.rows.set(records.slice(0, 20)); this.more.set(records.length > 20); this.loading.set(false);

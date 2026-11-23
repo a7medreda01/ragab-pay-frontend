@@ -33,3 +33,8 @@ nav { display:flex; gap:.5rem; margin-block:1rem; }
 .catalog-rows article:hover { background:#f4f8fb; }
 .catalog-rows .manage::after { content:""; position:absolute; inset:0; }
 .catalog-rows .manage:focus-visible::after { outline:2px solid var(--blue); outline-offset:-2px; }
+
+.catalog-tools { display:flex; gap:.5rem; flex-wrap:wrap; margin-block:0 1rem; }
+.catalog-tools :is(input, select) { min-height:44px; border:1px solid var(--line); border-radius:8px; padding:.5rem; font:inherit; }
+.catalog-tools input { flex:1 1 14rem; min-width:0; }
+.catalog-admin nav { align-items:center; }

@@ -3,6 +3,16 @@
     <a [routerLink]="id ? path : '/admin'">{{ (id ? title : 'admin.title') | translate }}</a>
     @if (!id) { <h1>{{ title | translate }}</h1> }
   </header>
+  @if (!id) {
+    <form class="catalog-tools" (submit)="find($event, term.value, state.value)">
+      <input #term type="search" maxlength="120" [value]="search()" [attr.aria-label]="'adminSearch.catalog' | translate" [placeholder]="'adminSearch.catalog' | translate">
+      <select #state [value]="statusFilter()" [attr.aria-label]="'adminSearch.status' | translate">
+        <option value="">{{ 'adminSearch.status' | translate }}</option>
+        @for (status of statuses; track status) { <option [value]="status">{{ ('status.' + status) | translate }}</option> }
+      </select>
+      <button type="submit" [disabled]="loading()">{{ 'roles.find' | translate }}</button>
+    </form>
+  }
   @if (loading()) {
     <p role="status">{{ i18n.language() === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}</p>
   } @else if (failed()) {
@@ -32,6 +42,12 @@
               <label>{{ 'host.location' | translate }}<input name="location" [value]="row.location" minlength="2" [maxLength]="experiences ? 120 : 100" required></label>
               <label>{{ (experiences ? 'experience.price' : 'host.rate') | translate }}<input name="price" type="number" [min]="experiences ? 0.01 : 1" max="1000000" [step]="experiences ? 0.01 : 1" [value]="row.price" required></label>
               <label>{{ 'catalogAdmin.description' | translate }}<textarea name="description" rows="5" minlength="20" maxlength="2000" [value]="row.description" required></textarea></label>
+              @if (!experiences) {
+                <label>{{ 'adminSearch.commission' | translate }}
+                  <input name="commission" type="number" min="0" max="100" step=".01" [value]="row.commissionOverride == null ? '' : commissionPercent(row.commissionOverride)">
+                  <small>{{ 'adminSearch.commissionHint' | translate }}</small>
+                </label>
+              }
               <button type="submit" [disabled]="busy()">{{ 'catalogAdmin.save' | translate }}</button>
             </form>
             <label class="catalog-editor">{{ 'catalogAdmin.cover' | translate }}
@@ -75,6 +91,7 @@
     @if (offset() || more()) {
       <nav>
         <button [disabled]="!offset()" type="button" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button>
+        <span>{{ offset() / 20 + 1 }}</span>
         <button [disabled]="!more()" type="button" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button>
       </nav>
     }
