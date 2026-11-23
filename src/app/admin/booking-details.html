@@ -1,4 +1,4 @@
-<main class="operations booking-detail" [attr.dir]="i18n.direction()">
+<main class="booking-detail booking-workspace" [attr.dir]="i18n.direction()">
   <a class="back-link" routerLink="/admin/bookings">{{ 'host.adminBookings' | translate }}</a>
   @if (loading()) {
     <app-skeleton variant="dashboard" [label]="'state.loading' | translate" />
@@ -12,22 +12,42 @@
       <div>
         <p class="eyebrow">{{ 'adminBooking.summary' | translate }}</p>
         <h1>{{ item.listingName }}</h1>
-        <p><bdi>{{ item.checkIn }} — {{ item.checkOut }}</bdi></p>
+        <p class="detail-reference">{{ 'booking.reference' | translate }} <bdi>{{ item.id }}</bdi></p>
       </div>
       <span class="status-pill" [attr.data-status]="item.status">{{ ('trips.status.' + item.status) | translate }}</span>
     </header>
+    <div class="stay-strip">
+      <div><small>{{ 'booking.checkIn' | translate }}</small><strong><bdi>{{ item.checkIn }}</bdi></strong></div>
+      <div><small>{{ 'booking.checkOut' | translate }}</small><strong><bdi>{{ item.checkOut }}</bdi></strong></div>
+      <div><small>{{ 'host.guests' | translate }}</small><strong>{{ item.guests }}</strong></div>
+    </div>
+    <div class="booking-columns">
 
     @if (actionError()) { <p role="alert" class="problem">{{ 'adminBooking.actionError' | translate }}</p> }
 
+    <aside class="detail-panel actions-panel" aria-labelledby="admin-booking-actions">
+      <h2 id="admin-booking-actions">{{ 'adminBooking.actions' | translate }}</h2>
+      <div class="action-list">
+        @if (item.canRevokePass) {
+          @if (!confirmRevoke()) {
+            <button type="button" class="danger-button" [disabled]="revoking()" (click)="confirmRevoke.set(true)">{{ 'access.revoke' | translate }}</button>
+          } @else {
+            <p>{{ 'adminBooking.confirmRevoke' | translate }}</p>
+            <button type="button" class="danger-button" [disabled]="revoking()" (click)="revoke()">{{ 'hostBookings.confirmRevoke' | translate }}</button>
+            <button type="button" [disabled]="revoking()" (click)="confirmRevoke.set(false)">{{ 'host.cancel' | translate }}</button>
+          }
+        } @else if (item.passRevoked) { <p role="status">{{ 'access.revoked' | translate }}</p> }
+        @if (item.checkedInAt) { <p>{{ 'access.checkedIn' | translate }} <bdi>{{ formatTime(item.checkedInAt) }}</bdi></p> }
+        <a routerLink="/finance/payments" [queryParams]="{bookingId:item.id}">{{ 'adminBooking.paymentReview' | translate }}</a>
+        <a routerLink="/finance/refunds">{{ 'refund.queue' | translate }}</a>
+        <a routerLink="/support/desk" [queryParams]="{bookingId:item.id}">{{ 'support.desk' | translate }}</a>
+      </div>
+    </aside>
     <section class="detail-grid" aria-label="{{ 'adminBooking.summary' | translate }}">
       <article class="detail-panel">
         <h2>{{ 'adminBooking.stay' | translate }}</h2>
         <dl>
           <div><dt>{{ 'host.reviewTitle' | translate }}</dt><dd><a [routerLink]="['/stay', item.listingId]">{{ item.listingName }}</a></dd></div>
-          <div><dt>{{ 'booking.reference' | translate }}</dt><dd><bdi>{{ item.id }}</bdi></dd></div>
-          <div><dt>{{ 'booking.checkIn' | translate }}</dt><dd><bdi>{{ item.checkIn }}</bdi></dd></div>
-          <div><dt>{{ 'booking.checkOut' | translate }}</dt><dd><bdi>{{ item.checkOut }}</bdi></dd></div>
-          <div><dt>{{ 'host.guests' | translate }}</dt><dd>{{ item.guests }}</dd></div>
           <div><dt>{{ 'adminBooking.created' | translate }}</dt><dd><bdi>{{ formatTime(item.createdAt) }}</bdi></dd></div>
           @if (item.holdExpiresAt && item.status === 'Held') { <div><dt>{{ 'adminBooking.holdExpires' | translate }}</dt><dd><bdi>{{ formatTime(item.holdExpiresAt) }}</bdi></dd></div> }
         </dl>
@@ -81,23 +101,7 @@
       </article>
     </section>
 
-    <section class="detail-panel actions-panel" aria-labelledby="admin-booking-actions">
-      <h2 id="admin-booking-actions">{{ 'adminBooking.actions' | translate }}</h2>
-      <div class="action-list">
-        @if (item.canRevokePass) {
-          @if (!confirmRevoke()) {
-            <button type="button" class="danger-button" [disabled]="revoking()" (click)="confirmRevoke.set(true)">{{ 'access.revoke' | translate }}</button>
-          } @else {
-            <p>{{ 'adminBooking.confirmRevoke' | translate }}</p>
-            <button type="button" class="danger-button" [disabled]="revoking()" (click)="revoke()">{{ 'hostBookings.confirmRevoke' | translate }}</button>
-            <button type="button" [disabled]="revoking()" (click)="confirmRevoke.set(false)">{{ 'host.cancel' | translate }}</button>
-          }
-        } @else if (item.passRevoked) { <p role="status">{{ 'access.revoked' | translate }}</p> }
-        @if (item.checkedInAt) { <p>{{ 'access.checkedIn' | translate }} <bdi>{{ formatTime(item.checkedInAt) }}</bdi></p> }
-        <a routerLink="/finance/payments" [queryParams]="{bookingId:item.id}">{{ 'adminBooking.paymentReview' | translate }}</a>
-        <a routerLink="/finance/refunds">{{ 'refund.queue' | translate }}</a>
-        <a routerLink="/support/desk" [queryParams]="{bookingId:item.id}">{{ 'support.desk' | translate }}</a>
-      </div>
-    </section>
+
+    </div>
   }
 </main>

@@ -41,3 +41,36 @@ bdi { overflow-wrap: anywhere; }
 .admin-bookings .booking-card h2 { font-size:1rem; }
 .admin-bookings .booking-dates, .admin-bookings .booking-reference { margin-block:.2rem; }
 @media(max-width:650px){.admin-bookings .booking-filters { display:grid; gap:.35rem; } .admin-bookings .booking-filters select { width:100%; }}
+.booking-ledger { width:min(100% - 2rem, 78rem); margin:1.25rem auto; }
+.ledger-heading { margin-block-end:1.15rem; }
+.ledger-heading a, .ledger-reset { color:var(--blue); font-size:.85rem; }
+.ledger-heading h1 { margin:.35rem 0 0; font-size:clamp(1.55rem,3vw,2.35rem); }
+.ledger-surface { background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+.ledger-tools { display:flex; gap:.8rem; justify-content:space-between; flex-wrap:wrap; align-items:center; padding:1rem; }
+.ledger-tools form { display:flex; gap:.45rem; flex:1 1 16rem; justify-content:end; }
+.ledger-tools input { width:min(100%,19rem); min-width:0; border:1px solid var(--line); border-radius:8px; padding:.55rem; font:inherit; }
+.ledger-tools input:placeholder-shown { direction:inherit; }
+.ledger-period { display:flex; flex-wrap:wrap; gap:.25rem; background:var(--surface-subtle); border-radius:9px; padding:.25rem; }
+.booking-ledger button { min-height:40px; padding:.45rem .65rem; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--blue); font:inherit; cursor:pointer; }
+.ledger-period button { border-color:transparent; background:transparent; }
+.ledger-period button[aria-pressed="true"], .ledger-tools form button { background:var(--navy); color:white; }
+.booking-ledger button:disabled { opacity:.55; cursor:default; }
+.ledger-reset, .ledger-empty { display:block; margin:1rem; }
+.ledger-table { width:100%; border-collapse:collapse; text-align:start; }
+.ledger-table :is(th,td) { padding:.75rem; text-align:start; border-block-start:1px solid var(--line); }
+.ledger-table thead { background:var(--surface-subtle); font-size:.8rem; color:var(--muted); }
+.ledger-table th[scope="row"] { width:36%; overflow-wrap:anywhere; }
+.ledger-table a { color:var(--blue); }
+.ledger-table small { display:block; font-size:.73rem; font-weight:400; color:var(--muted); overflow-wrap:anywhere; }
+.ledger-table td > span { display:none; }
+.ledger-table .ledger-state button { display:block; margin-block-start:.25rem; }
+.ledger-table tbody tr:hover { background:#f6fafc; }
+.booking-ledger .booking-pagination { padding:.8rem; }
+@media(max-width:760px) {
+  .ledger-table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .ledger-table, .ledger-table tbody { display:block; }
+  .ledger-table tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; padding:.85rem; border-block-start:1px solid var(--line); }
+  .ledger-table :is(th,td) { border:0; padding:0; font-size:.8rem; }
+  .ledger-table th[scope="row"], .ledger-state { grid-column:1/-1; width:auto; }
+  .ledger-table td > span { display:block; color:var(--muted); font-size:.69rem; }
+}
