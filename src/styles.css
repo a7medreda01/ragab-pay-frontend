@@ -28,6 +28,12 @@
   --canvas: #f6f8fa;
   --surface-subtle: #edf3f7;
   --line: #d7e1e9;
+  --glass-surface: rgb(248 252 255 / .88);
+  --glass-edge: #c4d7e6;
+  --glass-selection: linear-gradient(160deg, #fff 0%, #edf7ff 41%, #dcebf7 100%);
+  --glass-selection-color: #17496f;
+  --glass-selection-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px #a6c4df5e, 0 2px 6px #254f751c;
+  --blue-action: linear-gradient(153deg, #2b72a4, #164b7b 68%, #173e6c);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -46,6 +52,12 @@
   color: var(--ink);
   font-family: 'Ragab Pay Numbers', 'Alexandria Arabic', 'Inter', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-surface: #f8fbfe;
+    --glass-selection: #e5f0fa;
+  }
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--canvas); }

@@ -5,7 +5,8 @@
 
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters button, .retry { border: 1px solid #d9e4f0; padding: 9px 18px; min-height: 44px; border-radius: 999px; background: white; }
-.filters button[aria-pressed=true], .retry { background: var(--blue); border-color: var(--blue); color: white; }
+.filters button[aria-pressed=true] { background: var(--glass-selection); border-color: var(--glass-edge); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow); font-weight: 750; }
+.retry { background: var(--blue-action); border-color: var(--blue); color: white; }
 .grid { display: grid; gap: 26px 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shelf, .shelf-cards { display: contents; }
 .shelf > h3 { display: none; }

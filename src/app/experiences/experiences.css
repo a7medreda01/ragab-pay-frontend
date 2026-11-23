@@ -20,7 +20,9 @@
 .experience-heading-actions { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-block-start: 10px; }
 .experience-explorer .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
 .experience-explorer .filters button, .experience-explorer .retry { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: .4rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .8rem; font-weight: 650; cursor: pointer; }
-.experience-explorer .filters button:hover, .experience-explorer .filters button[aria-pressed='true'], .experience-explorer .retry { border-color: var(--blue); background: var(--blue); color: #fff; }
+.experience-explorer .filters button:hover { background: var(--surface-subtle); }
+.experience-explorer .filters button[aria-pressed='true'] { border-color: var(--glass-edge); background: var(--glass-selection); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow); font-weight: 750; }
+.experience-explorer .retry { border-color: var(--blue); background: var(--blue-action); color: #fff; }
 .experience-explorer .experience-reservations-link { color: var(--blue); font-size: .8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .experience-explorer .experience-reservations-link:hover { text-decoration: underline; }
 .experience-explorer .filters button:focus-visible, .experience-explorer .experience-reservations-link:focus-visible, .experience-back:focus-visible { outline: 3px solid #4d9cd1; outline-offset: 3px; }

@@ -24,7 +24,7 @@ meter::-moz-meter-bar { background: var(--rating-bar); border-radius: 9px; }
   display: inline-flex; align-items: center; gap: 8px; margin: 0; padding-inline: 14px;
   border-radius: 12px; color: var(--ink); background: var(--surface); box-shadow: 0 4px 16px #14243808;
 }
-.review-filters button[aria-pressed=true] { border-color: var(--blue); background: var(--surface-subtle); }
+.review-filters button[aria-pressed=true] { border-color: var(--glass-edge); background: var(--glass-selection); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow); }
 .review-filters span { color: var(--muted); font-size: .84rem; }
 .full article { border: 0; border-radius: 0; padding: 12px 0 18px; margin: 0; border-block-end: 1px solid var(--line); }
 .review-author { display: flex; align-items: center; gap: 10px; }
