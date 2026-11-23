@@ -48,7 +48,10 @@
   --z-header: 10;
   --z-dialog: 100;
   --motion-fast: 160ms;
+  --motion-press: 120ms;
+  --motion-search: 220ms;
   --motion-standard: 240ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
   color: var(--ink);
   font-family: 'Ragab Pay Numbers', 'Alexandria Arabic', 'Inter', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
@@ -66,6 +69,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 input, select, textarea { background-color: var(--surface); }
 input[type='file'] { min-inline-size: 0; max-inline-size: 100%; }
 button { cursor: pointer; }
+:where(button:not(:disabled), a[href], summary):has(> :is(app-icon, app-navigation-art)) { touch-action: manipulation; }
 :where(main button) {
   min-block-size: 44px;
   max-inline-size: 100%;
@@ -82,7 +86,16 @@ button { cursor: pointer; }
 
 html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  dialog:modal { animation: dialog-rise var(--motion-standard) cubic-bezier(.2, .75, .25, 1) both; }
+  :where(button:not(:disabled), a[href], summary) > app-navigation-art,
+  :where(button:not(:disabled), a[href], summary) > app-icon svg {
+    transition: scale var(--motion-press) var(--motion-ease);
+  }
+  :where(button:not(:disabled), a[href], summary):active > app-navigation-art,
+  :where(button:not(:disabled), a[href], summary):active > app-icon svg {
+    scale: .9;
+    transition-duration: 0s;
+  }
+  dialog:modal { animation: dialog-rise var(--motion-standard) var(--motion-ease) both; }
   dialog:modal::backdrop { animation: dialog-backdrop var(--motion-fast) ease-out both; }
 }
 @keyframes dialog-rise {

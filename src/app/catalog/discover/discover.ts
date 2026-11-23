@@ -46,7 +46,14 @@ export class Discover {
     requestAnimationFrame(() => input.focus({ preventScroll: true }));
   }
 
-  protected closeSearch(): void {
+  protected closeSearch(trigger?: HTMLButtonElement): void {
+    if (trigger?.closest('.discovery-scrolled')) {
+      const focused = trigger.ownerDocument.activeElement;
+      if (focused instanceof HTMLElement && focused !== trigger && trigger.closest('.hero')?.contains(focused)) {
+        focused.blur();
+      }
+      requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+    }
     this.searchExpanded.set(false);
     this.datesOpen.set(false);
   }
@@ -102,7 +109,7 @@ export class Discover {
     }, { injector: this.injector }));
   }
 
-  protected search(event: Event): void {
+  protected search(event: Event, trigger: HTMLButtonElement): void {
     event.preventDefault();
     const checkIn = this.arrival();
     const checkOut = this.departure();
@@ -112,7 +119,7 @@ export class Discover {
       return;
     }
     this.dateError.set(false);
-    this.closeSearch();
+    this.closeSearch(trigger);
     if (this.view() === 'experiences') {
       this.experienceSearch.set(this.destination().trim());
       return;

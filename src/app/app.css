@@ -27,19 +27,19 @@
   .admin-content .operations { width: 100%; margin-block: .75rem; padding: .85rem; }
 }
 @media (min-width: 561px) and (max-width: 1040px) {
-  :host { --public-header-height: 118px; }
+  :host { --public-header-height: 124px; }
   .top { grid-template-columns: 1fr 1fr; gap: 0 12px; min-height: 64px; padding-block-start: 4px; }
-  .desktop-nav { grid-area: 2 / 1 / 3 / 3; justify-content: safe center; min-width: 0; overflow-x: auto; gap: 4px; }
+  .desktop-nav { grid-area: 2 / 1 / 3 / 3; justify-content: safe center; min-width: 0; overflow-x: auto; gap: 4px; margin-block-end: 6px; }
   .desktop-nav a { min-height: 52px; font-size: .76rem; }
   .desktop-nav { --nav-art-size: 31px; }
 }
 @media (max-width: 560px) {
-  :host { --public-header-height: calc(100px + env(safe-area-inset-top)); display: block; min-height: 100dvh; padding-block-end: calc(64px + env(safe-area-inset-bottom)); background: var(--surface); }
+  :host { --public-header-height: calc(108px + env(safe-area-inset-top)); display: block; min-height: 100dvh; padding-block-end: calc(64px + env(safe-area-inset-bottom)); background: var(--surface); }
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; width: 100%; min-height: var(--public-header-height); padding: env(safe-area-inset-top) max(16px, 4.7vw) 0; }
   .brand { width: 102px; min-height: 50px; }
   .brand img { width: 96px; height: 47px; }
   .account-menu summary { padding-inline: 6px; border-color: transparent; background: transparent; }
-  .desktop-nav { --nav-art-size: 27px; order: 3; width: 100%; gap: 4px; }
+  .desktop-nav { --nav-art-size: 27px; order: 3; width: 100%; gap: 4px; margin-block-end: 8px; }
   .desktop-nav a { flex: 1; justify-content: center; min-height: 44px; padding-inline: 4px; gap: 4px; font-size: .72rem; }
   .desktop-nav a.mobile-current { border-color: var(--glass-edge); background: var(--glass-selection); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow); font-weight: 750; }
   .desktop-nav a.nav-wide, .nav-wide-label, .host-link { display: none; }

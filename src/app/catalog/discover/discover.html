@@ -1,12 +1,15 @@
 <main class="layout" id="explore">
   @if (view() !== 'map') {
-  <section class="hero" [class.search-expanded]="searchExpanded()" (keydown.escape)="closeSearch(); collapsedSearch.focus()" aria-labelledby="intro">
+  <section class="hero" [class.search-expanded]="searchExpanded() || datesOpen()" (keydown.escape)="closeSearch(collapsedSearch)" aria-labelledby="intro">
     <div class="hero-content">
       <h1 id="intro" class="visually-hidden">{{ 'discover.title' | translate }}</h1>
-      <button #collapsedSearch class="search-compact" type="button" (click)="openSearch(destinationInput)" aria-controls="discover-search-form" [attr.aria-expanded]="searchExpanded()">
-        <app-icon name="search" /><span>{{ destination() || ('discover.searchPlaceholder' | translate) }}</span>
-      </button>
-      <form id="discover-search-form" class="search" (submit)="search($event)">
+      <div class="compact-slot"><div class="compact-content">
+        <button #collapsedSearch class="search-compact" type="button" (click)="openSearch(destinationInput)" aria-controls="discover-search-form" [attr.aria-expanded]="searchExpanded()">
+          <app-icon name="search" /><span>{{ destination() || ('discover.searchPlaceholder' | translate) }}</span>
+        </button>
+      </div></div>
+      <div class="expanded-slot"><div class="expanded-content">
+      <form id="discover-search-form" class="search" (submit)="search($event, collapsedSearch)">
         <label class="destination">
           <span>{{ 'discover.where' | translate }}</span>
           <input #destinationInput type="search" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate" [attr.placeholder]="'discover.searchPlaceholder' | translate"
@@ -37,7 +40,8 @@
         </label>
         <button class="search-submit" type="submit" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate"><app-icon name="search" /></button>
       </form>
-      @if (searchExpanded()) { <button class="search-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="closeSearch(); collapsedSearch.focus()"><app-icon name="close" /></button> }
+      @if (searchExpanded()) { <button class="search-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="closeSearch(collapsedSearch)"><app-icon name="close" /></button> }
+      </div></div>
     </div>
   </section>
   }

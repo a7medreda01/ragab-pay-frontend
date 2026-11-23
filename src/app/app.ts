@@ -79,8 +79,8 @@ export class App {
       if (this.auth.hasSessionHint()) void this.auth.ensureSession();
       const updateNav = () => {
         const y = window.scrollY;
-        if (y > 80) this.compactNav.set(true);
-        else if (y < 32) this.compactNav.set(false);
+        if (y > 112) this.compactNav.set(true);
+        else if (y < 28) this.compactNav.set(false);
       };
       updateNav();
       window.addEventListener('scroll', updateNav, { passive: true });

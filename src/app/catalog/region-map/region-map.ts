@@ -77,13 +77,13 @@ export class RegionMap {
     this.destroy.onDestroy(() => this.destroyMap());
   }
 
-  private async initialize(): Promise<void> {
-    try { this.leaflet = await loadLeaflet(); }
-    catch { this.error.set(true); return; }
-    if (this.destroy.destroyed) return;
-    forkJoin({ regions: this.api.regions(), tiles: this.api.tiles().pipe(catchError(() => of(null))) })
+  private initialize(): void {
+    this.error.set(false);
+    this.loading.set(true);
+    forkJoin({ leaflet: loadLeaflet(), regions: this.api.regions(), tiles: this.api.tiles().pipe(catchError(() => of(null))) })
       .pipe(takeUntilDestroyed(this.destroy)).subscribe({
-        next: ({ regions, tiles }) => {
+        next: ({ leaflet, regions, tiles }) => {
+          this.leaflet = leaflet;
           this.regions.set(regions);
           this.tiles = tiles ?? undefined;
           if (tiles?.template?.startsWith('https://')) this.attribution.set(tiles);
@@ -99,7 +99,7 @@ export class RegionMap {
             this.requests.next();
           });
         },
-        error: () => this.error.set(true),
+        error: () => { this.loading.set(false); this.error.set(true); },
       });
   }
 
