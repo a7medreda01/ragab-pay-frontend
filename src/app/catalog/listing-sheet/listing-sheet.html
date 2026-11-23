@@ -9,7 +9,9 @@
       <a class="sheet-open" [routerLink]="['/stay', currentListing().id]" [attr.aria-label]="'detail.open' | translate">
         <app-icon name="open" />
       </a>
-      <div #photoTrack class="sheet-photo-track" dir="ltr" (scroll)="trackPhoto($event)">
+      <div #photoTrack class="sheet-photo-track" dir="ltr" (scroll)="trackPhoto($event)"
+        (touchstart)="startPhotoDrag($event)" (touchmove)="movePhotoDrag($event)"
+        (touchend)="endPhotoDrag($event)" (touchcancel)="endPhotoDrag($event)">
         @for (photo of photos(); track photo) {
           <img [src]="photo" alt="" [attr.loading]="$first ? 'eager' : 'lazy'" draggable="false" (error)="imageFailed($event)">
         }
