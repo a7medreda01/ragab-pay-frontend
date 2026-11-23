@@ -29,16 +29,25 @@
   @if (result() && attribution(); as source) {
     <p class="attribution" dir="ltr"><a [href]="source.attributionUrl">{{ source.attribution }}</a></p>
   }
-  @for (pin of selected(); track pin.id) {
-    <p class="selection"><a [routerLink]="['/stay', pin.id]">{{ pin.name }}</a></p>
+  @if (selected().length) {
+    <div class="selection" aria-live="polite">
+      <h3>{{ 'map.selectedStays' | translate }}</h3>
+      @for (pin of selected(); track pin.id) {
+        <a [routerLink]="['/stay', pin.id]">{{ pin.name }}</a>
+      }
+    </div>
   }
   @if (result(); as data) {
-    <p>{{ 'map.approximate' | translate }}</p>
+    <header class="result-heading">
+      <h3>{{ 'map.results' | translate }}</h3>
+      <span class="result-count">{{ data.pins.length }}</span>
+    </header>
+    <p class="map-note">{{ 'map.approximate' | translate }}</p>
     @if (data.truncated) { <p>{{ 'map.truncated' | translate }}</p> }
     <ul>
       @for (pin of data.pins; track pin.id) {
-        <li><a [routerLink]="['/stay', pin.id]">{{ pin.name }}</a>
-          <span>{{ pin.nightlyRate | currency:'EGP':i18n.text('currency.symbol'):'1.0-0':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }} / {{ 'discover.night' | translate }}</span></li>
+        <li><a [routerLink]="['/stay', pin.id]"><strong>{{ pin.name }}</strong>
+          <span>{{ pin.nightlyRate | currency:'EGP':i18n.text('currency.symbol'):'1.0-0':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }} / {{ 'discover.night' | translate }}</span></a></li>
       } @empty { <li>{{ 'state.empty' | translate }}</li> }
     </ul>
   }

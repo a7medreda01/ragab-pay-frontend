@@ -8,13 +8,18 @@
     @case ('error') { <section class="trip-state"><h2>{{ 'trips.error' | translate }}</h2><button class="trip-action" type="button" (click)="load()">{{ 'state.retry' | translate }}</button></section> }
     @case ('ready') { @if (!bookings().length) { <section class="trip-state guest-empty"><app-icon class="state-icon guest-empty-icon" name="trips"/><h2>{{ 'trips.emptyTitle' | translate }}</h2><p>{{ 'trips.empty' | translate }}</p><a class="trip-action guest-empty-action" routerLink="/">{{ 'nav.discover' | translate }}</a></section> }
       <div class="booking-list">@for (booking of bookings(); track booking.id) {
-        <article class="booking-card"><header class="booking-card-head"><span class="booking-stay-icon"><app-icon name="home"/></span><div><span class="booking-eyebrow">{{ 'trips.bookingReference' | translate }}</span><h2>{{ ('trips.status.' + booking.status) | translate }}</h2></div></header>
+        <article class="booking-card" [attr.data-status]="booking.status"><header class="booking-card-head"><span class="booking-stay-icon"><app-icon name="home"/></span><div><h2>{{ ('trips.status.' + booking.status) | translate }}</h2></div></header>
           <div class="booking-facts"><div><span>{{ 'booking.checkIn' | translate }}</span><strong>{{ booking.checkIn | date:'d MMM yyyy':undefined:locale }}</strong></div><div><span>{{ 'booking.checkOut' | translate }}</span><strong>{{ booking.checkOut | date:'d MMM yyyy':undefined:locale }}</strong></div><div><span>{{ 'booking.guests' | translate }}</span><strong>{{ booking.guests }}</strong></div><div><span>{{ 'booking.total' | translate }}</span><strong>{{ booking.total | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</strong></div></div>
-          <p class="booking-reference"><span>{{ 'trips.bookingReference' | translate }}</span><bdi>{{ booking.id }}</bdi></p>
+          <details class="booking-reference">
+            <summary>{{ 'trips.bookingReference' | translate }}</summary>
+            <bdi>{{ booking.id }}</bdi>
+          </details>
+          @if (booking.status === 'Confirmed') {
+            <div class="booking-pass"><app-access-pass [bookingId]="booking.id" /></div>
+          }
           <div class="booking-actions"><a class="secondary-action" [routerLink]="['/stay',booking.listingId]">{{ 'trips.viewStay' | translate }}</a><a class="secondary-action" routerLink="/support" [queryParams]="{bookingId:booking.id}">{{ 'support.bookingHelp' | translate }}</a>@if (booking.reviewEligible) { <a class="secondary-action" [routerLink]="['/trips',booking.id,'review']">{{ 'reviews.write' | translate }}</a> }
           @if (booking.status === 'Held') { <app-checkout-actions [bookingId]="booking.id" (confirmed)="load()"/><button class="cancel-action" type="button" [disabled]="cancelling()" (click)="cancel(booking.id)">{{ 'trips.cancel' | translate }}</button> }
-          @if (booking.status === 'Confirmed') { <app-access-pass [bookingId]="booking.id"/> }
-          @if (booking.canCancelPaid && cancellation()?.bookingId !== booking.id) { <button class="secondary-action" type="button" [disabled]="cancelling()" (click)="preview(booking.id)">{{ 'refund.preview' | translate }}</button> }
+          @if (booking.canCancelPaid && cancellation()?.bookingId !== booking.id) { <button class="secondary-action refund-action" type="button" [disabled]="cancelling()" (click)="preview(booking.id)">{{ 'refund.preview' | translate }}</button> }
           @if (cancellation(); as quote) { @if (quote.bookingId === booking.id && quote.state === 'Quote') { <div class="refund-quote"><p>{{ 'refund.amount' | translate }} {{ quote.amount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</p><button type="button" [disabled]="cancelling()" (click)="cancelPaid(quote)">{{ 'refund.confirm' | translate }}</button><button class="secondary-action" type="button" [disabled]="cancelling()" (click)="cancellation.set(null)">{{ 'refund.dismiss' | translate }}</button></div> } }
           </div>
           @if (booking.refund; as refund) { <p class="refund-status">{{ ('refund.state.' + refund.state) | translate }} @if (refund.amount > 0) { · {{ 'refund.amount' | translate }} {{ refund.amount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }} }</p> }

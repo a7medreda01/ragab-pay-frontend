@@ -1,4 +1,5 @@
 <main class="layout" id="explore">
+  @if (view() !== 'map') {
   <section class="hero" [class.search-expanded]="searchExpanded()" (keydown.escape)="closeSearch(); collapsedSearch.focus()" aria-labelledby="intro">
     <div class="hero-content">
       <h1 id="intro" class="visually-hidden">{{ 'discover.title' | translate }}</h1>
@@ -39,6 +40,7 @@
       @if (searchExpanded()) { <button class="search-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="closeSearch(); collapsedSearch.focus()"><app-icon name="close" /></button> }
     </div>
   </section>
+  }
 
   <nav class="discovery-tabs" [attr.aria-label]="'discover.sections' | translate">
     <a routerLink="/" [queryParams]="{view:null}" queryParamsHandling="merge"

@@ -123,7 +123,7 @@ export class RegionMap {
       this.selected.set([focus]);
     }
     L.control.zoom({ zoomInTitle: this.i18n.text('map.zoomIn'), zoomOutTitle: this.i18n.text('map.zoomOut') }).addTo(map);
-    if (this.tiles?.template?.startsWith('https://')) L.tileLayer(this.tiles.template, { bounds, noWrap: true }).addTo(map);
+    if (this.tiles?.template?.startsWith('https://')) L.tileLayer(this.tiles.template, { noWrap: true }).addTo(map);
     this.markers = L.layerGroup().addTo(map);
     const update = () => this.drawMarkers(L, map, pins);
     map.on('zoomend', update);
@@ -156,8 +156,8 @@ export class RegionMap {
       const title = this.i18n.text('map.cluster').replace('{count}', String(group.length));
       const icon = L.divIcon({ className: 'regional-cluster', html: String(group.length), iconSize: [44, 44] });
       const marker = L.marker(map.unproject(anchor), { icon, title }).on('click', () => {
-        if (map.getZoom() >= 19) this.selected.set(group);
-        else map.setView(bounds.getCenter(), Math.min(map.getZoom() + 2, 19), { animate: false });
+        this.selected.set(group);
+        if (map.getZoom() < 19) map.setView(bounds.getCenter(), Math.min(map.getZoom() + 2, 19), { animate: false });
       }).addTo(layer);
       marker.getElement()?.setAttribute('aria-label', title);
     }
