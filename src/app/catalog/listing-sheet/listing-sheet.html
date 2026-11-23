@@ -26,12 +26,12 @@
       <div #booking class="booking" tabindex="-1">
         <app-booking-form [listing]="listing()" />
       </div>
+      <app-listing-location [listing]="listing()" />
       @if ((listing().reviewCount ?? 0) > 0) {
         <div class="review-panel">
           <app-listing-reviews [listingId]="listing().id" [preview]="true" />
         </div>
       }
-      <app-listing-location [listing]="listing()" />
     </div>
   </section>
   <footer>
