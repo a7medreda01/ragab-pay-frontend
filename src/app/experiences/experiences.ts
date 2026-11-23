@@ -90,6 +90,10 @@ export class Experiences {
     this.finish(true);
   }
 
+  protected closePreviewFromBackdrop(event: MouseEvent, dialog: HTMLDialogElement): void {
+    if (event.target === dialog) dialog.close();
+  }
+
   protected list(offset: number): void {
     this.begin();
     this.http.get<Activity[]>(this.base, { params: { offset } }).pipe(takeUntilDestroyed(this.destroy)).subscribe({

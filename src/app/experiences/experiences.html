@@ -104,7 +104,7 @@
       @if (busy() && rows().length && !preview()) { <app-skeleton variant="cards" [count]="3" [label]="'experience.loading' | translate" /> }
     </section>
     <dialog #experiencePreview class="experience-preview" [attr.aria-label]="preview() ? title(preview()!) : null"
-      (close)="closePreview()" (click)="$event.target === experiencePreview && experiencePreview.close()">
+      (close)="closePreview()" (click)="closePreviewFromBackdrop($event, experiencePreview)">
       <div class="experience-preview-bar">
         <button type="button" autofocus [attr.aria-label]="'details.close' | translate" (click)="experiencePreview.close()"><app-icon name="close" /></button>
         @if (preview(); as row) {
