@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 const icons = {
   search: 'M20 20l-4.2-4.2m1.7-5.1a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z',
+  filter: 'M4 6h4m4 0h8M8 3v6m-4 3h10m4 0h2m-6-3v6M4 18h4m4 0h8m-12-3v6',
   home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6',
   map: 'M12 21s6.5-6.3 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.7 12 21 12 21Zm2-11a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   back: 'M19 12H5m6-6-6 6 6 6',

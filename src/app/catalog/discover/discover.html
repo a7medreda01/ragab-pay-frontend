@@ -65,11 +65,12 @@
           <button type="button" [attr.aria-pressed]="category() === type" (click)="selectCategory(type)">{{ ('category.' + type) | translate }}</button>
         }
       </div>
-    </div>
-
-    <details class="refine">
-      <summary>{{ 'discover.refine' | translate }}</summary>
-      <form class="refine-fields" (submit)="applyFilters($event)">
+    <details #refine class="refine" (keydown.escape)="refine.open = false; refineToggle.focus()">
+      <summary #refineToggle [attr.aria-label]="'discover.refine' | translate" [attr.title]="'discover.refine' | translate">
+        <app-icon name="filter" />
+      </summary>
+      <form class="refine-fields" (submit)="applyFilters($event, refine, refineToggle)">
+        <h3>{{ 'discover.refine' | translate }}</h3>
         <label>{{ 'discover.minimumPrice' | translate }}<input name="minimumPrice" type="number" min="0" step="1" [value]="priceFilters().minimumPrice ?? ''"></label>
         <label>{{ 'discover.maximumPrice' | translate }}<input name="maximumPrice" type="number" min="0" step="1" [value]="priceFilters().maximumPrice ?? ''"></label>
         <label>{{ 'discover.sort' | translate }}<select name="sort" [value]="priceFilters().sort">
@@ -81,6 +82,7 @@
         @if (priceError()) { <p role="alert">{{ 'discover.priceError' | translate }}</p> }
       </form>
     </details>
+    </div>
     @switch (status()) {
       @case ('loading') { <app-skeleton variant="cards" [label]="'state.loading' | translate" /> }
       @case ('error') {

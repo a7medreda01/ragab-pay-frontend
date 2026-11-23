@@ -1,6 +1,9 @@
-.refine { margin-block: var(--space-4); border: 1px solid var(--line); border-radius: var(--space-3); background: var(--surface); padding: var(--space-2) var(--space-4); }
-.refine summary { display: list-item; min-block-size: 44px; align-content: center; cursor: pointer; color: var(--blue); }
-.refine-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--space-3); padding-block: var(--space-3); align-items: end; }
+.refine { position: relative; flex: none; }
+.refine summary { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; color: var(--blue); }
+.refine summary::-webkit-details-marker { display: none; }
+.refine[open] summary { background: var(--surface-subtle); border-color: var(--blue); }
+.refine-fields { position: absolute; z-index: 5; inset-inline-end: 0; inset-block-start: calc(100% + 8px); width: min(310px, calc(100vw - 36px)); box-sizing: border-box; display: grid; gap: var(--space-3); padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 36px #112b4226; }
+.refine-fields h3 { margin: 0; font-size: .95rem; }
 .refine-fields label { display: grid; gap: var(--space-2); font-size: .85rem; }
 .refine-fields input, .refine-fields select { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; border: 1px solid var(--line); border-radius: var(--space-2); padding-inline: var(--space-2); }
 .refine-fields p { grid-column: 1/-1; }

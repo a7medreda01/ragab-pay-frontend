@@ -8,4 +8,14 @@ button { min-height: 48px; border: 0; border-radius: 12px; background: var(--blu
 button:disabled { opacity: .65; }
 [role=alert] { margin: 0; color: #a01631; }
 bdi { overflow-wrap: anywhere; }
+.sign-in-prompt { box-sizing: border-box; width: min(390px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 64px #0c233543; }
+.sign-in-prompt::backdrop { background: #0c233569; }
+.sign-in-icon, .sign-in-close { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; background: var(--surface-subtle); color: var(--blue); }
+.sign-in-close { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; min-height: 44px; }
+.sign-in-prompt h3 { margin: 14px 0 4px; font-size: 1.15rem; }
+.sign-in-prompt p { margin: 0 0 18px; font-size: .9rem; color: var(--muted); }
+.sign-in-trigger { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; }
+.sign-in-form { margin: 0; padding: 0; border: 0; }
+.sign-in-form [role=alert] { margin: 0; color: #a01631; }
+.sign-in-link { display: inline-block; margin-block-start: 12px; font-size: .82rem; text-decoration: none; }
 @media (max-width: 360px) { .dates { grid-template-columns: 1fr; } }

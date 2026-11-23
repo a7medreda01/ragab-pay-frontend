@@ -2,7 +2,7 @@
   .layout { --gutter: max(16px, 4.7vw); width: 100%; margin: 0 auto 24px; }
   .catalog-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .catalog { padding: 0; }
-  .catalog-heading { display: block; margin-block-end: 3px; }
+  .catalog-heading { display: flex; flex-wrap: nowrap; gap: 6px; padding-inline-end: var(--gutter); margin-block-end: 3px; }
   .discovery-tabs {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-inline: var(--gutter);
     background: linear-gradient(#f5f7fa, var(--surface));
@@ -17,7 +17,7 @@
   .discovery-tabs [aria-current]::after {
     content: ''; position: absolute; inset-block-end: 0; width: 48%; height: 2px; border-radius: 99px; background: var(--ink);
   }
-  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px var(--gutter) 6px; }
+  .filters { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 4px 6px; padding-inline-start: var(--gutter); }
   .filters button { flex: none; white-space: nowrap; padding: 5px 11px; font-size: .72rem; letter-spacing: 0; }
   .grid { display: block; }
   .catalog > p, .catalog > .retry, .grid > p { margin-inline: var(--gutter); }

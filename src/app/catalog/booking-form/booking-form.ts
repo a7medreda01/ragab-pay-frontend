@@ -9,12 +9,13 @@ import { BookingApi, BookingQuote, BookingReceipt, StayRequest } from '../../cor
 import { NegotiationApi } from '../../core/bookings/negotiation-api';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { Icon } from '../../core/icons/icon';
 import { Listing } from '../listing';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-booking-form',
-  imports: [CurrencyPipe, RouterLink, TranslatePipe, DatePicker],
+  imports: [CurrencyPipe, RouterLink, TranslatePipe, DatePicker, Icon],
   templateUrl: './booking-form.html',
   styleUrl: './booking-form.css',
 })
@@ -29,6 +30,8 @@ export class BookingForm {
   protected readonly auth = inject(AuthService);
   protected readonly i18n = inject(I18nService);
   protected readonly saving = signal(false);
+  protected readonly signingIn = signal(false);
+  protected readonly signInError = signal('');
   protected readonly error = signal('');
   protected readonly quote = signal<BookingQuote | null>(null);
   protected readonly receipt = signal<BookingReceipt | null>(null);
@@ -60,7 +63,26 @@ export class BookingForm {
     this.error.set('');
   }
 
-  protected book(event: SubmitEvent): void {
+  protected async signIn(event: SubmitEvent, prompt: HTMLDialogElement): Promise<void> {
+    event.preventDefault();
+    if (this.signingIn()) return;
+    const form = event.currentTarget as HTMLFormElement;
+    const credentials = new FormData(form);
+    this.signingIn.set(true);
+    this.signInError.set('');
+    try {
+      await this.auth.login(String(credentials.get('email')).trim(), String(credentials.get('password')));
+      form.reset();
+      prompt.close();
+    } catch (error) {
+      this.signInError.set(error instanceof HttpErrorResponse && error.status === 401
+        ? 'account.credentials' : 'account.failure');
+    } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  protected book(event: SubmitEvent, signInPrompt: HTMLDialogElement): void {
     event.preventDefault();
     if (this.saving()) return;
     const form = new FormData(event.currentTarget as HTMLFormElement);
@@ -77,7 +99,9 @@ export class BookingForm {
       next: quote => {
         this.quote.set(quote);
         this.saving.set(false);
-        if (quote.available && this.auth.user()) this.reserve(quote);
+        if (!quote.available) return;
+        if (this.auth.user()) this.reserve(quote);
+        else if (!signInPrompt.open) signInPrompt.showModal();
       },
       error: () => { this.error.set('booking.requestError'); this.saving.set(false); },
     });

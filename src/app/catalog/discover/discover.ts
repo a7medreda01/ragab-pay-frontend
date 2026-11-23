@@ -185,7 +185,7 @@ export class Discover {
     };
   }
 
-  protected applyFilters(event: Event): void {
+  protected applyFilters(event: Event, panel: HTMLDetailsElement, toggle: HTMLElement): void {
     event.preventDefault();
     const data = new FormData(event.currentTarget as HTMLFormElement);
     const number = (key: string) => data.get(key) === '' ? undefined : Number(data.get(key));
@@ -201,6 +201,8 @@ export class Discover {
     this.priceError.set(false);
     this.page.set(1);
     this.priceFilters.set({ minimumPrice, maximumPrice, sort });
+    panel.open = false;
+    toggle.focus();
   }
 
   protected retry(): void { this.retryCount.update(value => value + 1); }

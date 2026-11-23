@@ -10,7 +10,7 @@
     <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
   </div>
 } @else {
-  <form (submit)="book($event)" (input)="clearQuote()">
+  <form (submit)="book($event, signInPrompt)" (input)="clearQuote()">
     <fieldset [disabled]="saving()">
       <legend>{{ 'booking.requestStay' | translate }}</legend>
       <div class="dates">
@@ -35,8 +35,9 @@
       @if (!price.available) {
         <p>{{ 'booking.datesUnavailable' | translate }}</p>
       } @else if (!auth.user()) {
-        <a routerLink="/account/login" [queryParams]="{ returnUrl: '/stay/' + listing().id }">{{ 'booking.signInToBook' | translate }}</a>
+        <button class="sign-in-trigger" type="button" (click)="signInPrompt.showModal()">{{ 'booking.signInToBook' | translate }}</button>
       } @else {
+        <button class="sign-in-trigger" type="button" [disabled]="saving()" (click)="reserve()">{{ 'booking.submit' | translate }}</button>
         @if (negotiable()) {
           <form (submit)="createOffer($event, proposed.value)">
             <label>{{ 'offers.amount' | translate }} <input #proposed type="number" min="1" max="30000000" step="0.01" required></label>
@@ -48,3 +49,21 @@
   }
   @if (error()) { <p role="alert">{{ error() | translate }}</p> }
 }
+<dialog #signInPrompt class="sign-in-prompt" [attr.aria-label]="'booking.signInToBook' | translate">
+  <button class="sign-in-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="signInPrompt.close()">
+    <app-icon name="close" />
+  </button>
+  <span class="sign-in-icon"><app-icon name="person" /></span>
+  <h3>{{ 'booking.signInToBook' | translate }}</h3>
+  <p>{{ listing().name }}</p>
+  <form class="sign-in-form" (submit)="signIn($event, signInPrompt)">
+    <fieldset [disabled]="signingIn()">
+      <label>{{ 'account.email' | translate }} <input type="email" name="email" autocomplete="username" dir="ltr" required></label>
+      <label>{{ 'account.password' | translate }} <input type="password" name="password" autocomplete="current-password" dir="ltr" required></label>
+      @if (signInError()) { <p role="alert">{{ signInError() | translate }}</p> }
+      <button type="submit">{{ 'account.login' | translate }}</button>
+    </fieldset>
+  </form>
+  <a class="sign-in-link" routerLink="/account/register" [queryParams]="{ returnUrl: '/stay/' + listing().id }"
+    (click)="signInPrompt.close()">{{ 'account.register' | translate }}</a>
+</dialog>
