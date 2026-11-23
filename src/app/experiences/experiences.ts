@@ -9,6 +9,7 @@ import { AuthService } from '../core/auth/auth.service';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { Icon } from '../core/icons/icon';
+import { PreviewSheet } from '../shared/preview-sheet/preview-sheet';
 
 interface Activity {
   id: string; title: string; titleEn: string; description: string; descriptionEn: string;
@@ -16,13 +17,14 @@ interface Activity {
   unitPrice: number; durationMinutes: number; status: string; imageUrl: string; rating?: number | null; reviewCount?: number;
   highlightsAr: string[]; highlightsEn: string[]; includesAr: string[]; includesEn: string[];
   hostNameAr: string; hostNameEn: string;
+  galleryUrls?: string[];
 }
 interface Slot { id: string; startsAt: string; capacity: number; availableSeats: number; price: number; }
 interface Estimate { activity: string; slot: string; attendees: number; subtotal: number; serviceFee: number; total: number; key: string; }
 
 @Component({
   selector: 'app-experiences',
-  imports: [CurrencyPipe, DecimalPipe, NgTemplateOutlet, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton],
+  imports: [CurrencyPipe, DecimalPipe, NgTemplateOutlet, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton, PreviewSheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experiences.html',
   styleUrls: ['../admin/operations.css', './experiences.css', './experience-detail.css', './experience-reservation.css', './experience-responsive.css'],
@@ -39,6 +41,10 @@ export class Experiences {
   protected readonly detailId = inject(ActivatedRoute).snapshot.paramMap.get('id');
   protected readonly selectedExperience = computed(() => this.rows().find(row => row.id === this.detailId));
   protected readonly preview = signal<Activity | null>(null);
+  protected readonly previewPhotos = computed(() => {
+    const row = this.preview();
+    return row ? [...new Set([this.image(row), ...(row.galleryUrls ?? [])])] : [];
+  });
   protected readonly headings = { public: 'experience.title', host: 'experience.host', admin: 'experience.admin' };
   private readonly base = '/api/v1/' + (this.mode === 'public' ? '' : this.mode + '/') + 'experiences';
   protected readonly categories = ['marine', 'safari', 'tour', 'transfer'];
@@ -74,11 +80,11 @@ export class Experiences {
 
   constructor() { afterNextRender(() => this.list(0)); }
 
-  protected openPreview(event: MouseEvent, row: Activity, dialog: HTMLDialogElement): void {
+  protected openPreview(event: MouseEvent, row: Activity): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    (event.currentTarget as HTMLElement).focus({ preventScroll: true });
     this.preview.set(row);
-    dialog.showModal();
     this.schedule(row.id);
   }
 
@@ -88,10 +94,6 @@ export class Experiences {
     this.slots.set([]);
     this.estimate.set(null);
     this.finish(true);
-  }
-
-  protected closePreviewFromBackdrop(event: MouseEvent, dialog: HTMLDialogElement): void {
-    if (event.target === dialog) dialog.close();
   }
 
   protected list(offset: number): void {

@@ -1,42 +1,17 @@
-<dialog #dialog aria-labelledby="listing-title" [style.transform]="'translateY(' + offset() + 'px)'"
-  [class.dragging]="dragging()" (close)="closed()" (click)="closeFromBackdrop($event)">
-  <section>
-    <div class="handle" aria-hidden="true" (pointerdown)="start($event)" (pointermove)="move($event)"
-      (pointerup)="end($event)" (pointercancel)="end($event)" (lostpointercapture)="end($event)"><span></span></div>
-    <div class="media">
-      <button type="button" class="close" [attr.aria-label]="'details.close' | translate" (click)="close()" autofocus>×</button>
-      <app-favorite-toggle class="sheet-favorite" [listingId]="currentListing().id" />
-      <a class="sheet-open" [routerLink]="['/stay', currentListing().id]" [attr.aria-label]="'detail.open' | translate">
-        <app-icon name="open" />
-      </a>
-      <div #photoTrack class="sheet-photo-track" dir="ltr" (scroll)="trackPhoto($event)"
-        (touchstart)="startPhotoDrag($event)" (touchmove)="movePhotoDrag($event)"
-        (touchend)="endPhotoDrag($event)" (touchcancel)="endPhotoDrag($event)">
-        @for (photo of photos(); track photo) {
-          <img [src]="photo" alt="" [attr.loading]="$first ? 'eager' : 'lazy'" draggable="false" (error)="imageFailed($event)">
-        }
-      </div>
-      @if (photos().length > 1) {
-        <button class="sheet-arrow previous" type="button"
-          [attr.aria-label]="'trips.previous' | translate" (click)="movePhoto(photoTrack, -1)"><app-icon name="expand" /></button>
-        <button class="sheet-arrow next" type="button"
-          [attr.aria-label]="'trips.next' | translate" (click)="movePhoto(photoTrack, 1)"><app-icon name="expand" /></button>
-        <span class="sheet-photo-count"><bdi>{{ photoIndex() + 1 }} / {{ photos().length }}</bdi></span>
-      }
-    </div>
-    <div class="content">
-      <header>
-        <h2 id="listing-title">{{ currentListing().name }}</h2>
-        <p>{{ currentListing().location }} · {{ 'discover.guests' | translate:{ count: currentListing().guests } }}</p>
-        @if (currentListing().ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
-        @if (currentListing().imageUrl.startsWith('/assets/demo-stays/')) {
-          <p class="photo-caption">{{ 'listing.demoPhoto' | translate }}</p>
-        }
-      </header>
+<app-preview-sheet [title]="currentListing().name" [photos]="photos()" [detailLink]="['/stay', currentListing().id]"
+  detailLabel="detail.open" (dismissed)="dismissed.emit()">
+  <app-favorite-toggle sheet-favorite [listingId]="currentListing().id" />
+  <div sheet-meta>
+    <p>{{ currentListing().location }} · {{ 'discover.guests' | translate:{ count: currentListing().guests } }}</p>
+    @if (currentListing().ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
+    @if (currentListing().imageUrl.startsWith('/assets/demo-stays/')) {
+      <p class="photo-caption">{{ 'listing.demoPhoto' | translate }}</p>
+    }
+  </div>
       <app-listing-description [listing]="currentListing()" />
       <app-listing-features [listing]="currentListing()" />
       <p class="desktop-rate"><strong>{{ currentListing().nightlyRate | currency:'EGP':'symbol':'1.0-0':'ar-EG' }}</strong> / {{ 'discover.night' | translate }}</p>
-      <div #booking class="booking" tabindex="-1">
+      <div #sheetBooking class="booking" tabindex="-1">
         <app-booking-form [listing]="currentListing()" />
       </div>
       <app-listing-location [listing]="currentListing()" />
@@ -45,12 +20,6 @@
           <app-listing-reviews [listingId]="currentListing().id" [preview]="true" />
         </div>
       }
-    </div>
-  </section>
-  <footer>
-    <p><strong>{{ currentListing().nightlyRate | currency:'EGP':'symbol':'1.0-0':'ar-EG' }}</strong> / {{ 'discover.night' | translate }}</p>
-    <button type="button" (click)="booking.focus({preventScroll:true}); booking.scrollIntoView({block:'start'})">{{ 'booking.submit' | translate }}</button>
-  </footer>
-</dialog>
 
-
+  <p sheet-price><strong>{{ currentListing().nightlyRate | currency:'EGP':'symbol':'1.0-0':'ar-EG' }}</strong> / {{ 'discover.night' | translate }}</p>
+</app-preview-sheet>

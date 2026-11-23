@@ -1,0 +1,39 @@
+<dialog #dialog [attr.aria-label]="title()" [style.transform]="'translateY(' + offset() + 'px)'"
+  [class.dragging]="dragging()" (close)="closed()" (click)="closeFromBackdrop($event)">
+  <section>
+    <div class="handle" aria-hidden="true" (pointerdown)="start($event)" (pointermove)="move($event)"
+      (pointerup)="end($event)" (pointercancel)="end($event)" (lostpointercapture)="end($event)"><span></span></div>
+    <div class="media">
+      <button type="button" class="close" [attr.aria-label]="'details.close' | translate" (click)="close()" autofocus>×</button>
+      <div class="sheet-actions">
+        <ng-content select="[sheet-favorite]" />
+        <a class="sheet-open" [routerLink]="detailLink()" [attr.aria-label]="detailLabel() | translate"><app-icon name="open" /></a>
+      </div>
+      <div #photoTrack class="sheet-photo-track" dir="ltr" (scroll)="trackPhoto($event)"
+        (touchstart)="startPhotoDrag($event)" (touchmove)="movePhotoDrag($event)"
+        (touchend)="endPhotoDrag($event)" (touchcancel)="endPhotoDrag($event)">
+        @for (photo of photos(); track photo) {
+          <img [src]="photo" alt="" [attr.loading]="$first ? 'eager' : 'lazy'" draggable="false" (error)="imageFailed($event)">
+        }
+      </div>
+      @if (photos().length > 1) {
+        <button class="sheet-arrow previous" type="button"
+          [attr.aria-label]="'trips.previous' | translate" (click)="movePhoto(photoTrack, -1)"><app-icon name="expand" /></button>
+        <button class="sheet-arrow next" type="button"
+          [attr.aria-label]="'trips.next' | translate" (click)="movePhoto(photoTrack, 1)"><app-icon name="expand" /></button>
+        <span class="sheet-photo-count"><bdi>{{ photoIndex() + 1 }} / {{ photos().length }}</bdi></span>
+      }
+    </div>
+    <div class="content">
+      <header>
+        <h2>{{ title() }}</h2>
+        <div class="sheet-meta"><ng-content select="[sheet-meta]" /></div>
+      </header>
+      <ng-content />
+    </div>
+  </section>
+  <footer>
+    <ng-content select="[sheet-price]" />
+    <button type="button" (click)="goToBooking()">{{ 'booking.submit' | translate }}</button>
+  </footer>
+</dialog>

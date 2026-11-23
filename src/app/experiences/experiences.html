@@ -77,7 +77,7 @@
               <div class="shelf-cards" (scroll.passive)="onShelfScroll($event)">
                 @for (row of shelf.rows; track row.id) {
                   <article>
-                    <a class="card experience-card-link" [href]="'/experiences/' + row.id" [attr.aria-label]="title(row)" (click)="openPreview($event, row, experiencePreview)">
+                    <a class="card experience-card-link" [href]="'/experiences/' + row.id" [attr.aria-label]="title(row)" (click)="openPreview($event, row)">
                       <div class="photo">
                         <img [src]="image(row)" [alt]="title(row)" loading="lazy" decoding="async" (error)="imageFailed($event)">
                         <div class="experience-photo-badges">
@@ -107,19 +107,23 @@
       }
       @if (busy() && rows().length && !preview()) { <app-skeleton variant="cards" [count]="3" [label]="'experience.loading' | translate" /> }
     </section>
-    <dialog #experiencePreview class="experience-preview" [attr.aria-label]="preview() ? title(preview()!) : null"
-      (close)="closePreview()" (click)="closePreviewFromBackdrop($event, experiencePreview)">
-      <div class="experience-preview-bar">
-        <button type="button" autofocus [attr.aria-label]="'details.close' | translate" (click)="experiencePreview.close()"><app-icon name="close" /></button>
-        @if (preview(); as row) {
-          <a [routerLink]="['/experiences', row.id]"><app-icon name="open" />{{ 'experience.detailsAndBooking' | translate }}</a>
-        }
-      </div>
-      @if (preview(); as row) {
-        @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
-        <ng-container *ngTemplateOutlet="experienceDetail; context: { $implicit: row, inPreview: true }" />
-      }
-    </dialog>
+    @if (preview(); as row) {
+      <app-preview-sheet [title]="title(row)" [photos]="previewPhotos()" [detailLink]="['/experiences', row.id]"
+        detailLabel="experience.detailsAndBooking" (dismissed)="closePreview()">
+        <p sheet-meta>{{ location(row) }} · {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</p>
+        <div class="experience-sheet-copy">
+          <h3>{{ ('experience.' + row.category) | translate }}</h3>
+          <p dir="auto">{{ description(row) }}</p>
+          <p>{{ 'experience.hostedBy' | translate }} <strong>{{ hostName(row) }}</strong></p>
+        </div>
+        <ng-container *ngTemplateOutlet="experienceSections; context: { $implicit: row }" />
+        <div #sheetBooking class="experience-sheet-booking" tabindex="-1">
+          @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
+          <ng-container *ngTemplateOutlet="experienceBooking; context: { $implicit: row }" />
+        </div>
+        <p sheet-price><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong> · {{ ('experience.' + row.pricing) | translate }}</p>
+      </app-preview-sheet>
+    }
     }
   } @else {
   @for (row of rows(); track row.id) {
@@ -181,13 +185,11 @@
   }
 </section>
 
-<ng-template #experienceDetail let-row let-inPreview="inPreview">
+<ng-template #experienceDetail let-row>
   <article class="experience-detail-page">
-  @if (!inPreview) {
     <nav class="experience-detail-topbar" [attr.aria-label]="'experience.back' | translate">
       <a class="experience-back" routerLink="/experiences"><app-icon name="back" />{{ 'experience.back' | translate }}</a>
     </nav>
-  }
     <div class="experience-detail-hero">
       <section class="experience-detail-overview">
         <span class="experience-detail-overview-label"><app-icon name="check" />{{ 'experience.curated' | translate }}</span>
@@ -213,45 +215,53 @@
       </div>
     </div>
     <div class="experience-detail-layout">
-      <div class="experience-detail-content">
-        <section class="experience-detail-section">
-          <h3><app-icon name="star" /> {{ 'experience.highlights' | translate }}</h3>
-          <ul class="experience-detail-list">@for (highlight of highlights(row); track highlight) { <li><app-icon name="check" />{{ highlight }}</li> }</ul>
-        </section>
-        <section class="experience-detail-section">
-          <h3><app-icon name="ticket" /> {{ 'experience.included' | translate }}</h3>
-          <ul class="experience-detail-list">@for (item of includes(row); track item) { <li><app-icon name="check" />{{ item }}</li> }</ul>
-        </section>
-      </div>
-      <aside class="experience-booking-panel" aria-labelledby="experience-booking-title">
-        <div class="experience-booking-price"><small>{{ 'experience.priceFrom' | translate }}</small><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate }}</span></div>
-        <h3 id="experience-booking-title">{{ 'experience.chooseSession' | translate }}</h3>
-        @if (busy() && !slots().length) { <app-skeleton variant="rows" [count]="2" [label]="'state.loading' | translate" /> }
-        <div class="experience-detail-sessions">
-          @for (slot of slots(); track slot.id) {
-            <details class="experience-detail-session">
-              <summary><span><app-icon name="calendar" />{{ time(slot.startsAt) }}</span><small>{{ 'experience.available' | translate:{count:slot.availableSeats} }}</small></summary>
-              <p class="experience-session-price">{{ slot.price | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
-              @if (slot.availableSeats > 0) {
-                <form class="experience-detail-quote" (submit)="quote($event, row.id, slot.id)">
-                  <label>{{ 'experience.attendees' | translate }}<input name="attendees" type="number" min="1" [max]="slot.availableSeats" value="1" required></label>
-                  <button type="submit" [disabled]="busy()"><app-icon name="ticket" />{{ 'booking.quote' | translate }}</button>
-                </form>
-              }
-              @if (estimate(); as price) {
-                @if (price.slot === slot.id) {
-                  <div class="experience-price-summary">
-                    <span>{{ 'experience.attendees' | translate }}: {{ price.attendees }}</span>
-                    <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</span>
-                    <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':'symbol':'1.2-2' }}</strong>
-                    <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate }}</button>
-                  </div>
-                }
-              }
-            </details>
-          } @empty { @if (!busy()) { <p class="experience-no-sessions">{{ 'experience.noSlots' | translate }}</p> } }
-        </div>
-      </aside>
+      <ng-container *ngTemplateOutlet="experienceSections; context: { $implicit: row }" />
+      <ng-container *ngTemplateOutlet="experienceBooking; context: { $implicit: row }" />
     </div>
   </article>
+</ng-template>
+
+<ng-template #experienceSections let-row>
+  <div class="experience-detail-content">
+    <section class="experience-detail-section">
+      <h3><app-icon name="star" /> {{ 'experience.highlights' | translate }}</h3>
+      <ul class="experience-detail-list">@for (highlight of highlights(row); track highlight) { <li><app-icon name="check" />{{ highlight }}</li> }</ul>
+    </section>
+    <section class="experience-detail-section">
+      <h3><app-icon name="ticket" /> {{ 'experience.included' | translate }}</h3>
+      <ul class="experience-detail-list">@for (item of includes(row); track item) { <li><app-icon name="check" />{{ item }}</li> }</ul>
+    </section>
+  </div>
+</ng-template>
+
+<ng-template #experienceBooking let-row>
+  <aside class="experience-booking-panel" aria-labelledby="experience-booking-title">
+    <div class="experience-booking-price"><small>{{ 'experience.priceFrom' | translate }}</small><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate }}</span></div>
+    <h3 id="experience-booking-title">{{ 'experience.chooseSession' | translate }}</h3>
+    @if (busy() && !slots().length) { <app-skeleton variant="rows" [count]="2" [label]="'state.loading' | translate" /> }
+    <div class="experience-detail-sessions">
+      @for (slot of slots(); track slot.id) {
+        <details class="experience-detail-session">
+          <summary><span><app-icon name="calendar" />{{ time(slot.startsAt) }}</span><small>{{ 'experience.available' | translate:{count:slot.availableSeats} }}</small></summary>
+          <p class="experience-session-price">{{ slot.price | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
+          @if (slot.availableSeats > 0) {
+            <form class="experience-detail-quote" (submit)="quote($event, row.id, slot.id)">
+              <label>{{ 'experience.attendees' | translate }}<input name="attendees" type="number" min="1" [max]="slot.availableSeats" value="1" required></label>
+              <button type="submit" [disabled]="busy()"><app-icon name="ticket" />{{ 'booking.quote' | translate }}</button>
+            </form>
+          }
+          @if (estimate(); as price) {
+            @if (price.slot === slot.id) {
+              <div class="experience-price-summary">
+                <span>{{ 'experience.attendees' | translate }}: {{ price.attendees }}</span>
+                <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</span>
+                <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':'symbol':'1.2-2' }}</strong>
+                <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate }}</button>
+              </div>
+            }
+          }
+        </details>
+      } @empty { @if (!busy()) { <p class="experience-no-sessions">{{ 'experience.noSlots' | translate }}</p> } }
+    </div>
+  </aside>
 </ng-template>
