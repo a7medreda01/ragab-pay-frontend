@@ -29,3 +29,19 @@
   .nav-size-toggle { min-inline-size:44px; padding-inline:6px; }
 }
 .nav-size-toggle[aria-expanded="true"] app-icon { transform:rotate(180deg); }
+@media(max-width:560px) {
+  :host(.discovery-shell) .top { gap:.45rem; padding-inline:max(12px, 4vw); }
+  :host(.discovery-shell) .brand { width:82px; min-height:44px; }
+  :host(.discovery-shell) .brand img { width:82px; height:40px; }
+  :host(.discovery-nav-small) .brand img { width:72px; height:35px; }
+  :host(.discovery-shell) .tools { gap:4px; }
+  :host(.discovery-shell) .language-toggle { min-width:44px; min-height:44px; padding-inline:.48rem; font-size:.68rem; }
+  :host(.discovery-shell) .account-initial { width:22px; height:22px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  :host(.discovery-shell) .top,
+  :host(.discovery-shell) .brand img { transition:min-height 170ms ease, width 170ms ease, height 170ms ease; }
+  .nav-size-toggle app-icon { transition:transform 170ms ease; }
+  :host(.discovery-shell) .language-toggle { transition:background-color 150ms ease; }
+  :host(.discovery-shell) .language-toggle:active { background:var(--discover-tint); }
+}
