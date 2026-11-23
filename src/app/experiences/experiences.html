@@ -80,12 +80,16 @@
                     <a class="card experience-card-link" [href]="'/experiences/' + row.id" [attr.aria-label]="title(row)" (click)="openPreview($event, row, experiencePreview)">
                       <div class="photo">
                         <img [src]="image(row)" [alt]="title(row)" loading="lazy" decoding="async" (error)="imageFailed($event)">
-                        <span>{{ ('experience.' + row.category) | translate }}</span>
-                        <span class="experience-duration"><app-icon name="clock" /> {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</span>
+                        <div class="experience-photo-badges">
+                          <span class="experience-category" [attr.title]="('experience.' + row.category) | translate">{{ ('experience.' + row.category) | translate }}</span>
+                          <span class="experience-duration" [attr.title]="'experience.minutes' | translate:{count:row.durationMinutes}">
+                            <app-icon name="clock" /><bdi dir="ltr">{{ row.durationMinutes }}m</bdi>
+                          </span>
+                        </div>
                       </div>
                       <div class="card-label">
                         <h4>{{ title(row) }}</h4>
-                        <p class="card-location">{{ location(row) }} · {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</p>
+                        <p class="card-location">{{ location(row) }}</p>
                         <div class="experience-price-rating">
                           <p class="experience-card-price"><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>· {{ ('experience.' + row.pricing) | translate }}</span></p>
                           @if (row.rating != null) {

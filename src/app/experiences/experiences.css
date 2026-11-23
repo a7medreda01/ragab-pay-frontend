@@ -34,15 +34,19 @@
 .experience-explorer .photo { position: relative; overflow: hidden; aspect-ratio: 1.19; border-radius: 14px; background: var(--surface-subtle); }
 .experience-explorer .photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
 .experience-explorer .card:hover .photo img { transform: scale(1.035); }
-.experience-explorer .photo > span { position: absolute; z-index: 1; top: 9px; inset-inline-start: 9px; display: inline-flex; align-items: center; gap: .28rem; padding: .3rem .52rem; border-radius: 999px; background: var(--surface); color: var(--blue); font-size: .69rem; font-weight: 700; }
-.experience-explorer .photo > .experience-duration { inset-inline-start: auto; inset-inline-end: 9px; border: 1px solid #ffffff70; background: #10283aa6; color: #fff; backdrop-filter: blur(7px); }
-.experience-explorer .experience-duration app-icon { font-size: .8rem; }
+.experience-photo-badges { position:absolute; z-index:1; inset:8px 8px auto; display:flex; align-items:start; justify-content:space-between; gap:5px; }
+.experience-photo-badges > span { min-width:0; padding:.26rem .42rem; border-radius:999px; background:var(--surface); color:var(--blue); font-size:.67rem; font-weight:700; line-height:1.35; white-space:nowrap; }
+.experience-category { overflow:hidden; text-overflow:ellipsis; }
+.experience-photo-badges .experience-duration { display:inline-flex; align-items:center; gap:3px; flex:none; background:#10283ade; color:#fff; }
+.experience-duration app-icon { font-size:.7rem; }
 .experience-explorer .card-label { padding: .48rem .1rem .1rem; }
-.experience-explorer .card-label h4 { overflow: hidden; margin: 0 0 .14rem; font-size: .9rem; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.experience-explorer .card-label h4 { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin:0 0 .14rem; font-size:.85rem; line-height:1.35; overflow-wrap:anywhere; }
 .experience-explorer .card-label p { overflow: hidden; margin: .12rem 0; color: var(--muted); font-size: .77rem; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .experience-explorer .card-label strong { color: var(--ink); }
 .experience-price-rating { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6px; margin-block-start: 2px; }
-.experience-explorer .card-label .experience-card-price, .experience-explorer .card-label .experience-card-rating { display: inline-flex; align-items: center; gap: 3px; margin: 0; white-space: nowrap; }
+.experience-explorer .card-label .experience-card-price, .experience-explorer .card-label .experience-card-rating { display: inline-flex; align-items: center; gap: 3px; margin: 0; }
+.experience-explorer .card-label .experience-card-price { flex-wrap:wrap; white-space:normal; }
+.experience-card-price strong { white-space:nowrap; }
 .experience-explorer .card-label .experience-card-price strong, .experience-explorer .card-label .experience-card-rating strong { color: var(--ink); }
 .experience-explorer .card-label .experience-card-rating { color: var(--ink); font-weight: 650; }
 .experience-explorer .experience-card-rating app-icon { color: #d79400; font-size: .85em; }

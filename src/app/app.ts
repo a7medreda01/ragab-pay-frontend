@@ -71,7 +71,7 @@ export class App {
 
   constructor() {
     afterNextRender(() => {
-      this.i18n.refresh();
+      this.i18n.restoreLanguage();
       const compactAdmin = matchMedia('(max-width: 760px)');
       const closeWideMenu = () => { if (!compactAdmin.matches) this.closeAdminMenu(); };
       compactAdmin.addEventListener('change', closeWideMenu);

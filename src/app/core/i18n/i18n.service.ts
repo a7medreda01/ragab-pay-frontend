@@ -5,6 +5,7 @@ import { translations } from './translations';
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
+  private static readonly storageKey = 'ragabpay.language';
   private readonly document = inject(DOCUMENT);
   private readonly http = inject(HttpClient);
   private readonly currentLanguage = signal<'ar' | 'en'>('ar');
@@ -14,6 +15,19 @@ export class I18nService {
   readonly direction = computed(() => this.currentLanguage() === 'ar' ? 'rtl' : 'ltr');
 
   setLanguage(language: 'ar' | 'en'): void {
+    try { this.document.defaultView?.localStorage.setItem(I18nService.storageKey, language); }
+    catch { /* The current page can still switch languages when storage is unavailable. */ }
+    this.applyLanguage(language);
+  }
+
+  restoreLanguage(): void {
+    let preference: string | null | undefined;
+    try { preference = this.document.defaultView?.localStorage.getItem(I18nService.storageKey); }
+    catch { /* Keep the default language when storage is unavailable. */ }
+    this.applyLanguage(preference === 'en' ? 'en' : 'ar');
+  }
+
+  private applyLanguage(language: 'ar' | 'en'): void {
     this.currentLanguage.set(language);
     this.document.documentElement.lang = language;
     this.document.documentElement.dir = this.direction();
