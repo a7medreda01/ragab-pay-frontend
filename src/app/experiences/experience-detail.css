@@ -1,0 +1,37 @@
+.experience-detail-page { width: 100%; max-width: 78rem; margin: 0 auto; }
+.experience-detail-topbar { display: flex; justify-content: flex-start; margin-block-end: .8rem; }
+.experience-back { display: inline-flex; min-height: 36px; align-items: center; gap: .35rem; color: var(--muted); font-size: .8rem; font-weight: 650; text-decoration: none; }
+.experience-back:hover { color: var(--blue); }
+.experience-back app-icon { font-size: 1rem; }
+.experience-detail-hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr); grid-template-areas: 'visual overview'; align-items: start; gap: clamp(1rem, 2.5vw, 2rem); }
+.experience-detail-overview { margin: 0 !important; padding: clamp(1rem, 2vw, 1.6rem) !important; border: 1px solid var(--line) !important; border-radius: 17px !important; background: var(--surface) !important; box-shadow: 0 10px 30px #1424380a; }
+.experience-detail-overview-label { display: inline-flex; align-items: center; gap: .4rem; color: var(--blue); font-size: .75rem; font-weight: 750; }
+.experience-detail-overview-label app-icon { font-size: .9rem; }
+.experience-detail-overview-copy { margin: .8rem 0 1rem; color: var(--muted); font-size: .9rem; line-height: 1.85; }
+.experience-detail-overview-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .45rem; margin-block-start: .75rem; padding-block-start: .65rem; border-block-start: 1px solid var(--line); }
+.experience-detail-overview-price small, .experience-detail-overview-price span { color: var(--muted); font-size: .73rem; }
+.experience-detail-overview-price strong { color: var(--ink); font-size: 1.2rem; }
+.experience-detail-overview { grid-area: overview; }
+.experience-detail-visual { grid-area: visual; min-width: 0; }
+.experience-detail-heading { margin: .85rem 0 1rem; }
+.experience-detail-title-block { display: grid; justify-items: start; gap: .4rem; }
+.experience-detail-kicker { display: inline-flex; align-items: center; min-height: 27px; padding: .24rem .6rem; border-radius: 999px; background: var(--surface-subtle); color: var(--blue); font-size: .72rem; font-weight: 750; }
+.experience-detail-heading h1 { max-width: 100%; margin: 0; font-size: clamp(1.55rem, 3.1vw, 2.45rem); line-height: 1.25; }
+.experience-detail-meta { display: flex; flex-wrap: wrap; gap: .45rem 1rem; color: var(--muted); font-size: .84rem; }
+.experience-detail-meta span { display: inline-flex; align-items: center; gap: .35rem; }
+.experience-detail-meta app-icon { color: var(--blue); font-size: .98rem; }
+.experience-detail-host { display: inline-flex; align-items: center; gap: .42rem; color: var(--muted); font-size: .78rem; }
+.experience-detail-host strong { color: var(--ink); }
+.host-avatar { display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: var(--surface-subtle); color: var(--blue); }
+.host-avatar app-icon { font-size: .95rem; }
+.experience-detail-cover { width: 100%; aspect-ratio: 1.62; max-height: 430px; overflow: hidden; margin: 0; border-radius: 18px; background: #e5edf1; }
+.experience-detail-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.experience-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); align-items: start; gap: clamp(1rem, 2.5vw, 2rem); margin-block-start: 1.15rem; }
+.experience-detail-content { display: grid; min-width: 0; gap: .8rem; }
+.experience-detail-section { margin: 0 !important; padding: 1rem 1.1rem !important; border: 1px solid var(--line) !important; border-radius: 14px !important; background: var(--surface) !important; box-shadow: none !important; }
+.experience-detail-section h3 { display: flex; align-items: center; gap: .45rem; margin: 0 0 .55rem; font-size: 1rem; }
+.experience-detail-section h3 app-icon { color: var(--blue); font-size: 1rem; }
+.experience-detail-description { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.8; }
+.experience-detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .8rem; margin: 0; padding: 0; list-style: none; }
+.experience-detail-list li { display: flex; min-width: 0; align-items: start; gap: .42rem; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.experience-detail-list li app-icon { flex: 0 0 auto; margin-block-start: .08rem; color: #167850; font-size: .95rem; }

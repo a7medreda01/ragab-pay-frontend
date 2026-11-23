@@ -25,7 +25,7 @@ interface Estimate { activity: string; slot: string; attendees: number; subtotal
   imports: [CurrencyPipe, DecimalPipe, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experiences.html',
-  styleUrls: ['../admin/operations.css', './experiences.css'],
+  styleUrls: ['../admin/operations.css', './experiences.css', './experience-detail.css', './experience-reservation.css', './experience-responsive.css'],
 })
 export class Experiences {
   readonly embedded = input(false);
