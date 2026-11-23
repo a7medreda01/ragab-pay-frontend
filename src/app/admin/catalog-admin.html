@@ -1,0 +1,60 @@
+<main class="catalog-admin">
+  <header>
+    <a [routerLink]="id ? path : '/admin'">{{ (id ? title : 'admin.title') | translate }}</a>
+    @if (!id) { <h1>{{ title | translate }}</h1> }
+  </header>
+  @if (loading()) {
+    <p role="status">{{ i18n.language() === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}</p>
+  } @else if (failed()) {
+    <p role="alert">{{ 'state.error' | translate }}</p>
+    <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
+  } @else if (id) {
+    @if (rows()[0]; as row) {
+      <div class="record-header">
+        <h1>{{ row.name || row.title }}</h1>
+        <span class="badge">{{ ('status.' + row.status) | translate }}</span>
+      </div>
+      <div class="record-grid">
+        <section class="panel">
+          <h2>{{ i18n.language() === 'ar' ? 'الصور والتفاصيل' : 'Photos and details' }}</h2>
+          @if (row.imageUrl) { <img class="cover" [src]="row.imageUrl" alt="" (error)="imageFailed($event)"> }
+          <dl>
+            <div><dt>{{ 'host.location' | translate }}</dt><dd>{{ row.location }}</dd></div>
+            <div><dt>{{ 'host.category' | translate }}</dt><dd>{{ ((experiences ? 'experience.' : 'category.') + row.category) | translate }}</dd></div>
+            <div><dt>{{ (experiences ? 'experience.price' : 'host.rate') | translate }}</dt><dd>{{ (row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</dd></div>
+            @if (row.guests !== undefined) { <div><dt>{{ 'host.guests' | translate }}</dt><dd>{{ row.guests }}</dd></div> }
+            @if (row.durationMinutes !== undefined) { <div><dt>{{ 'experience.duration' | translate }}</dt><dd>{{ row.durationMinutes }}</dd></div> }
+            @if (row.pricing) { <div><dt>{{ 'experience.pricing' | translate }}</dt><dd>{{ ('experience.' + row.pricing) | translate }}</dd></div> }
+          </dl>
+          <p dir="auto">{{ row.description }}</p>
+        </section>
+        <aside class="panel">
+          <h2>{{ 'adminBooking.actions' | translate }}</h2>
+          @if (actionFailed()) { <p role="alert">{{ 'host.statusError' | translate }}</p> }
+          @if (row.status === 'Pending' || row.status === 'Published') {
+            <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Pending' ? 'host.publish' : 'host.pause') | translate }}</button>
+          } @else { <p>{{ i18n.language() === 'ar' ? 'لا توجد إجراءات نشر متاحة للحالة الحالية.' : 'No publication action for this status.' }}</p> }
+          @if (!experiences) { <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a> }
+        </aside>
+      </div>
+    } @else { <p role="status">{{ i18n.language() === 'ar' ? 'العنصر غير موجود.' : 'Item not found.' }}</p> }
+  } @else {
+    <div class="catalog-rows">
+      @for (row of rows(); track row.id) {
+        <article>
+          <div class="thumbnail">@if (row.imageUrl) { <img [src]="row.imageUrl" alt="" loading="lazy" (error)="imageFailed($event)"> }</div>
+          <div><h2><a [routerLink]="[path,row.id]">{{ row.name || row.title }}</a></h2><p>{{ row.location }}</p></div>
+          <span class="badge">{{ ('status.' + row.status) | translate }}</span>
+          <strong>{{ (row.nightlyRate ?? row.unitPrice) | currency:'EGP':('currency.symbol' | translate) }}</strong>
+          <a class="manage" [routerLink]="[path,row.id]">{{ i18n.language() === 'ar' ? 'الإدارة' : 'Manage' }}</a>
+        </article>
+      } @empty { <p role="status">{{ (experiences ? 'experience.empty' : 'host.empty') | translate }}</p> }
+    </div>
+    @if (offset() || more()) {
+      <nav>
+        <button [disabled]="!offset()" type="button" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button>
+        <button [disabled]="!more()" type="button" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button>
+      </nav>
+    }
+  }
+</main>

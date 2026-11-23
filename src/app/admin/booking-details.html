@@ -47,7 +47,7 @@
       <article class="detail-panel">
         <h2>{{ 'adminBooking.stay' | translate }}</h2>
         <dl>
-          <div><dt>{{ 'host.reviewTitle' | translate }}</dt><dd><a [routerLink]="['/stay', item.listingId]">{{ item.listingName }}</a></dd></div>
+          <div><dt>{{ 'host.reviewTitle' | translate }}</dt><dd><a [routerLink]="['/admin/listings', item.listingId]">{{ item.listingName }}</a></dd></div>
           <div><dt>{{ 'adminBooking.created' | translate }}</dt><dd><bdi>{{ formatTime(item.createdAt) }}</bdi></dd></div>
           @if (item.holdExpiresAt && item.status === 'Held') { <div><dt>{{ 'adminBooking.holdExpires' | translate }}</dt><dd><bdi>{{ formatTime(item.holdExpiresAt) }}</bdi></dd></div> }
         </dl>
