@@ -9,7 +9,7 @@ import { I18nService } from '../core/i18n/i18n.service';
 interface Entry {
   id: string; name?: string; title?: string; location: string; category: string;
   description: string; imageUrl?: string; status: string; nightlyRate?: number;
-  unitPrice?: number; price?: number; commissionOverride?: number | null; guests?: number; durationMinutes?: number; pricing?: string;
+  unitPrice?: number; price?: number; commissionOverride?: number | null; galleryUrls?: string[] | null; guests?: number; durationMinutes?: number; pricing?: string;
 }
 
 @Component({
@@ -102,6 +102,13 @@ export class CatalogAdmin {
       name: data.get('name'), location: data.get('location'),
       description: data.get('description'), price: Number(data.get('price')),
       commissionOverride: data.get('commission') ? Math.round(Number(data.get('commission')) * 100) / 10000 : null,
+    }));
+  }
+
+  protected selectCover(photo: string): void {
+    if (this.busy()) return;
+    this.mutate(this.http.put<Entry>(this.detailApi + '/cover', JSON.stringify(photo), {
+      headers: { 'Content-Type': 'application/json' },
     }));
   }
 

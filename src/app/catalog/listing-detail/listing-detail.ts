@@ -36,9 +36,7 @@ export class ListingDetail {
     const listing = this.listing();
     if (!listing) return [];
     const cover = listing.imageUrl || this.imageFallback;
-    if (cover !== '/assets/demo-stays/family.jpg' || listing.id !== 'dev-capital-family') return [cover];
-    return [cover, ...['balcony', 'bedroom', 'dining', 'twin'].map(room =>
-      `/assets/demo-stays/gallery/family-${room}.jpg`)];
+    return [...new Set([cover, ...(listing.galleryUrls ?? [])])];
   });
   constructor() {
     afterNextRender(() => window.scrollTo(0, 0));

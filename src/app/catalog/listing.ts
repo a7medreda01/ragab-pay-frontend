@@ -9,6 +9,7 @@ export interface Listing {
   nightlyRate: number;
   guests: number;
   imageUrl: string;
+  galleryUrls?: string[] | null;
   ownerVerified?: boolean;
   bedrooms?: number | null;
   beds?: number | null;

@@ -27,7 +27,24 @@
       <div class="record-grid">
         <section class="panel">
           <h2>{{ i18n.language() === 'ar' ? 'الصور والتفاصيل' : 'Photos and details' }}</h2>
-          @if (row.imageUrl) { <img class="cover" [src]="row.imageUrl" alt="" (error)="imageFailed($event)"> }
+          @if (row.imageUrl) {
+            <figure class="catalog-cover">
+              <img class="cover" [src]="row.imageUrl" alt="" (error)="imageFailed($event)">
+              <figcaption class="badge">{{ 'listingGallery.cover' | translate }}</figcaption>
+            </figure>
+          }
+          @if (row.galleryUrls?.length) {
+            <div class="catalog-gallery">
+              @for (photo of row.galleryUrls; track photo) {
+                <figure>
+                  <img [src]="photo" alt="" loading="lazy" (error)="imageFailed($event)">
+                  @if (row.status !== 'Archived') {
+                    <button type="button" [disabled]="busy()" (click)="selectCover(photo)">{{ 'listingGallery.setCover' | translate }}</button>
+                  }
+                </figure>
+              }
+            </div>
+          }
           <dl>
             <div><dt>{{ 'host.location' | translate }}</dt><dd>{{ row.location }}</dd></div>
             <div><dt>{{ 'host.category' | translate }}</dt><dd>{{ ((experiences ? 'experience.' : 'category.') + row.category) | translate }}</dd></div>

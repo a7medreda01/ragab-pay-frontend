@@ -1,7 +1,7 @@
 import { BookingForm } from '../booking-form/booking-form';
 import { DOCUMENT } from '@angular/common';
 import { CurrencyPipe } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { Listing } from '../listing';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { FavoriteToggle } from '../favorite-toggle';
@@ -30,6 +30,23 @@ export class ListingSheet {
   protected readonly offset = signal(0);
   protected readonly dragging = signal(false);
   protected readonly imageFallback = 'assets/listing-fallback.svg';
+
+  protected readonly photos = computed(() => {
+    const listing = this.listing();
+    return [...new Set([listing.imageUrl || this.imageFallback, ...(listing.galleryUrls ?? [])])];
+  });
+  protected readonly photoIndex = signal(0);
+
+  protected trackPhoto(event: Event): void {
+    const track = event.currentTarget as HTMLElement;
+    if (track.clientWidth) this.photoIndex.set(Math.round(track.scrollLeft / track.clientWidth));
+  }
+
+  protected movePhoto(track: HTMLElement, delta: number): void {
+    const index = Math.max(0, Math.min(this.photos().length - 1, this.photoIndex() + delta));
+    const reduced = this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollTo({ left: index * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+  }
 
   constructor() {
     afterNextRender(() => {
@@ -60,7 +77,7 @@ export class ListingSheet {
   protected imageFailed(event: Event): void {
     const image = event.currentTarget as HTMLImageElement;
     image.onerror = null;
-    image.src = this.imageFallback;
+    if (!image.src.endsWith(this.imageFallback)) image.src = this.imageFallback;
   }
 
   protected start(event: PointerEvent): void {

@@ -226,7 +226,7 @@ export class Discover {
   }
 
   protected cardPhoto(url: string): string {
-    if (url.startsWith('/assets/demo-stays/') && url.endsWith('.jpg')) return url.slice(0, -4) + '-640.jpg';
+    if (/^\/assets\/demo-stays\/(apartment|chalet|corporate|family|villa)\.jpg$/.test(url)) return url.slice(0, -4) + '-640.jpg';
     return url || this.imageFallback;
   }
 }

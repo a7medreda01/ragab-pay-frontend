@@ -40,3 +40,11 @@ footer { display: none; }
   footer p { margin: 0; font-size: .88rem; }
   footer button { min-height: 44px; min-width: 132px; padding: 5px 12px; border: 0; border-radius: 10px; background: var(--blue); color: white; font-weight: 700; }
 }
+
+.sheet-photo-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-inline:contain; }
+.sheet-photo-track img { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
+.sheet-arrow { position:absolute; inset-block-start:50%; transform:translateY(-50%); z-index:1; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; color:#fff; background:#102e4d9c; }
+.sheet-arrow.previous { left:10px; } .sheet-arrow.next { right:10px; }
+.sheet-arrow.previous app-icon { transform:rotate(90deg); } .sheet-arrow.next app-icon { transform:rotate(-90deg); }
+.sheet-arrow:disabled { visibility:hidden; }
+.sheet-photo-count { position:absolute; inset-block-end:22px; inset-inline-end:12px; color:white; background:#102e4dc7; border-radius:99px; padding:.2rem .55rem; font-size:.75rem; pointer-events:none; }

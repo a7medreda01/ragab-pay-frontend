@@ -9,7 +9,18 @@
       <a class="sheet-open" [routerLink]="['/stay', listing().id]" [attr.aria-label]="'detail.open' | translate">
         <app-icon name="open" />
       </a>
-      <img [src]="listing().imageUrl || imageFallback" alt="" (error)="imageFailed($event)">
+      <div #photoTrack class="sheet-photo-track" dir="ltr" (scroll)="trackPhoto($event)">
+        @for (photo of photos(); track photo) {
+          <img [src]="photo" alt="" [attr.loading]="$first ? 'eager' : 'lazy'" draggable="false" (error)="imageFailed($event)">
+        }
+      </div>
+      @if (photos().length > 1) {
+        <button class="sheet-arrow previous" type="button" [disabled]="photoIndex() === 0"
+          [attr.aria-label]="'trips.previous' | translate" (click)="movePhoto(photoTrack, -1)"><app-icon name="expand" /></button>
+        <button class="sheet-arrow next" type="button" [disabled]="photoIndex() >= photos().length - 1"
+          [attr.aria-label]="'trips.next' | translate" (click)="movePhoto(photoTrack, 1)"><app-icon name="expand" /></button>
+        <span class="sheet-photo-count"><bdi>{{ photoIndex() + 1 }} / {{ photos().length }}</bdi></span>
+      }
     </div>
     <div class="content">
       <header>
