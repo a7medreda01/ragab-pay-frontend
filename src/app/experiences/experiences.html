@@ -216,7 +216,7 @@
       @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
       <ng-container *ngTemplateOutlet="experienceBooking; context: { $implicit: row }" />
     </div>
-    <p sheet-price><strong>{{ row.unitPrice | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.0-0' }}</strong> · {{ ('experience.' +
+    <p sheet-price><strong>{{ row.unitPrice | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-0' }}</strong> · {{ ('experience.' +
       row.pricing) | translate }}</p>
   </app-preview-sheet>
   }
@@ -409,7 +409,7 @@
                 }
               </div>
               <div class="host-slot-actions">
-                <strong class="host-slot-price">{{ slot.price | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.0-2' }}</strong>
+                <strong class="host-slot-price">{{ slot.price | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-2' }}</strong>
                 <button type="button" class="secondary host-mini-btn" [disabled]="busy()"
                   (click)="startEditHostSlot(slot)">{{ i18n.language() === 'ar' ? 'تعديل' : 'Edit' }}</button>
                 <button type="button" class="secondary host-mini-btn danger-outline" [disabled]="busy()"
@@ -462,7 +462,7 @@
           <div><small>{{ i18n.language() === 'ar' ? 'المدينة / الوجهة' : 'Location' }}</small><strong>{{ d.location ||
               '—' }}</strong></div>
           <div><small>{{ i18n.language() === 'ar' ? 'السعر' : 'Price' }}</small><strong>{{ d.unitPrice |
-              currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.0-2' }} · {{ ('experience.' + d.pricing) | translate }}</strong></div>
+              currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-2' }} · {{ ('experience.' + d.pricing) | translate }}</strong></div>
           <div><small>{{ i18n.language() === 'ar' ? 'المدة' : 'Duration' }}</small><strong>{{ 'experience.minutes' |
               translate:{count:d.durationMinutes} }}</strong></div>
           @if (d.pickupLocation && d.dropoffLocation) {
@@ -501,7 +501,7 @@
                 <span>{{ 'experience.available' | translate:{count:s.availableSeats} }} / {{ s.capacity }}</span>
                 @if (s.place) { <span class="host-place-tag">📍 {{ s.place }}</span> }
               </div>
-              <strong class="host-slot-price">{{ s.price | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.0-2' }}</strong>
+              <strong class="host-slot-price">{{ s.price | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-2' }}</strong>
             </div>
             }
           </div>
@@ -541,7 +541,7 @@
         <p class="experience-detail-overview-copy" dir="auto">{{ description(row) }}</p>
         <div class="experience-detail-overview-price">
           <small>{{ 'experience.priceFrom' | translate }}</small>
-          <strong>{{ row.unitPrice | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.0-0' }}</strong>
+          <strong>{{ row.unitPrice | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-0' }}</strong>
           <span>{{ ('experience.' + row.pricing) | translate }}</span>
         </div>
       </section>
@@ -588,7 +588,7 @@
 <ng-template #experienceBooking let-row>
   <aside class="experience-booking-panel" aria-labelledby="experience-booking-title">
     <div class="experience-booking-price"><small>{{ 'experience.priceFrom' | translate }}</small><strong>{{
-        row.unitPrice | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate
+        row.unitPrice | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate
         }}</span></div>
     @if (bookingSuccess()) {
     <div class="exp-book-success">
@@ -612,7 +612,7 @@
       <details class="experience-detail-session">
         <summary><span><app-icon name="calendar" />{{ time(slot.startsAt) }}@if (slot.place) { · 📍 {{ slot.place }}
             }</span><small>{{ 'experience.available' | translate:{count:slot.availableSeats} }}</small></summary>
-        <p class="experience-session-price">{{ slot.price | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.2-2' }} · {{ ('experience.' +
+        <p class="experience-session-price">{{ slot.price | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.2-2' }} · {{ ('experience.' +
           row.pricing) | translate }}</p>
         @if (slot.availableSeats > 0) {
         <form class="experience-detail-quote" (submit)="quote($event, row.id, slot.id)">
@@ -625,8 +625,8 @@
         @if (price.slot === slot.id) {
         <div class="experience-price-summary">
           <span>{{ 'experience.attendees' | translate }}: {{ price.attendees }}</span>
-          <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.2-2' }}</span>
-          <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':(i18n.language() === 'ar' ? '?.?. ' : 'EGP '):'1.2-2' }}</strong>
+          <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.2-2' }}</span>
+          <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.2-2' }}</strong>
           <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate
             }}</button>
         </div>
