@@ -167,8 +167,6 @@
               </div>
               <div class="card-label">
                 <h4>{{ title(row) }}</h4>
-                @if (row.hostVerified) { <span class="verified">{{ i18n.language() === 'ar' ? 'مالك موثق ✓' : 'Verified
-                  host ✓' }}</span> }
                 @if (location(row)) { <p class="card-location">{{ location(row) }}</p> }
                 <div class="experience-price-rating">
                   <p class="experience-card-price"><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0'
