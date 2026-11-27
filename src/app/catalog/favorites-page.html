@@ -18,7 +18,7 @@
         <a class="saved-info" [routerLink]="['/stay', row.id]">
           <h2>{{ row.name }}</h2>
           <p class="saved-location">{{ row.location }}</p>
-          <p class="saved-price"><strong>{{ row.nightlyRate | currency:'EGP':'symbol':'1.0-0' }}</strong><span> / {{ 'discover.night' | translate }}</span></p>
+          <p class="saved-price"><strong>{{ row.nightlyRate | currency:'EGP':(i18n.language() === 'ar' ? 'ج.م. ' : 'EGP '):'1.0-0' }}</strong><span> / {{ 'discover.night' | translate }}</span></p>
         </a>
       </article>
     }
