@@ -34,7 +34,7 @@
               {{ ('notice.' + item.kind) | translate }}
             </a>
           </h2>
-          <time><bdi>{{ item.createdAt | date:'medium' }}</bdi></time>
+          <time><bdi>{{ item.createdAt | date:'short' }}</bdi></time>
         </div>
         @if (!item.readAt) {
           <button type="button" class="mark-one-btn" [disabled]="busy()" (click)="mark(item.id)">{{ 'notice.mark' | translate }}</button>
@@ -49,9 +49,9 @@
     }
   </div>
 
-  @if (more()) {
-    <div class="notif-pager">
-      <button type="button" class="mark-all-btn" [disabled]="busy()" (click)="load(true)">{{ 'policy.older' | translate }}</button>
-    </div>
-  }
+  <div #sentinel class="notif-sentinel" aria-hidden="true">
+    @if (loadingMore()) {
+      <span class="notif-spinner"></span>
+    }
+  </div>
 </main>

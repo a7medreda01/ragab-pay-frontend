@@ -1,396 +1,545 @@
-<section class="operations" [class.experience-admin]="mode === 'admin'" [class.experience-embedded]="embedded()" [attr.role]="embedded() ? null : 'main'" aria-labelledby="experience-heading">
+<section class="operations" [class.experience-admin]="mode === 'admin'" [class.experience-embedded]="embedded()"
+  [attr.role]="embedded() ? null : 'main'" aria-labelledby="experience-heading">
   @if (embedded()) {
-    <h2 id="experience-heading">{{ headings[mode] | translate }}</h2>
+  <h2 id="experience-heading">{{ headings[mode] | translate }}</h2>
   } @else if (mode === 'public') {
-    <h1 id="experience-heading" class="experience-sr-only">{{ headings[mode] | translate }}</h1>
+  <h1 id="experience-heading" class="experience-sr-only">{{ headings[mode] | translate }}</h1>
   } @else if (mode === 'host') {
-    <header class="host-exp-topbar">
-      <a class="host-back-pill" routerLink="/host"><app-icon name="back" />{{ 'host.title' | translate }}</a>
-      <div class="host-exp-titlebar">
-        <h1 id="experience-heading">{{ headings[mode] | translate }}</h1>
-        <button type="button" class="host-add-primary" (click)="openWizard(null)">{{ i18n.language() === 'ar' ? '+ أضف خدمة جديدة' : '+ Add service' }}</button>
-      </div>
-    </header>
+  <header class="host-exp-topbar">
+    <a class="host-back-pill" routerLink="/host"><app-icon name="back" />{{ 'host.title' | translate }}</a>
+    <div class="host-exp-titlebar">
+      <h1 id="experience-heading">{{ headings[mode] | translate }}</h1>
+      <button type="button" class="host-add-primary" (click)="openWizard(null)">{{ i18n.language() === 'ar' ? '+ أضف
+        خدمة جديدة' : '+ Add service' }}</button>
+    </div>
+  </header>
   } @else {
-    <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
-    <h1 id="experience-heading">{{ headings[mode] | translate }}</h1>
+  <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <h1 id="experience-heading">{{ headings[mode] | translate }}</h1>
   }
   @if (error() && !preview()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
   @if (notice()) { <p role="status">{{ notice() | translate }}</p> }
   @if (mode === 'host') {
-    @if (wizardOpen()) {
-      <app-service-wizard [service]="$any(wizardService())" [startStep]="wizardStart()" (closed)="closeWizard($event)" />
-    }
-    <details class="host-redeem-card">
-      <summary>{{ 'experience.redeem' | translate }}</summary>
-      <form class="host-redeem-form" (submit)="redeem($event)">
-        <label>{{ 'experience.voucher' | translate }}<input name="code" dir="ltr" maxlength="32" minlength="32" required [placeholder]="i18n.language() === 'ar' ? 'أدخل رمز الدخول المكون من 32 حرفاً' : 'Enter 32-char voucher code'"></label>
-        <button type="submit" [disabled]="busy()">{{ 'experience.redeem' | translate }}</button>
-      </form>
-    </details>
+  @if (wizardOpen()) {
+  <app-service-wizard [service]="$any(wizardService())" [startStep]="wizardStart()" (closed)="closeWizard($event)" />
+  }
+  <details class="host-redeem-card">
+    <summary>{{ 'experience.redeem' | translate }}</summary>
+    <form class="host-redeem-form" (submit)="redeem($event)">
+      <label>{{ 'experience.voucher' | translate }}<input name="code" dir="ltr" maxlength="32" minlength="32" required
+          [placeholder]="i18n.language() === 'ar' ? 'أدخل رمز الدخول المكون من 32 حرفاً' : 'Enter 32-char voucher code'"></label>
+      <button type="submit" [disabled]="busy()">{{ 'experience.redeem' | translate }}</button>
+    </form>
+  </details>
   }
   @if (mode === 'public') {
-    @if (detailId) {
-      @if (selectedExperience(); as row) {
-        <ng-container *ngTemplateOutlet="experienceDetail; context: { $implicit: row }" />
-      } @else if (busy()) {
-        <app-skeleton variant="detail" [label]="'state.loading' | translate" />
-      } @else {
-        <section class="experience-not-found"><h2>{{ 'experience.notFound' | translate }}</h2><a routerLink="/experiences">{{ 'experience.back' | translate }}</a></section>
-      }
-    } @else {
-    <section class="catalog experience-explorer" aria-labelledby="experience-explorer-title">
-      <div class="catalog-heading">
-        <h2 id="experience-explorer-title">{{ 'experience.title' | translate }}</h2>
-        <div class="experience-heading-actions">
-          <div class="filters" role="group" [attr.aria-label]="'experience.categories' | translate">
-            <button type="button" [attr.aria-pressed]="selectedCategory() === 'all'" (click)="selectedCategory.set('all')">{{ 'experience.all' | translate }}</button>
-            @for (category of categories; track category) {
-              <button type="button" [attr.aria-pressed]="selectedCategory() === category" (click)="selectedCategory.set(category)">{{ settings.name('service', category) }}</button>
-            }
-          </div>
-          <a class="experience-reservations-link" routerLink="/experiences/reservations">{{ 'experience.mine' | translate }}</a>
-        </div>
-      </div>
-      @if (busy() && !rows().length) { <app-skeleton variant="cards" [label]="'state.loading' | translate" /> }
-      @if (error()) { <p role="alert">{{ 'experience.failed' | translate }}</p><button class="retry" type="button" (click)="list(0)">{{ 'state.retry' | translate }}</button> }
-      @if (rows().length || (!busy() && !error())) {
-        @if (!displayedRows().length) { <p role="status">{{ 'experience.empty' | translate }}</p> }
-        <div class="grid experience-grid">
-          @for (shelf of shelves(); track shelf.category) {
-            <section class="shelf" [attr.aria-labelledby]="'experience-shelf-' + shelf.category">
-              <h3 [id]="'experience-shelf-' + shelf.category">{{ settings.name('service', shelf.category) }}</h3>
-              <div class="shelf-cards" (scroll.passive)="onShelfScroll($event)">
-                @for (row of shelf.rows; track row.id) {
-                  <article>
-                    <a class="card experience-card-link" [href]="'/experiences/' + row.id" [attr.aria-label]="title(row)" (click)="openPreview($event, row)">
-                      <div class="photo">
-                        <img [src]="image(row)" [alt]="title(row)" loading="lazy" decoding="async" (error)="imageFailed($event)">
-                        <div class="experience-photo-badges">
-                          <span class="experience-category" [attr.title]="settings.name('service', row.category)">{{ settings.name('service', row.category) }}</span>
-                          <span class="experience-duration" [attr.title]="'experience.minutes' | translate:{count:row.durationMinutes}">
-                            <app-icon name="clock" /><bdi dir="ltr">{{ row.durationMinutes }}m</bdi>
-                          </span>
-                        </div>
-                      </div>
-                      <div class="card-label">
-                        <h4>{{ title(row) }}</h4>
-                        <p class="card-location">{{ location(row) }}</p>
-                        <div class="experience-price-rating">
-                          <p class="experience-card-price"><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>· {{ ('experience.' + row.pricing) | translate }}</span></p>
-                          @if (row.rating != null) {
-                            <p class="experience-card-rating"><app-icon name="star" class="filled" /><strong>{{ row.rating | number:'1.1-2' }}</strong><span>({{ row.reviewCount ?? 0 }})</span></p>
-                          }
-                        </div>
-                      </div>
-                    </a>
-                  </article>
-                }
-              </div>
-            </section>
+  @if (detailId) {
+  @if (selectedExperience(); as row) {
+  <ng-container *ngTemplateOutlet="experienceDetail; context: { $implicit: row }" />
+  } @else if (busy()) {
+  <app-skeleton variant="detail" [label]="'state.loading' | translate" />
+  } @else {
+  <section class="experience-not-found">
+    <h2>{{ 'experience.notFound' | translate }}</h2><a routerLink="/experiences">{{ 'experience.back' | translate }}</a>
+  </section>
+  }
+  } @else {
+  <section class="catalog experience-explorer" aria-labelledby="experience-explorer-title">
+    <div class="catalog-heading">
+      <h2 id="experience-explorer-title">{{ 'experience.title' | translate }}</h2>
+      <div class="experience-heading-actions">
+        <div class="filters exp-icon-filters" role="group" [attr.aria-label]="'experience.categories' | translate">
+          <a class="exp-cat-tile" [class.active]="selectedCategory() === 'all'" routerLink="/"
+            [queryParams]="{ view: 'experiences' }" (click)="$event.preventDefault(); selectCategoryFilter('all')">
+            <span class="exp-cat-art" aria-hidden="true">
+              <img src="/assets/service-icons/all.png" alt="" width="56" height="56"
+                (error)="$any($event.target).style.display='none'" />
+            </span>
+            <span>{{ 'experience.all' | translate }}</span>
+          </a>
+          @for (category of categories; track category) {
+          <a class="exp-cat-tile" [class.active]="selectedCategory() === category" [routerLink]="['/experiences']"
+            [queryParams]="{ category }" (click)="onCategoryTileClick($event, category)">
+            <span class="exp-cat-art" aria-hidden="true">
+              <img [src]="categoryIconUrl(category)" alt="" width="56" height="56"
+                (error)="$any($event.target).style.display='none'; $any($event.target).nextElementSibling.style.display='grid'" />
+              <span class="exp-cat-fallback" style="display:none"><i class="bi bi-compass"></i></span>
+            </span>
+            <span>{{ settings.name('service', category) }}</span>
+          </a>
           }
         </div>
+      </div>
+    </div>
+    @if (!embedded()) {
+    <div class="exp-slim-bar">
+      <a class="exp-back-pill" routerLink="/" [queryParams]="{ view: 'experiences' }">
+        <i class="bi bi-arrow-right"></i> {{ i18n.language() === 'ar' ? 'كل الخدمات' : 'All services' }}
+      </a>
+      <details class="exp-filter-menu" #expFilterMenu>
+        <summary class="exp-filter-trigger" [attr.aria-label]="i18n.language() === 'ar' ? 'تصفية النتائج' : 'Filters'"
+          [attr.title]="i18n.language() === 'ar' ? 'تصفية النتائج' : 'Filters'">
+          <app-icon name="filter" />
+        </summary>
+        <div class="exp-filter-dropdown">
+          <label>
+            <span>{{ i18n.language() === 'ar' ? 'البحث بالاسم أو المنطقة' : 'Search' }}</span>
+            <input type="search" [value]="filterText()" (input)="filterText.set($any($event.target).value)"
+              [placeholder]="i18n.language() === 'ar' ? 'ابحث...' : 'Search...'" />
+          </label>
+          <div class="exp-filter-row">
+            <label>
+              <span>{{ i18n.language() === 'ar' ? 'السعر من' : 'Min price' }}</span>
+              <input type="number" min="0" step="50" [value]="minPrice() ?? ''"
+                (change)="minPrice.set($any($event.target).value ? +$any($event.target).value : null)"
+                placeholder="0" />
+            </label>
+            <label>
+              <span>{{ i18n.language() === 'ar' ? 'إلى' : 'Max price' }}</span>
+              <input type="number" min="0" step="50" [value]="maxPrice() ?? ''"
+                (change)="maxPrice.set($any($event.target).value ? +$any($event.target).value : null)"
+                placeholder="—" />
+            </label>
+          </div>
+          <label>
+            <span>{{ i18n.language() === 'ar' ? 'الترتيب' : 'Sort' }}</span>
+            <select [value]="sortOrder()" (change)="sortOrder.set($any($event.target).value)">
+              <option value="default">{{ i18n.language() === 'ar' ? 'الترتيب الافتراضي' : 'Default' }}</option>
+              <option value="price_asc">{{ i18n.language() === 'ar' ? 'الأقل سعراً' : 'Lowest price' }}</option>
+              <option value="price_desc">{{ i18n.language() === 'ar' ? 'الأعلى سعراً' : 'Highest price' }}</option>
+            </select>
+          </label>
+          <button type="button" class="exp-filter-done" (click)="expFilterMenu.open = false">
+            {{ i18n.language() === 'ar' ? 'تطبيق' : 'Apply' }}
+          </button>
+        </div>
+      </details>
+    </div>
+    }
+    @if (busy() && !rows().length) { <app-skeleton variant="cards" [label]="'state.loading' | translate" /> }
+    @if (error()) { <p role="alert">{{ 'experience.failed' | translate }}</p><button class="retry" type="button"
+      (click)="list(0)">{{ 'state.retry' | translate }}</button> }
+    @if (rows().length || (!busy() && !error())) {
+    @if (!displayedRows().length) {
+    <div class="exp-empty-state" role="status">
+      <i class="bi bi-compass"></i>
+      <p>{{ 'experience.empty' | translate }}</p>
+      @if (selectedCategory() !== 'all') {
+      <button type="button" class="exp-reset-btn" (click)="selectedCategory.set('all')">{{ 'experience.all' | translate
+        }}</button>
       }
-      @if (busy() && rows().length && !preview()) { <app-skeleton variant="cards" [count]="3" [label]="'experience.loading' | translate" /> }
-    </section>
-    @if (preview(); as row) {
-      <app-preview-sheet [title]="title(row)" [photos]="previewPhotos()" [detailLink]="['/experiences', row.id]"
-        detailLabel="experience.detailsAndBooking" (dismissed)="closePreview()">
-        <p sheet-meta>{{ location(row) }} · {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</p>
-        <div class="experience-sheet-copy">
-          <h3>{{ settings.name('service', row.category) }}</h3>
-          <p dir="auto">{{ description(row) }}</p>
-          <p>{{ 'experience.hostedBy' | translate }} <strong>{{ hostName(row) }}</strong></p>
-        </div>
-        <ng-container *ngTemplateOutlet="experienceSections; context: { $implicit: row }" />
-        <div #sheetBooking class="experience-sheet-booking" tabindex="-1">
-          @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
-          <ng-container *ngTemplateOutlet="experienceBooking; context: { $implicit: row }" />
-        </div>
-        <p sheet-price><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong> · {{ ('experience.' + row.pricing) | translate }}</p>
-      </app-preview-sheet>
+    </div>
     }
+    <div class="grid experience-grid" [class.exp-vertical-grid]="!embedded() || selectedCategory() !== 'all'">
+      @for (shelf of shelves(); track shelf.category) {
+      <section class="shelf" [attr.aria-labelledby]="'experience-shelf-' + shelf.category">
+        @if (selectedCategory() === 'all') {
+        <h3 [id]="'experience-shelf-' + shelf.category">
+          {{ settings.name('service', shelf.category) }}
+          <a class="shelf-arrow" [routerLink]="['/experiences']" [queryParams]="searchQuery().trim() ? { category: shelf.category, city: searchQuery().trim() } : { category: shelf.category }"
+            [attr.aria-label]="('discover.browseSection' | translate) + ' · ' + settings.name('service', shelf.category)">
+            <app-icon name="forward" />
+          </a>
+        </h3>
+        } @else {
+        <h3 [id]="'experience-shelf-' + shelf.category">{{ settings.name('service', shelf.category) }}</h3>
+        }
+        <div class="shelf-cards" (scroll.passive)="onShelfScroll($event)">
+          @for (row of (selectedCategory() === 'all' ? shelf.rows.slice(0, 5) : shelf.rows); track row.id) {
+          <article>
+            <a class="card experience-card-link" [href]="'/experiences/' + row.id" [attr.aria-label]="title(row)"
+              (click)="openPreview($event, row)">
+              <div class="photo">
+                <img [src]="image(row)" [alt]="title(row)" loading="lazy" decoding="async"
+                  (error)="imageFailed($event)">
+                <div class="experience-photo-badges">
+                  <span class="experience-category" [attr.title]="settings.name('service', row.category)">{{
+                    settings.name('service', row.category) }}</span>
+                  @if (row.category === 'qr') {
+                  <span class="experience-duration"><i class="bi bi-qr-code"></i> QR</span>
+                  } @else if (row.durationMinutes > 0) {
+                  <span class="experience-duration"
+                    [attr.title]="'experience.minutes' | translate:{count:row.durationMinutes}">
+                    <app-icon name="clock" /><bdi dir="ltr">{{ row.durationMinutes }}m</bdi>
+                  </span>
+                  }
+                </div>
+              </div>
+              <div class="card-label">
+                <h4>{{ title(row) }}</h4>
+                @if (row.hostVerified) { <span class="verified">{{ i18n.language() === 'ar' ? 'مالك موثق ✓' : 'Verified
+                  host ✓' }}</span> }
+                @if (location(row)) { <p class="card-location">{{ location(row) }}</p> }
+                <div class="experience-price-rating">
+                  <p class="experience-card-price"><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0'
+                      }}</strong><span>· {{ ('experience.' + row.pricing) | translate }}</span></p>
+                  @if (row.rating != null) {
+                  <p class="experience-card-rating"><app-icon name="star" class="filled" /><strong>{{ row.rating |
+                      number:'1.1-2' }}</strong><span>({{ row.reviewCount ?? 0 }})</span></p>
+                  }
+                </div>
+              </div>
+            </a>
+          </article>
+          }
+          @if (selectedCategory() === 'all' && shelf.rows.length >= 2) {
+          <a class="section-card exp-section-card" [routerLink]="['/experiences']"
+            [queryParams]="searchQuery().trim() ? { category: shelf.category, city: searchQuery().trim() } : { category: shelf.category }"
+            [attr.aria-label]="('discover.browseSection' | translate) + ' · ' + settings.name('service', shelf.category)">
+            <span class="section-photos" aria-hidden="true">
+              @for (r of shelf.rows.slice(0, 3); track r.id) {
+              <img [src]="image(r)" alt="" loading="lazy" decoding="async" (error)="imageFailed($event)">
+              }
+            </span>
+            <strong>{{ 'discover.browseSection' | translate }}</strong>
+          </a>
+          }
+        </div>
+      </section>
+      }
+    </div>
+    @if (busy() && rows().length && !preview()) { <app-skeleton variant="cards" [count]="3"
+      [label]="'experience.loading' | translate" /> }
     }
+  </section>
+  @if (preview(); as row) {
+  <app-preview-sheet [title]="title(row)" [photos]="previewPhotos()" [detailLink]="['/experiences', row.id]"
+    detailLabel="experience.detailsAndBooking" (dismissed)="closePreview()">
+    <p sheet-meta>@if (location(row)) { {{ location(row) }} }@if (row.durationMinutes > 0 && row.category !== 'qr') {
+      @if (location(row)) { · } {{ 'experience.minutes' | translate:{count:row.durationMinutes} }} }</p>
+    @if (row.hostVerified) { <p sheet-meta class="exp-verified-row"><span class="exp-verified-badge">{{ i18n.language() === 'ar' ? 'مالك موثق ✓' : 'Verified host ✓' }}</span></p> }
+    <div class="experience-sheet-copy" [attr.dir]="i18n.direction()">
+      <h3>{{ settings.name('service', row.category) }}</h3>
+      <p [attr.dir]="i18n.direction()">{{ description(row) }}</p>
+      <p>{{ 'experience.hostedBy' | translate }} <strong>{{ hostName(row) }}</strong></p>
+    </div>
+    <ng-container *ngTemplateOutlet="experienceSections; context: { $implicit: row }" />
+    <div #sheetBooking class="experience-sheet-booking" tabindex="-1">
+      @if (error()) { <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p> }
+      <ng-container *ngTemplateOutlet="experienceBooking; context: { $implicit: row }" />
+    </div>
+    <p sheet-price><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong> · {{ ('experience.' +
+      row.pricing) | translate }}</p>
+  </app-preview-sheet>
+  }
+  }
   } @else {
   @for (row of rows(); track row.id) {
-    <section class="host-service-card">
-      <div class="host-service-top">
-        @if (row.imageUrl) {
-          <img class="host-card-thumb" [src]="image(row)" [alt]="row.title" loading="lazy" decoding="async" (error)="imageFailed($event)" (click)="openDetails(row)">
-        }
-        <div class="host-service-body">
-          <div class="host-badges-bar">
-            <span class="host-cat-badge">{{ settings.name('service', row.category) }}</span>
-            <span class="host-status-pill" [attr.data-status]="row.status">{{ ('status.' + row.status) | translate }}</span>
-          </div>
+  <section class="host-service-card">
+    <div class="host-service-top">
+      @if (row.imageUrl) {
+      <img class="host-card-thumb" [src]="image(row)" [alt]="row.title" loading="lazy" decoding="async"
+        (error)="imageFailed($event)" (click)="openDetails(row)">
+      }
+      <div class="host-service-body">
+        <div class="host-badges-bar">
+          <span class="host-cat-badge">{{ settings.name('service', row.category) }}</span>
+          <span class="host-status-pill" [attr.data-status]="row.status">{{ ('status.' + row.status) | translate
+            }}</span>
+        </div>
 
-          <h2 class="host-card-title">
-            <button type="button" class="host-title-link" (click)="openDetails(row)">{{ row.title }}</button>
-          </h2>
+        <h2 class="host-card-title">
+          <button type="button" class="host-title-link" (click)="openDetails(row)">{{ row.title }}</button>
+        </h2>
 
-          <div class="host-service-meta">
-            <span><app-icon name="map" /> {{ row.location || (i18n.language() === 'ar' ? 'بدون مدينة' : 'No location') }}</span>
-            <span><app-icon name="clock" /> {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</span>
-            @if (row.pickupLocation && row.dropoffLocation) {
-              <span class="host-route-chip">{{ row.pickupLocation }} → {{ row.dropoffLocation }}</span>
-            }
-          </div>
-
-          @if (row.places?.length) {
-            <div class="host-places-inline">
-              @for (p of row.places; track p) {
-                <span class="host-place-tag">📍 {{ p }}</span>
-              }
-            </div>
+        <div class="host-service-meta">
+          <span><app-icon name="map" /> {{ row.location || (i18n.language() === 'ar' ? 'بدون مدينة' : 'No location')
+            }}</span>
+          <span><app-icon name="clock" /> {{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</span>
+          @if (row.pickupLocation && row.dropoffLocation) {
+          <span class="host-route-chip">{{ row.pickupLocation }} → {{ row.dropoffLocation }}</span>
           }
+        </div>
 
-          <p class="host-service-desc" dir="auto">{{ row.description }}</p>
+        @if (row.places?.length) {
+        <div class="host-places-inline">
+          @for (p of row.places; track p) {
+          <span class="host-place-tag">📍 {{ p }}</span>
+          }
+        </div>
+        }
 
-          <div class="host-card-footer">
-            <p class="host-service-price">
-              <strong>{{ row.unitPrice | currency:'EGP':(mode === 'admin' ? ('currency.symbol' | translate) : 'symbol'):'1.0-2' }}</strong>
-              <span>· {{ ('experience.' + row.pricing) | translate }}</span>
-            </p>
+        <p class="host-service-desc" dir="auto">{{ row.description }}</p>
 
-            <div class="host-card-actions">
-              <button type="button" class="secondary" (click)="openDetails(row)">
-                {{ i18n.language() === 'ar' ? 'عرض التفاصيل' : 'Details' }}
-              </button>
+        <div class="host-card-footer">
+          <p class="host-service-price">
+            <strong>{{ row.unitPrice | currency:'EGP':(mode === 'admin' ? ('currency.symbol' | translate) :
+              'symbol'):'1.0-2' }}</strong>
+            <span>· {{ ('experience.' + row.pricing) | translate }}</span>
+          </p>
 
-              @if (mode === 'host' && row.status !== 'Pending') {
-                <button type="button" class="secondary" [disabled]="busy()" (click)="openWizard(row, 1)">
-                  {{ i18n.language() === 'ar' ? 'تعديل الخدمة' : 'Edit service' }}
-                </button>
-              }
+          <div class="host-card-actions">
+            <button type="button" class="secondary" (click)="openDetails(row)">
+              {{ i18n.language() === 'ar' ? 'عرض التفاصيل' : 'Details' }}
+            </button>
 
-              @if (mode === 'host') {
-                <button type="button" class="secondary" [disabled]="busy()" (click)="openScheduleModal(row)">
-                  {{ i18n.language() === 'ar' ? 'المواعيد والأماكن' : 'Schedule & places' }}
-                </button>
-              }
+            @if (mode === 'host' && row.status !== 'Pending') {
+            <button type="button" class="secondary" [disabled]="busy()" (click)="openWizard(row, 1)">
+              {{ i18n.language() === 'ar' ? 'تعديل الخدمة' : 'Edit service' }}
+            </button>
+            }
 
-              @if (mode === 'host' && (row.status === 'Draft' || row.status === 'Paused')) {
-                <button type="button" [disabled]="busy()" (click)="openWizard(row, 6)">{{ 'experience.submit' | translate }}</button>
-              }
-              @if (mode === 'admin' && row.status === 'Pending') {
-                <button type="button" [disabled]="busy()" (click)="publish(row, true)">{{ 'host.publish' | translate }}</button>
-              }
-              @if (row.status === 'Pending' || row.status === 'Published') {
-                <button type="button" class="secondary danger-outline" [disabled]="busy()" (click)="publish(row, false)">{{ (row.status === 'Pending' ? 'host.withdraw' : 'host.pause') | translate }}</button>
-              }
-            </div>
+            @if (mode === 'host') {
+            <button type="button" class="secondary" [disabled]="busy()" (click)="openScheduleModal(row)">
+              {{ i18n.language() === 'ar' ? 'المواعيد والأماكن' : 'Schedule & places' }}
+            </button>
+            }
+
+            @if (mode === 'host' && (row.status === 'Draft' || row.status === 'Paused')) {
+            <button type="button" [disabled]="busy()" (click)="openWizard(row, 6)">{{ 'experience.submit' | translate
+              }}</button>
+            }
+            @if (mode === 'admin' && row.status === 'Pending') {
+            <button type="button" [disabled]="busy()" (click)="publish(row, true)">{{ 'host.publish' | translate
+              }}</button>
+            }
+            @if (row.status === 'Pending' || row.status === 'Published') {
+            <button type="button" class="secondary danger-outline" [disabled]="busy()" (click)="publish(row, false)">{{
+              (row.status === 'Pending' ? 'host.withdraw' : 'host.pause') | translate }}</button>
+            }
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
   } @empty { @if (!busy() && !error()) { <p>{{ 'experience.empty' | translate }}</p> } }
-  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="list(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
-  @if (more()) { <button type="button" [disabled]="busy()" (click)="list(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="list(offset() - 20)">{{ 'trips.previous' |
+    translate }}</button> }
+  @if (more()) { <button type="button" [disabled]="busy()" (click)="list(offset() + 20)">{{ 'trips.next' | translate
+    }}</button> }
   }
 
   @if (scheduleModalRow(); as sRow) {
-    <div class="host-detail-backdrop" (click)="closeScheduleModal()">
-      <article class="host-detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <header class="host-detail-header">
-          <div>
-            <span class="host-cat-badge">{{ i18n.language() === 'ar' ? 'إدارة المواعيد والأماكن' : 'Schedule & places' }}</span>
-            <h2>{{ sRow.title }}</h2>
-          </div>
-          <button type="button" class="exp-book-close" (click)="closeScheduleModal()">×</button>
-        </header>
+  <div class="host-detail-backdrop" (click)="closeScheduleModal()">
+    <article class="host-detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header class="host-detail-header">
+        <div>
+          <span class="host-cat-badge">{{ i18n.language() === 'ar' ? 'إدارة المواعيد والأماكن' : 'Schedule & places'
+            }}</span>
+          <h2>{{ sRow.title }}</h2>
+        </div>
+        <button type="button" class="exp-book-close" (click)="closeScheduleModal()">×</button>
+      </header>
 
-        <div class="host-detail-body">
-          @if (sRow.status !== 'Pending') {
-            <div class="host-places-manager">
-              <div class="host-drawer-head">
-                <div>
-                  <h3>{{ i18n.language() === 'ar' ? 'أماكن ونقاط تغطية الخدمة' : 'Service coverage places' }}</h3>
-                  <small>{{ i18n.language() === 'ar' ? 'المدينة الأساسية:' : 'Main city:' }} <strong>{{ sRow.location }}</strong>@if (sRow.pickupLocation && sRow.dropoffLocation) { · {{ sRow.pickupLocation }} → {{ sRow.dropoffLocation }} }</small>
-                </div>
-                <button type="button" class="secondary host-mini-btn" (click)="editRouteFromSchedule(sRow)">{{ i18n.language() === 'ar' ? 'تعديل المدينة والمسار' : 'Edit route' }}</button>
-              </div>
-              <div class="host-quick-place-bar">
-                <input [value]="quickPlaceInput()" (input)="quickPlaceInput.set($any($event.target).value)" maxlength="160" [placeholder]="i18n.language() === 'ar' ? 'أضف مكاناً أو نقطة تجمع...' : 'Add coverage place...'">
-                <button type="button" class="secondary" [disabled]="busy()" (click)="addQuickPlace(sRow)">{{ i18n.language() === 'ar' ? '+ إضافة مكان' : '+ Add' }}</button>
-              </div>
-              @if (sRow.places?.length) {
-                <div class="host-places-chips">
-                  @for (p of sRow.places; track p; let idx = $index) {
-                    <span class="host-place-editable">
-                      📍 {{ p }}
-                      <button type="button" [disabled]="busy()" (click)="removeQuickPlace(sRow, idx)" [attr.aria-label]="i18n.language() === 'ar' ? 'حذف' : 'Remove'">×</button>
-                    </span>
-                  }
-                </div>
+      <div class="host-detail-body">
+        @if (sRow.status !== 'Pending') {
+        <div class="host-places-manager">
+          <div class="host-drawer-head">
+            <div>
+              <h3>{{ i18n.language() === 'ar' ? 'أماكن ونقاط تغطية الخدمة' : 'Service coverage places' }}</h3>
+              <small>{{ i18n.language() === 'ar' ? 'المدينة الأساسية:' : 'Main city:' }} <strong>{{ sRow.location
+                  }}</strong>@if (sRow.pickupLocation && sRow.dropoffLocation) { · {{ sRow.pickupLocation }} → {{
+                sRow.dropoffLocation }} }</small>
+            </div>
+            <button type="button" class="secondary host-mini-btn" (click)="editRouteFromSchedule(sRow)">{{
+              i18n.language() === 'ar' ? 'تعديل المدينة والمسار' : 'Edit route' }}</button>
+          </div>
+          <div class="host-quick-place-bar">
+            <input [value]="quickPlaceInput()" (input)="quickPlaceInput.set($any($event.target).value)" maxlength="160"
+              [placeholder]="i18n.language() === 'ar' ? 'أضف مكاناً أو نقطة تجمع...' : 'Add coverage place...'">
+            <button type="button" class="secondary" [disabled]="busy()" (click)="addQuickPlace(sRow)">{{ i18n.language()
+              === 'ar' ? '+ إضافة مكان' : '+ Add' }}</button>
+          </div>
+          @if (sRow.places?.length) {
+          <div class="host-places-chips">
+            @for (p of sRow.places; track p; let idx = $index) {
+            <span class="host-place-editable">
+              📍 {{ p }}
+              <button type="button" [disabled]="busy()" (click)="removeQuickPlace(sRow, idx)"
+                [attr.aria-label]="i18n.language() === 'ar' ? 'حذف' : 'Remove'">×</button>
+            </span>
+            }
+          </div>
+          }
+        </div>
+        }
+
+        <div class="host-slots-manager">
+          <h3>{{ editingSlotId() ? (i18n.language() === 'ar' ? 'تعديل الموعد المحدد' : 'Edit selected session') :
+            ('experience.newSlot' | translate) }}</h3>
+          @if (slotError()) {
+          <p class="problem" role="alert">{{ slotError() }}</p>
+          }
+          <form class="host-slot-grid" (submit)="saveHostSlot($event, sRow.id)">
+            <label>
+              <span>{{ 'experience.date' | translate }}</span>
+              <input type="date" [value]="slotFormDate()" (input)="slotFormDate.set($any($event.target).value)"
+                required>
+            </label>
+            <label>
+              <span>{{ 'experience.time' | translate }}</span>
+              <input type="time" [value]="slotFormTime()" (input)="slotFormTime.set($any($event.target).value)"
+                required>
+            </label>
+            <label>
+              <span>{{ 'experience.capacity' | translate }}</span>
+              <input type="number" min="1" max="150" [value]="slotFormCapacity()"
+                (input)="slotFormCapacity.set(+$any($event.target).value)" required>
+            </label>
+            <label>
+              <span>{{ i18n.language() === 'ar' ? 'المكان / نقطة التجمع (اختياري)' : 'Place / meeting point' }}</span>
+              <input [value]="slotFormPlace()" (input)="slotFormPlace.set($any($event.target).value)" maxlength="200"
+                [placeholder]="i18n.language() === 'ar' ? 'مثال: صالة 3 / المعادي' : 'e.g. Terminal 3'">
+            </label>
+            <label>
+              <span>{{ 'experience.override' | translate }}</span>
+              <input type="number" min="0.01" max="1000000" step="0.01" [value]="slotFormPrice()"
+                (input)="slotFormPrice.set($any($event.target).value)" [placeholder]="'' + sRow.unitPrice">
+            </label>
+            <div class="host-slot-submit">
+              <button type="submit" [disabled]="busy()">
+                {{ editingSlotId() ? (i18n.language() === 'ar' ? 'حفظ التعديل' : 'Save') : ('experience.addSlot' |
+                translate) }}
+              </button>
+              @if (editingSlotId()) {
+              <button type="button" class="secondary" [disabled]="busy()" (click)="cancelEditHostSlot()">
+                {{ i18n.language() === 'ar' ? 'إلغاء' : 'Cancel' }}
+              </button>
               }
             </div>
-          }
+          </form>
 
-          <div class="host-slots-manager">
-            <h3>{{ editingSlotId() ? (i18n.language() === 'ar' ? 'تعديل الموعد المحدد' : 'Edit selected session') : ('experience.newSlot' | translate) }}</h3>
-            @if (slotError()) {
-              <p class="problem" role="alert">{{ slotError() }}</p>
-            }
-            <form class="host-slot-grid" (submit)="saveHostSlot($event, sRow.id)">
-              <label>
-                <span>{{ 'experience.date' | translate }}</span>
-                <input type="date" [value]="slotFormDate()" (input)="slotFormDate.set($any($event.target).value)" required>
-              </label>
-              <label>
-                <span>{{ 'experience.time' | translate }}</span>
-                <input type="time" [value]="slotFormTime()" (input)="slotFormTime.set($any($event.target).value)" required>
-              </label>
-              <label>
-                <span>{{ 'experience.capacity' | translate }}</span>
-                <input type="number" min="1" max="150" [value]="slotFormCapacity()" (input)="slotFormCapacity.set(+$any($event.target).value)" required>
-              </label>
-              <label>
-                <span>{{ i18n.language() === 'ar' ? 'المكان / نقطة التجمع (اختياري)' : 'Place / meeting point' }}</span>
-                <input [value]="slotFormPlace()" (input)="slotFormPlace.set($any($event.target).value)" maxlength="200" [placeholder]="i18n.language() === 'ar' ? 'مثال: صالة 3 / المعادي' : 'e.g. Terminal 3'">
-              </label>
-              <label>
-                <span>{{ 'experience.override' | translate }}</span>
-                <input type="number" min="0.01" max="1000000" step="0.01" [value]="slotFormPrice()" (input)="slotFormPrice.set($any($event.target).value)" [placeholder]="'' + sRow.unitPrice">
-              </label>
-              <div class="host-slot-submit">
-                <button type="submit" [disabled]="busy()">
-                  {{ editingSlotId() ? (i18n.language() === 'ar' ? 'حفظ التعديل' : 'Save') : ('experience.addSlot' | translate) }}
-                </button>
-                @if (editingSlotId()) {
-                  <button type="button" class="secondary" [disabled]="busy()" (click)="cancelEditHostSlot()">
-                    {{ i18n.language() === 'ar' ? 'إلغاء' : 'Cancel' }}
-                  </button>
+          <div class="host-slots-list">
+            <h4>{{ i18n.language() === 'ar' ? 'المواعيد القادمة' : 'Upcoming sessions' }} ({{ slots().length }})</h4>
+            @for (slot of slots(); track slot.id) {
+            <div class="host-slot-row" [class.editing]="editingSlotId() === slot.id">
+              <div class="host-slot-info">
+                <strong><app-icon name="calendar" /> {{ time(slot.startsAt) }}</strong>
+                <span>{{ 'experience.available' | translate:{count:slot.availableSeats} }} ({{ slot.capacity }})</span>
+                @if (slot.place) {
+                <span class="host-place-tag">📍 {{ slot.place }}</span>
                 }
               </div>
-            </form>
-
-            <div class="host-slots-list">
-              <h4>{{ i18n.language() === 'ar' ? 'المواعيد القادمة' : 'Upcoming sessions' }} ({{ slots().length }})</h4>
-              @for (slot of slots(); track slot.id) {
-                <div class="host-slot-row" [class.editing]="editingSlotId() === slot.id">
-                  <div class="host-slot-info">
-                    <strong><app-icon name="calendar" /> {{ time(slot.startsAt) }}</strong>
-                    <span>{{ 'experience.available' | translate:{count:slot.availableSeats} }} ({{ slot.capacity }})</span>
-                    @if (slot.place) {
-                      <span class="host-place-tag">📍 {{ slot.place }}</span>
-                    }
-                  </div>
-                  <div class="host-slot-actions">
-                    <strong class="host-slot-price">{{ slot.price | currency:'EGP':'symbol':'1.0-2' }}</strong>
-                    <button type="button" class="secondary host-mini-btn" [disabled]="busy()" (click)="startEditHostSlot(slot)">{{ i18n.language() === 'ar' ? 'تعديل' : 'Edit' }}</button>
-                    <button type="button" class="secondary host-mini-btn danger-outline" [disabled]="busy()" (click)="deleteHostSlot(sRow.id, slot.id)">{{ i18n.language() === 'ar' ? 'حذف' : 'Delete' }}</button>
-                  </div>
-                </div>
-              } @empty {
-                @if (!busy()) { <p class="host-empty-slots">{{ 'experience.noSlots' | translate }}</p> }
-              }
+              <div class="host-slot-actions">
+                <strong class="host-slot-price">{{ slot.price | currency:'EGP':'symbol':'1.0-2' }}</strong>
+                <button type="button" class="secondary host-mini-btn" [disabled]="busy()"
+                  (click)="startEditHostSlot(slot)">{{ i18n.language() === 'ar' ? 'تعديل' : 'Edit' }}</button>
+                <button type="button" class="secondary host-mini-btn danger-outline" [disabled]="busy()"
+                  (click)="deleteHostSlot(sRow.id, slot.id)">{{ i18n.language() === 'ar' ? 'حذف' : 'Delete' }}</button>
+              </div>
             </div>
+            } @empty {
+            @if (!busy()) { <p class="host-empty-slots">{{ 'experience.noSlots' | translate }}</p> }
+            }
           </div>
         </div>
+      </div>
 
-        <footer class="host-detail-footer">
-          <button type="button" class="secondary" (click)="closeScheduleModal()">{{ i18n.language() === 'ar' ? 'إغلاق' : 'Close' }}</button>
-        </footer>
-      </article>
-    </div>
+      <footer class="host-detail-footer">
+        <button type="button" class="secondary" (click)="closeScheduleModal()">{{ i18n.language() === 'ar' ? 'إغلاق' :
+          'Close' }}</button>
+      </footer>
+    </article>
+  </div>
   }
 
   @if (detailRow(); as d) {
-    <div class="host-detail-backdrop" (click)="closeDetails()">
-      <article class="host-detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <header class="host-detail-header">
-          <div>
-            <span class="host-cat-badge">{{ settings.name('service', d.category) }}</span>
-            <span class="host-status-pill" [attr.data-status]="d.status">{{ ('status.' + d.status) | translate }}</span>
-            <h2>{{ d.title }}</h2>
-          </div>
-          <button type="button" class="exp-book-close" (click)="closeDetails()">×</button>
-        </header>
+  <div class="host-detail-backdrop" (click)="closeDetails()">
+    <article class="host-detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header class="host-detail-header">
+        <div>
+          <span class="host-cat-badge">{{ settings.name('service', d.category) }}</span>
+          <span class="host-status-pill" [attr.data-status]="d.status">{{ ('status.' + d.status) | translate }}</span>
+          <h2>{{ d.title }}</h2>
+        </div>
+        <button type="button" class="exp-book-close" (click)="closeDetails()">×</button>
+      </header>
 
-        <div class="host-detail-body">
-          <div class="host-detail-gallery">
-            <img class="host-detail-main-img" [src]="detailPhoto() || image(d)" [alt]="d.title" (error)="imageFailed($event)">
-            @if (detailGallery(d).length > 1) {
-              <div class="host-detail-thumbs">
-                @for (imgUrl of detailGallery(d); track imgUrl) {
-                  <button type="button" [class.active]="detailPhoto() === imgUrl" (click)="detailPhoto.set(imgUrl)">
-                    <img [src]="imgUrl" alt="">
-                  </button>
-                }
-              </div>
+      <div class="host-detail-body">
+        <div class="host-detail-gallery">
+          <img class="host-detail-main-img" [src]="detailPhoto() || image(d)" [alt]="d.title"
+            (error)="imageFailed($event)">
+          @if (detailGallery(d).length > 1) {
+          <div class="host-detail-thumbs">
+            @for (imgUrl of detailGallery(d); track imgUrl) {
+            <button type="button" [class.active]="detailPhoto() === imgUrl" (click)="detailPhoto.set(imgUrl)">
+              <img [src]="imgUrl" alt="">
+            </button>
             }
           </div>
-
-          <div class="host-detail-facts">
-            <div><small>{{ i18n.language() === 'ar' ? 'المدينة / الوجهة' : 'Location' }}</small><strong>{{ d.location || '—' }}</strong></div>
-            <div><small>{{ i18n.language() === 'ar' ? 'السعر' : 'Price' }}</small><strong>{{ d.unitPrice | currency:'EGP':'symbol':'1.0-2' }} · {{ ('experience.' + d.pricing) | translate }}</strong></div>
-            <div><small>{{ i18n.language() === 'ar' ? 'المدة' : 'Duration' }}</small><strong>{{ 'experience.minutes' | translate:{count:d.durationMinutes} }}</strong></div>
-            @if (d.pickupLocation && d.dropoffLocation) {
-              <div><small>{{ i18n.language() === 'ar' ? 'المسار' : 'Route' }}</small><strong>{{ d.pickupLocation }} → {{ d.dropoffLocation }}</strong></div>
-            }
-          </div>
-
-          @if (d.places?.length) {
-            <div class="host-detail-block">
-              <h3>{{ i18n.language() === 'ar' ? 'الأماكن ونقاط التغطية' : 'Coverage places' }}</h3>
-              <div class="host-places-inline">
-                @for (p of d.places; track p) {
-                  <span class="host-place-tag">📍 {{ p }}</span>
-                }
-              </div>
-            </div>
           }
+        </div>
 
-          <div class="host-detail-block">
-            <h3>{{ 'experience.about' | translate }}</h3>
-            <p dir="auto">{{ d.description || '—' }}</p>
-          </div>
+        <div class="host-detail-facts">
+          <div><small>{{ i18n.language() === 'ar' ? 'المدينة / الوجهة' : 'Location' }}</small><strong>{{ d.location ||
+              '—' }}</strong></div>
+          <div><small>{{ i18n.language() === 'ar' ? 'السعر' : 'Price' }}</small><strong>{{ d.unitPrice |
+              currency:'EGP':'symbol':'1.0-2' }} · {{ ('experience.' + d.pricing) | translate }}</strong></div>
+          <div><small>{{ i18n.language() === 'ar' ? 'المدة' : 'Duration' }}</small><strong>{{ 'experience.minutes' |
+              translate:{count:d.durationMinutes} }}</strong></div>
+          @if (d.pickupLocation && d.dropoffLocation) {
+          <div><small>{{ i18n.language() === 'ar' ? 'المسار' : 'Route' }}</small><strong>{{ d.pickupLocation }} → {{
+              d.dropoffLocation }}</strong></div>
+          }
+        </div>
 
-          <ng-container *ngTemplateOutlet="experienceSections; context: { $implicit: d }" />
-
-          <div class="host-detail-block">
-            <h3>{{ i18n.language() === 'ar' ? 'المواعيد المتاحة القادمة' : 'Upcoming sessions' }} ({{ detailSlots().length }})</h3>
-            @if (detailSlots().length) {
-              <div class="host-detail-slots">
-                @for (s of detailSlots(); track s.id) {
-                  <div class="host-slot-row">
-                    <div class="host-slot-info">
-                      <strong>{{ time(s.startsAt) }}</strong>
-                      <span>{{ 'experience.available' | translate:{count:s.availableSeats} }} / {{ s.capacity }}</span>
-                      @if (s.place) { <span class="host-place-tag">📍 {{ s.place }}</span> }
-                    </div>
-                    <strong class="host-slot-price">{{ s.price | currency:'EGP':'symbol':'1.0-2' }}</strong>
-                  </div>
-                }
-              </div>
-            } @else {
-              <p class="host-empty-slots">{{ 'experience.noSlots' | translate }}</p>
+        @if (d.places?.length) {
+        <div class="host-detail-block">
+          <h3>{{ i18n.language() === 'ar' ? 'الأماكن ونقاط التغطية' : 'Coverage places' }}</h3>
+          <div class="host-places-inline">
+            @for (p of d.places; track p) {
+            <span class="host-place-tag">📍 {{ p }}</span>
             }
           </div>
         </div>
+        }
 
-        <footer class="host-detail-footer">
-          @if (d.status === 'Published') {
-            <a class="exp-book-link" [routerLink]="['/experiences', d.id]" (click)="closeDetails()">{{ i18n.language() === 'ar' ? 'فتح صفحة الضيف العامة' : 'Open public page' }}</a>
+        <div class="host-detail-block">
+          <h3>{{ 'experience.about' | translate }}</h3>
+          <p dir="auto">{{ d.description || '—' }}</p>
+        </div>
+
+        <ng-container *ngTemplateOutlet="experienceSections; context: { $implicit: d }" />
+
+        <div class="host-detail-block">
+          <h3>{{ i18n.language() === 'ar' ? 'المواعيد المتاحة القادمة' : 'Upcoming sessions' }} ({{ detailSlots().length
+            }})</h3>
+          @if (detailSlots().length) {
+          <div class="host-detail-slots">
+            @for (s of detailSlots(); track s.id) {
+            <div class="host-slot-row">
+              <div class="host-slot-info">
+                <strong>{{ time(s.startsAt) }}</strong>
+                <span>{{ 'experience.available' | translate:{count:s.availableSeats} }} / {{ s.capacity }}</span>
+                @if (s.place) { <span class="host-place-tag">📍 {{ s.place }}</span> }
+              </div>
+              <strong class="host-slot-price">{{ s.price | currency:'EGP':'symbol':'1.0-2' }}</strong>
+            </div>
+            }
+          </div>
+          } @else {
+          <p class="host-empty-slots">{{ 'experience.noSlots' | translate }}</p>
           }
-          @if (mode === 'host' && d.status !== 'Pending') {
-            <button type="button" (click)="editFromDetails(d)">{{ i18n.language() === 'ar' ? 'تعديل الخدمة والأماكن' : 'Edit service' }}</button>
-          }
-          <button type="button" class="secondary" (click)="closeDetails()">{{ i18n.language() === 'ar' ? 'إغلاق' : 'Close' }}</button>
-        </footer>
-      </article>
-    </div>
+        </div>
+      </div>
+
+      <footer class="host-detail-footer">
+        @if (d.status === 'Published') {
+        <a class="exp-book-link" [routerLink]="['/experiences', d.id]" (click)="closeDetails()">{{ i18n.language() ===
+          'ar' ? 'فتح صفحة الضيف العامة' : 'Open public page' }}</a>
+        }
+        @if (mode === 'host' && d.status !== 'Pending') {
+        <button type="button" (click)="editFromDetails(d)">{{ i18n.language() === 'ar' ? 'تعديل الخدمة والأماكن' : 'Edit
+          service' }}</button>
+        }
+        <button type="button" class="secondary" (click)="closeDetails()">{{ i18n.language() === 'ar' ? 'إغلاق' : 'Close'
+          }}</button>
+      </footer>
+    </article>
+  </div>
   }
 </section>
 
 <ng-template #experienceDetail let-row>
   <article class="experience-detail-page">
     <nav class="experience-detail-topbar" [attr.aria-label]="'experience.back' | translate">
-      <a class="experience-back" routerLink="/experiences"><app-icon name="back" />{{ 'experience.back' | translate }}</a>
+      <a class="experience-back" routerLink="/experiences"><app-icon name="back" />{{ 'experience.back' | translate
+        }}</a>
     </nav>
     <div class="experience-detail-hero">
       <section class="experience-detail-overview">
-        <span class="experience-detail-overview-label"><app-icon name="check" />{{ 'experience.curated' | translate }}</span>
+        <span class="experience-detail-overview-label"><app-icon name="check" />{{ 'experience.curated' | translate
+          }}</span>
         <p class="experience-detail-overview-copy" dir="auto">{{ description(row) }}</p>
         <div class="experience-detail-overview-price">
           <small>{{ 'experience.priceFrom' | translate }}</small>
@@ -399,16 +548,20 @@
         </div>
       </section>
       <div class="experience-detail-visual">
-        <figure class="experience-detail-cover"><img [src]="image(row)" [alt]="title(row)" decoding="async" fetchpriority="high" (error)="imageFailed($event)"></figure>
+        <figure class="experience-detail-cover"><img [src]="image(row)" [alt]="title(row)" decoding="async"
+            fetchpriority="high" (error)="imageFailed($event)"></figure>
         <div class="experience-detail-title-block">
-        <span class="experience-detail-kicker">{{ settings.name('service', row.category) }}</span>
-        <h1>{{ title(row) }}</h1>
-        <div class="experience-detail-meta">
-          <span><app-icon name="map" />{{ location(row) }}</span>
-          <span><app-icon name="clock" />{{ 'experience.minutes' | translate:{count:row.durationMinutes} }}</span>
-        </div>
-        <span class="experience-detail-host"><span class="host-avatar"><app-icon name="person" /></span>
-          {{ 'experience.hostedBy' | translate }} <strong>{{ hostName(row) }}</strong></span>
+          <span class="experience-detail-kicker">{{ settings.name('service', row.category) }}</span>
+          <h1>{{ title(row) }}</h1>
+          <div class="experience-detail-meta">
+            @if (location(row)) { <span><app-icon name="map" />{{ location(row) }}</span> }
+            @if (row.category === 'qr') { <span><i class="bi bi-qr-code"></i> QR</span> }
+            @else if (row.durationMinutes > 0) { <span><app-icon name="clock" />{{ 'experience.minutes' |
+              translate:{count:row.durationMinutes} }}</span> }
+            @if (row.pickupLocation) { <span><i class="bi bi-pin-map"></i> {{ row.pickupLocation }}</span> }
+          </div>
+          <span class="experience-detail-host"><span class="host-avatar"><app-icon name="person" /></span>
+            {{ 'experience.hostedBy' | translate }} <strong>{{ hostName(row) }}</strong></span>
         </div>
       </div>
     </div>
@@ -423,55 +576,67 @@
   <div class="experience-detail-content">
     <section class="experience-detail-section">
       <h3><app-icon name="star" /> {{ 'experience.highlights' | translate }}</h3>
-      <ul class="experience-detail-list">@for (highlight of highlights(row); track highlight) { <li><app-icon name="check" />{{ highlight }}</li> }</ul>
+      <ul class="experience-detail-list">@for (highlight of highlights(row); track highlight) { <li><app-icon
+            name="check" />{{ highlight }}</li> }</ul>
     </section>
     <section class="experience-detail-section">
       <h3><app-icon name="ticket" /> {{ 'experience.included' | translate }}</h3>
-      <ul class="experience-detail-list">@for (item of includes(row); track item) { <li><app-icon name="check" />{{ item }}</li> }</ul>
+      <ul class="experience-detail-list">@for (item of includes(row); track item) { <li><app-icon name="check" />{{ item
+          }}</li> }</ul>
     </section>
   </div>
 </ng-template>
 
 <ng-template #experienceBooking let-row>
   <aside class="experience-booking-panel" aria-labelledby="experience-booking-title">
-    <div class="experience-booking-price"><small>{{ 'experience.priceFrom' | translate }}</small><strong>{{ row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate }}</span></div>
+    <div class="experience-booking-price"><small>{{ 'experience.priceFrom' | translate }}</small><strong>{{
+        row.unitPrice | currency:'EGP':'symbol':'1.0-0' }}</strong><span>{{ ('experience.' + row.pricing) | translate
+        }}</span></div>
     @if (bookingSuccess()) {
-      <div class="exp-book-success">
-        <span class="exp-check-circle">✓</span>
-        <h4>{{ i18n.language() === 'ar' ? 'تم الحجز والدفع بنجاح' : 'Booking & payment confirmed' }}</h4>
-        <p>{{ i18n.language() === 'ar' ? 'تم تأكيد حجزك وتسجيل الدفع بنجاح.' : 'Your booking is confirmed and payment is recorded.' }}</p>
-        <div class="actions">
-          <a class="exp-book-link" routerLink="/experiences/reservations">{{ i18n.language() === 'ar' ? 'عرض حجوزاتي' : 'View my bookings' }}</a>
-          <button type="button" class="secondary" (click)="bookingSuccess.set(false)">{{ i18n.language() === 'ar' ? 'حجز آخر' : 'Book another' }}</button>
-        </div>
+    <div class="exp-book-success">
+      <span class="exp-check-circle">✓</span>
+      <h4>{{ i18n.language() === 'ar' ? 'تم الحجز والدفع بنجاح' : 'Booking & payment confirmed' }}</h4>
+      <p>{{ i18n.language() === 'ar' ? 'تم تأكيد حجزك وتسجيل الدفع بنجاح.' : 'Your booking is confirmed and payment is
+        recorded.' }}</p>
+      <div class="actions">
+        <a class="exp-book-link" routerLink="/experiences/reservations">{{ i18n.language() === 'ar' ? 'عرض حجوزاتي' :
+          'View my bookings' }}</a>
+        <button type="button" class="secondary" (click)="bookingSuccess.set(false)">{{ i18n.language() === 'ar' ? 'حجز
+          آخر' : 'Book another' }}</button>
       </div>
+    </div>
     } @else {
-      <h3 id="experience-booking-title">{{ 'experience.chooseSession' | translate }}</h3>
-      @if (busy() && !slots().length) { <app-skeleton variant="rows" [count]="2" [label]="'state.loading' | translate" /> }
-      <div class="experience-detail-sessions">
-        @for (slot of slots(); track slot.id) {
-          <details class="experience-detail-session">
-            <summary><span><app-icon name="calendar" />{{ time(slot.startsAt) }}@if (slot.place) { · 📍 {{ slot.place }} }</span><small>{{ 'experience.available' | translate:{count:slot.availableSeats} }}</small></summary>
-            <p class="experience-session-price">{{ slot.price | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' + row.pricing) | translate }}</p>
-            @if (slot.availableSeats > 0) {
-              <form class="experience-detail-quote" (submit)="quote($event, row.id, slot.id)">
-                <label>{{ 'experience.attendees' | translate }}<input name="attendees" type="number" min="1" [max]="slot.availableSeats" value="1" required></label>
-                <button type="submit" [disabled]="busy()"><app-icon name="ticket" />{{ 'booking.quote' | translate }}</button>
-              </form>
-            }
-            @if (estimate(); as price) {
-              @if (price.slot === slot.id) {
-                <div class="experience-price-summary">
-                  <span>{{ 'experience.attendees' | translate }}: {{ price.attendees }}</span>
-                  <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</span>
-                  <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':'symbol':'1.2-2' }}</strong>
-                  <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate }}</button>
-                </div>
-              }
-            }
-          </details>
-        } @empty { @if (!busy()) { <p class="experience-no-sessions">{{ 'experience.noSlots' | translate }}</p> } }
-      </div>
+    <h3 id="experience-booking-title">{{ 'experience.chooseSession' | translate }}</h3>
+    @if (busy() && !slots().length) { <app-skeleton variant="rows" [count]="2" [label]="'state.loading' | translate" />
+    }
+    <div class="experience-detail-sessions">
+      @for (slot of slots(); track slot.id) {
+      <details class="experience-detail-session">
+        <summary><span><app-icon name="calendar" />{{ time(slot.startsAt) }}@if (slot.place) { · 📍 {{ slot.place }}
+            }</span><small>{{ 'experience.available' | translate:{count:slot.availableSeats} }}</small></summary>
+        <p class="experience-session-price">{{ slot.price | currency:'EGP':'symbol':'1.2-2' }} · {{ ('experience.' +
+          row.pricing) | translate }}</p>
+        @if (slot.availableSeats > 0) {
+        <form class="experience-detail-quote" (submit)="quote($event, row.id, slot.id)">
+          <label>{{ 'experience.attendees' | translate }}<input name="attendees" type="number" min="1"
+              [max]="slot.availableSeats" value="1" required></label>
+          <button type="submit" [disabled]="busy()"><app-icon name="ticket" />{{ 'booking.quote' | translate }}</button>
+        </form>
+        }
+        @if (estimate(); as price) {
+        @if (price.slot === slot.id) {
+        <div class="experience-price-summary">
+          <span>{{ 'experience.attendees' | translate }}: {{ price.attendees }}</span>
+          <span>{{ 'experience.fee' | translate }}: {{ price.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</span>
+          <strong>{{ 'experience.total' | translate }}: {{ price.total | currency:'EGP':'symbol':'1.2-2' }}</strong>
+          <button type="button" [disabled]="busy()" (click)="reserve(price)">{{ 'experience.reserve' | translate
+            }}</button>
+        </div>
+        }
+        }
+      </details>
+      } @empty { @if (!busy()) { <p class="experience-no-sessions">{{ 'experience.noSlots' | translate }}</p> } }
+    </div>
     }
   </aside>
 </ng-template>

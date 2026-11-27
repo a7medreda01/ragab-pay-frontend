@@ -10,7 +10,9 @@ import { Icon } from '../../core/icons/icon';
 export interface ServiceView {
   id: string;
   title: string;
+  titleEn?: string;
   description: string;
+  descriptionEn?: string;
   location: string;
   category: string;
   pricing: 'Person' | 'Group';
@@ -23,6 +25,10 @@ export interface ServiceView {
   features?: string[];
   galleryUrls?: string[];
   places?: string[];
+  highlightsAr?: string[];
+  highlightsEn?: string[];
+  includesAr?: string[];
+  includesEn?: string[];
 }
 
 interface SlotItem {
@@ -45,9 +51,10 @@ interface TypeHint {
 const TYPE_HINTS: Record<string, TypeHint> = {
   transfer: { route: true, defaultPricing: 'Group', durationAr: 'مدة الرحلة التقريبية (دقيقة)', durationEn: 'Estimated trip duration (min)' },
   tour: { route: false, defaultPricing: 'Person', durationAr: 'مدة الجولة (دقيقة)', durationEn: 'Tour duration (min)' },
-  'sea-activity': { route: false, defaultPricing: 'Person', durationAr: 'مدة النشاط (دقيقة)', durationEn: 'Activity duration (min)' },
+  'sea-activity': { route: false, defaultPricing: 'Person', durationAr: 'مدة النشاط / التدريب (دقيقة)', durationEn: 'Activity / session duration (min)' },
   housekeeping: { route: false, defaultPricing: 'Group', durationAr: 'مدة الخدمة (دقيقة)', durationEn: 'Service duration (min)' },
   'car-rental': { route: false, defaultPricing: 'Group', durationAr: 'مدة الإيجار (دقيقة)', durationEn: 'Rental duration (min)' },
+  qr: { route: false, defaultPricing: 'Person', durationAr: 'مدة الصلاحية بالدقائق (اختياري لـ QR)', durationEn: 'Validity in minutes (optional for QR)' },
 };
 
 const FALLBACK_HINT: TypeHint = {
@@ -93,6 +100,7 @@ export class ServiceWizard {
   protected readonly savedBanner = signal('');
 
   protected readonly title = signal('');
+  protected readonly titleEn = signal('');
   protected readonly category = signal('transfer');
   protected readonly location = signal('');
   protected readonly pickupLocation = signal('');
@@ -100,6 +108,11 @@ export class ServiceWizard {
   protected readonly places = signal<string[]>([]);
   protected readonly newPlace = signal('');
   protected readonly description = signal('');
+  protected readonly descriptionEn = signal('');
+  protected readonly highlightsText = signal('');
+  protected readonly highlightsEnText = signal('');
+  protected readonly includesText = signal('');
+  protected readonly includesEnText = signal('');
   protected readonly features = signal<string[]>([]);
   protected readonly pricing = signal<'Person' | 'Group'>('Group');
   protected readonly unitPrice = signal<number>(0);
@@ -124,11 +137,12 @@ export class ServiceWizard {
 
   protected readonly checks = computed(() => {
     const descOk = this.description().trim().length >= 20;
-    const locOk = this.location().trim().length >= 2;
+    const locOk = true; // Location is optional
     const price = this.unitPrice();
     const priceOk = price >= 0.01 && price <= 1_000_000;
     const dur = this.durationMinutes();
-    const durOk = dur >= 15 && dur <= 1440;
+    const isQr = this.category() === 'qr';
+    const durOk = isQr ? (dur === 0 || (dur >= 15 && dur <= 1440)) : (dur >= 15 && dur <= 1440);
     const routeRequired = this.typeHint().route;
     const routeOk = !routeRequired || (this.pickupLocation().trim().length > 0 && this.dropoffLocation().trim().length > 0);
     const photosOk = this.gallery().length >= 3;
@@ -143,7 +157,7 @@ export class ServiceWizard {
       routeOk,
       photosOk,
       slotsOk,
-      allPassed: this.title().trim().length >= 5 && descOk && locOk && priceOk && durOk && routeOk && photosOk && slotsOk,
+      allPassed: this.title().trim().length >= 5 && descOk && priceOk && durOk && routeOk && photosOk && slotsOk,
     };
   });
 
@@ -154,12 +168,18 @@ export class ServiceWizard {
       if (row) {
         this.draftId.set(row.id);
         this.title.set(row.title ?? '');
+        this.titleEn.set(row.titleEn ?? '');
         this.category.set(row.category || 'transfer');
         this.location.set(row.location ?? '');
         this.pickupLocation.set(row.pickupLocation ?? '');
         this.dropoffLocation.set(row.dropoffLocation ?? '');
         this.places.set(row.places ?? []);
         this.description.set(row.description ?? '');
+        this.descriptionEn.set(row.descriptionEn ?? '');
+        this.highlightsText.set((row.highlightsAr ?? []).join('\n'));
+        this.highlightsEnText.set((row.highlightsEn ?? []).join('\n'));
+        this.includesText.set((row.includesAr ?? []).join('\n'));
+        this.includesEnText.set((row.includesEn ?? []).join('\n'));
         this.features.set(row.features ?? []);
         this.pricing.set(row.pricing || 'Person');
         this.unitPrice.set(row.unitPrice ?? 0);
@@ -441,10 +461,6 @@ export class ServiceWizard {
   private validateStepClient(step: number): boolean {
     if (step === 1) {
       if (!this.validateTitle()) return false;
-      if (this.location().trim().length < 2) {
-        this.errorMsg.set(this.ar() ? 'يرجى إدخال الوجهة / المدينة.' : 'Enter the location / city.');
-        return false;
-      }
       if (this.typeHint().route && (!this.pickupLocation().trim() || !this.dropoffLocation().trim())) {
         this.errorMsg.set(this.ar() ? 'يرجى إدخال نقطة الاستقبال ونقطة الوصول.' : 'Enter both pickup and dropoff locations.');
         return false;
@@ -459,7 +475,7 @@ export class ServiceWizard {
         this.errorMsg.set(this.ar() ? 'أدخل سعراً صحيحاً بالجنيه المصري.' : 'Enter a valid price in EGP.');
         return false;
       }
-      if (this.durationMinutes() < 15 || this.durationMinutes() > 1440) {
+      if (this.category() !== 'qr' && (this.durationMinutes() < 15 || this.durationMinutes() > 1440)) {
         this.errorMsg.set(this.ar() ? 'المدة يجب أن تكون بين 15 و 1440 دقيقة.' : 'Duration must be between 15 and 1440 minutes.');
         return false;
       }
@@ -477,16 +493,22 @@ export class ServiceWizard {
     this.busy.set(true);
     const payload = {
       title: this.title().trim(),
+      titleEn: this.titleEn().trim() || null,
       description: this.description().trim(),
+      descriptionEn: this.descriptionEn().trim() || null,
       location: this.location().trim(),
       category: this.category(),
       pricing: this.pricing(),
       unitPrice: Number(this.unitPrice()) || 0,
-      durationMinutes: Number(this.durationMinutes()) || 0,
-      pickupLocation: this.typeHint().route ? this.pickupLocation().trim() || null : null,
-      dropoffLocation: this.typeHint().route ? this.dropoffLocation().trim() || null : null,
+      durationMinutes: this.category() === 'qr' && !this.durationMinutes() ? 0 : (Number(this.durationMinutes()) || 0),
+      pickupLocation: this.pickupLocation().trim() || null,
+      dropoffLocation: this.dropoffLocation().trim() || null,
       features: this.features(),
       places: this.places().map(p => p.trim()).filter(Boolean),
+      highlights: this.highlightsText().split('\n').map(x => x.trim()).filter(Boolean),
+      highlightsEn: this.highlightsEnText().split('\n').map(x => x.trim()).filter(Boolean),
+      includes: this.includesText().split('\n').map(x => x.trim()).filter(Boolean),
+      includesEn: this.includesEnText().split('\n').map(x => x.trim()).filter(Boolean),
     };
     try {
       const id = this.draftId();

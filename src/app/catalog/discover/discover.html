@@ -1,43 +1,89 @@
 <main class="layout" id="explore">
   @if (view() !== 'map') {
-  <section class="hero" [class.search-expanded]="searchExpanded() || datesOpen()" (keydown.escape)="closeSearch(collapsedSearch)" aria-labelledby="intro">
+  <section class="hero" [class.search-expanded]="searchExpanded() || datesOpen()" [class.dropdown-open]="cityDropdownOpen() || catDropdownOpen()" (keydown.escape)="closeSearch(collapsedSearch)" aria-labelledby="intro">
     <div class="hero-content">
       <h1 id="intro" class="visually-hidden">{{ 'discover.title' | translate }}</h1>
       <div class="compact-slot"><div class="compact-content">
         <button #collapsedSearch class="search-compact" type="button" (click)="openSearch(destinationInput)" aria-controls="discover-search-form" [attr.aria-expanded]="searchExpanded()">
-          <app-icon name="search" /><span>{{ destination() || ('discover.searchPlaceholder' | translate) }}</span>
+          <app-icon name="search" /><span>{{ destination() || (view() === 'experiences' ? (i18n.language() === 'ar' ? 'محتاج خدمتك فين؟' : 'Where do you need your service?') : ('discover.searchPlaceholder' | translate)) }}</span>
         </button>
       </div></div>
       <div class="expanded-slot"><div class="expanded-content">
-      <form id="discover-search-form" class="search" (submit)="search($event, collapsedSearch)">
+      <form id="discover-search-form" class="search" [class.search-experiences]="view() === 'experiences'" (submit)="search($event, collapsedSearch); cityDropdownOpen.set(false)">
         <label class="destination">
-          <span>{{ 'discover.where' | translate }}</span>
-          <input #destinationInput type="search" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate" [attr.placeholder]="'discover.searchPlaceholder' | translate"
-            [value]="destination()" (input)="destination.set($any($event.target).value)">
-        </label>
-        <div class="date-segment">
-          <button class="date-trigger" type="button" [attr.aria-expanded]="datesOpen()" aria-controls="search-dates"
-            (click)="datesOpen.set(!datesOpen())">
-            <strong>{{ 'discover.when' | translate }}</strong>
-            @if (arrival() && departure()) {
-              <span>{{ arrival() | date:'d MMM':undefined:locale() }} – {{ departure() | date:'d MMM':undefined:locale() }}</span>
-            } @else { <span>{{ 'discover.addDates' | translate }}</span> }
-          </button>
-          @if (datesOpen()) {
-            <div id="search-dates" class="search-date-panel">
-              <app-date-picker [label]="'booking.checkIn' | translate" [min]="today" [value]="arrival()" (valueChange)="setArrival($event)" />
-              <app-date-picker [label]="'booking.checkOut' | translate" [min]="nextDay(arrival() || today)" [value]="departure()"
-                (valueChange)="departure.set($event); dateError.set(false)" />
-              @if (dateError()) { <p role="alert">{{ 'discover.dateError' | translate }}</p> }
-              <button class="clear-dates" type="button" (click)="clearDates()">{{ 'discover.clearDates' | translate }}</button>
+          <span>{{ view() === 'experiences' ? (i18n.language() === 'ar' ? 'محتاج خدمتك فين؟' : 'Where do you need your service?') : ('discover.where' | translate) }}</span>
+          <input #destinationInput type="search"
+            autocomplete="off"
+            [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate"
+            [attr.placeholder]="view() === 'experiences' ? (i18n.language() === 'ar' ? 'ابحث أو اختر المدينة...' : 'Search or pick a city...') : ('discover.searchPlaceholder' | translate)"
+            [value]="destination()"
+            (focus)="view() === 'experiences' ? cityDropdownOpen.set(true) : null"
+            (blur)="cityDropdownOpen.set(false)"
+            (input)="onDestinationInput($any($event.target).value)">
+          @if (view() === 'experiences' && cityDropdownOpen() && citySuggestions().length) {
+            <div class="exp-city-dropdown" role="listbox">
+              @for (c of citySuggestions(); track c.slug) {
+                <button type="button" class="exp-city-option" role="option"
+                  (mousedown)="$event.preventDefault(); selectCitySuggestion(c.label)">
+                  <i class="bi bi-geo-alt"></i>
+                  <span>{{ c.label }}</span>
+                </button>
+              }
             </div>
           }
-        </div>
-        <label class="guests-segment">
-          <span>{{ 'booking.guests' | translate }}</span>
-          <input type="number" min="1" max="99" [value]="guests() ?? ''" [attr.placeholder]="'discover.addGuests' | translate"
-            (input)="guests.set($any($event.target).valueAsNumber || null)">
         </label>
+        @if (view() === 'experiences') {
+          <div class="exp-cat-segment">
+            <span>{{ i18n.language() === 'ar' ? 'نوع الخدمة' : 'Service type' }}</span>
+            <button type="button" class="exp-cat-trigger"
+              (click)="catDropdownOpen.set(!catDropdownOpen()); cityDropdownOpen.set(false)"
+              (blur)="catDropdownOpen.set(false)"
+              [attr.aria-expanded]="catDropdownOpen()"
+              [attr.aria-label]="i18n.language() === 'ar' ? 'نوع الخدمة' : 'Service type'">
+              <span>{{ selectedCategoryLabel() }}</span>
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            @if (catDropdownOpen()) {
+              <div class="exp-city-dropdown exp-cat-dropdown" role="listbox">
+                <button type="button" class="exp-city-option" [class.active]="experienceCategory() === 'all'"
+                  (mousedown)="$event.preventDefault(); selectCategorySuggestion('all')">
+                  <span>{{ 'experience.all' | translate }}</span>
+                </button>
+                @for (s of settings.list('service'); track s.slug) {
+                  <button type="button" class="exp-city-option" [class.active]="experienceCategory() === s.slug"
+                    (mousedown)="$event.preventDefault(); selectCategorySuggestion(s.slug)">
+                    <span>{{ settings.label(s) }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+        @if (view() !== 'experiences') {
+          <div class="date-segment">
+            <button class="date-trigger" type="button" [attr.aria-expanded]="datesOpen()" aria-controls="search-dates"
+              (click)="datesOpen.set(!datesOpen())">
+              <strong>{{ 'discover.when' | translate }}</strong>
+              @if (arrival() && departure()) {
+                <span>{{ arrival() | date:'d MMM':undefined:locale() }} – {{ departure() | date:'d MMM':undefined:locale() }}</span>
+              } @else { <span>{{ 'discover.addDates' | translate }}</span> }
+            </button>
+            @if (datesOpen()) {
+              <div id="search-dates" class="search-date-panel">
+                <app-date-picker [label]="'booking.checkIn' | translate" [min]="today" [value]="arrival()" (valueChange)="setArrival($event)" />
+                <app-date-picker [label]="'booking.checkOut' | translate" [min]="nextDay(arrival() || today)" [value]="departure()"
+                  (valueChange)="departure.set($event); dateError.set(false)" />
+                @if (dateError()) { <p role="alert">{{ 'discover.dateError' | translate }}</p> }
+                <button class="clear-dates" type="button" (click)="clearDates()">{{ 'discover.clearDates' | translate }}</button>
+              </div>
+            }
+          </div>
+          <label class="guests-segment">
+            <span>{{ 'booking.guests' | translate }}</span>
+            <input type="number" min="1" max="99" [value]="guests() ?? ''" [attr.placeholder]="'discover.addGuests' | translate"
+              (input)="guests.set($any($event.target).valueAsNumber || null)">
+          </label>
+        }
         <button class="search-submit" type="submit" [attr.aria-label]="(view() === 'experiences' ? 'experience.searchLabel' : 'discover.searchLabel') | translate"><app-icon name="search" /></button>
       </form>
       @if (searchExpanded()) { <button class="search-close" type="button" [attr.aria-label]="'details.close' | translate" (click)="closeSearch(collapsedSearch)"><app-icon name="close" /></button> }
@@ -47,7 +93,7 @@
   }
 
   @if (view() === 'experiences') {
-    <app-experiences [embedded]="true" [searchQuery]="experienceSearch()" />
+    <app-experiences [embedded]="true" [searchQuery]="experienceSearch()" [searchCategory]="experienceCategory()" (categorySelected)="experienceCategory.set($event)" />
   } @else if (view() === 'map') {
     <app-region-map [embedded]="true" />
   } @else {
@@ -86,7 +132,12 @@
     </details>
     </div>
     @switch (status()) {
-      @case ('loading') { <app-skeleton variant="cards" [label]="'state.loading' | translate" /> }
+      @case ('loading') {
+        <div class="rb-page-loader" role="status" aria-live="polite">
+          <img src="assets/logo-blue.png" alt="Ragab Bay" width="128" height="62" />
+          <div class="rb-page-loader-bar"><span></span></div>
+        </div>
+      }
       @case ('error') {
         <p role="alert">{{ 'state.error' | translate }}</p>
         <button class="retry" type="button" (click)="retry()">{{ 'state.retry' | translate }}</button>

@@ -60,7 +60,7 @@ export const routes: Routes = [
   { path: 'offers/:id', canActivate: [authenticatedGuard], loadComponent: () => import('./negotiations/offers').then(module => module.Offers) },
   { path: 'map', loadComponent: () => import('./catalog/region-map/region-map').then(module => module.RegionMap) },
   { path: 'experiences/reservations', canActivate: [authenticatedGuard], loadComponent: () => import('./experiences/reservations').then(module => module.ExperienceReservations) },
-  { path: 'experiences', pathMatch: 'full', redirectTo: '/?view=experiences' },
+  { path: 'experiences', pathMatch: 'full', loadComponent: () => import('./experiences/experiences').then(module => module.Experiences) },
   { path: 'experiences/:id', loadComponent: () => import('./experiences/experiences').then(module => module.Experiences) },
   { path: 'admin/notifications', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./account/notifications').then(module => module.Notifications) },
   { path: 'admin', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/admin').then(module => module.Admin) },

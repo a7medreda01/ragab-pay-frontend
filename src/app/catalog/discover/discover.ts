@@ -26,7 +26,7 @@ export class Discover {
   protected readonly settings = inject(CatalogOptions);
   protected priceOf(item: Listing) { return listingDisplayPrice(item, this.i18n.language() === 'ar'); }
   private readonly catalog = inject(CatalogService);
-  private readonly i18n = inject(I18nService);
+  protected readonly i18n = inject(I18nService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -35,6 +35,90 @@ export class Discover {
   private readonly listings = signal<Listing[]>([]);
   protected readonly destination = signal('');
   protected readonly experienceSearch = signal('');
+  protected readonly experienceCategory = signal('all');
+  protected readonly cityDropdownOpen = signal(false);
+  protected readonly catDropdownOpen = signal(false);
+  protected readonly citySuggestions = computed(() => {
+    const cities = this.settings.list('city');
+    const q = this.normalizeCity(this.destination());
+    const items = cities.map((c) => ({
+      slug: c.slug,
+      label: this.settings.label(c),
+      ar: c.nameAr ?? '',
+      en: c.nameEn ?? '',
+    }));
+    if (!q) return items.slice(0, 5);
+    const scored = items.map((item) => {
+      const candidates = [item.label, item.ar, item.en, item.slug]
+        .map((x) => this.normalizeCity(x))
+        .filter(Boolean);
+      let best = Number.MAX_SAFE_INTEGER;
+      for (const cand of candidates) {
+        if (cand.startsWith(q)) best = Math.min(best, 0);
+        else if (cand.includes(q) || q.includes(cand)) best = Math.min(best, 1);
+        else {
+          const dist = this.editDistance(q, cand);
+          const prefixDist = cand.length > q.length ? this.editDistance(q, cand.slice(0, q.length)) : dist;
+          best = Math.min(best, 2 + Math.min(dist, prefixDist + 0.5));
+        }
+      }
+      return { item, score: best };
+    });
+    scored.sort((a, b) => a.score - b.score);
+    return scored.slice(0, 2).map((s) => s.item);
+  });
+
+  protected selectCitySuggestion(label: string): void {
+    this.destination.set(label);
+    this.cityDropdownOpen.set(false);
+  }
+
+  protected selectCategorySuggestion(slug: string): void {
+    this.experienceCategory.set(slug);
+    this.catDropdownOpen.set(false);
+  }
+
+  protected selectedCategoryLabel(): string {
+    const slug = this.experienceCategory();
+    if (!slug || slug === 'all') return this.i18n.text('experience.all');
+    return this.settings.name('service', slug);
+  }
+
+  protected onDestinationInput(value: string): void {
+    this.destination.set(value);
+    if (this.view() === 'experiences') {
+      this.cityDropdownOpen.set(true);
+    }
+  }
+
+  private normalizeCity(value: string): string {
+    return value
+      .trim()
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ');
+  }
+
+  private editDistance(a: string, b: string): number {
+    const m = a.length;
+    const n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const tmp = dp[j];
+        dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+        prev = tmp;
+      }
+    }
+    return dp[n];
+  }
   private readonly submittedSearch = signal<ListingSearch>({});
   protected readonly arrival = signal('');
   protected readonly departure = signal('');

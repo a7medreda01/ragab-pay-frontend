@@ -1,50 +1,157 @@
 <section [class.embedded]="embedded()" [attr.role]="embedded() ? null : 'main'" aria-labelledby="map-heading">
-  @if (embedded()) {
-    <h2 id="map-heading">{{ 'map.title' | translate }}</h2>
-  } @else {
-    <a routerLink="/">{{ 'nav.discover' | translate }}</a>
-    <h1 id="map-heading">{{ 'map.title' | translate }}</h1>
-  }
-  <div class="filters">
-    <div class="filter">
-      <label for="map-region">{{ 'map.region' | translate }}</label>
-      <select id="map-region" [value]="region()" (change)="selectRegion($any($event.target).value)">
+  <div class="map-compact-bar">
+    <h1 id="map-heading" class="visually-hidden">{{ 'map.title' | translate }}</h1>
+    <div class="bar-region">
+      <i class="bi bi-geo-alt"></i>
+      <select id="map-region" [attr.aria-label]="'map.region' | translate" [value]="region()" (change)="selectRegion($any($event.target).value)">
         @if (!embedded() || !regions().length) { <option value="">{{ 'map.choose' | translate }}</option> }
         @for (item of regions(); track item.slug) {
           <option [value]="item.slug">{{ i18n.language() === 'ar' ? item.nameAr : item.nameEn }}</option>
         }
       </select>
     </div>
-    <div class="filter">
-      <label for="map-category">{{ 'host.category' | translate }}</label>
-      <select id="map-category" [value]="category()" (change)="selectCategory($any($event.target).value)">
-        <option value="">{{ 'category.all' | translate }}</option>
-        @for (type of categories; track type) { <option [value]="type">{{ ('category.' + type) | translate }}</option> }
-      </select>
+
+    <button type="button" class="filter-sheet-btn" [class.has-filters]="activeFilterCount() > 0" (click)="filtersOpen.set(true)">
+      <i class="bi bi-sliders2"></i>
+      <span>{{ i18n.language() === 'ar' ? 'فلاتر' : 'Filters' }}</span>
+      @if (activeFilterCount() > 0) {
+        <em class="filter-badge">{{ formatNumber(activeFilterCount()) }}</em>
+      }
+    </button>
+
+    <div class="mobile-toggle" role="tablist" aria-label="عرض الخريطة أو القائمة">
+      <button type="button" [class.active]="mobileView() === 'map'" (click)="setMobileView('map')">
+        <i class="bi bi-map"></i>
+      </button>
+      <button type="button" [class.active]="mobileView() === 'list'" (click)="setMobileView('list')">
+        <i class="bi bi-list-ul"></i>
+      </button>
     </div>
   </div>
-  @if (loading()) { <app-skeleton variant="map" [label]="'state.loading' | translate" /> }
-  @if (error()) { <p role="alert">{{ 'state.error' | translate }}</p><button type="button" (click)="retry()">{{ 'state.retry' | translate }}</button> }
-  <div class="surface" #surface dir="ltr" [class.awaiting]="!result()" [attr.aria-label]="'map.title' | translate"></div>
-  @if (result() && attribution(); as source) {
-    <p class="attribution" dir="ltr"><a [href]="source.attributionUrl">{{ source.attribution }}</a></p>
+
+  @if (error()) {
+    <div class="map-alert" role="alert">
+      <span>{{ 'state.error' | translate }}</span>
+      <button type="button" (click)="retry()">{{ 'state.retry' | translate }}</button>
+    </div>
   }
-  @if (listingError()) { <p role="alert">{{ 'state.error' | translate }}</p> }
-  @if (result(); as data) {
-    <header class="result-heading">
-      <h3>{{ 'map.results' | translate }}</h3>
-      <span class="result-count">{{ data.pins.length }}</span>
-    </header>
-    <p class="map-note">{{ 'map.approximate' | translate }}</p>
-    @if (data.truncated) { <p>{{ 'map.truncated' | translate }}</p> }
-    <ul>
-      @for (pin of data.pins; track pin.id) {
-        <li><a [href]="'/stay/' + pin.id" (click)="openResult($event, pin.id)"><strong>{{ pin.name }}</strong>
-          <span>{{ pin.nightlyRate | currency:'EGP':i18n.text('currency.symbol'):'1.0-0':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }} / {{ 'discover.night' | translate }}</span></a></li>
-      } @empty { <li>{{ 'state.empty' | translate }}</li> }
-    </ul>
-  }
+
+  <div class="map-workspace" #mapShell [class.view-list]="mobileView() === 'list'" [class.is-fullscreen]="isFullscreen()">
+    <div class="map-stage">
+      @if (loading()) {
+        <div class="map-loader" role="status" aria-live="polite">
+          <span class="spinner"></span>
+          <span>{{ 'state.loading' | translate }}</span>
+        </div>
+      }
+
+      @if (showSearchArea()) {
+        <button type="button" class="search-area-btn" (click)="searchThisArea()">
+          <i class="bi bi-search"></i>
+          <span>{{ i18n.language() === 'ar' ? 'ابحث في هذه المنطقة' : 'Search this area' }}</span>
+        </button>
+      }
+
+      <div class="map-tools">
+        <button type="button" class="tool-btn" (click)="locateMe()" [title]="i18n.language() === 'ar' ? 'موقعي' : 'My location'" [attr.aria-label]="i18n.language() === 'ar' ? 'موقعي' : 'My location'">
+          <i class="bi bi-crosshair"></i>
+        </button>
+        <button type="button" class="tool-btn" (click)="toggleFullscreen()" [title]="i18n.language() === 'ar' ? 'ملء الشاشة' : 'Fullscreen'" [attr.aria-label]="i18n.language() === 'ar' ? 'ملء الشاشة' : 'Fullscreen'">
+          <i class="bi" [class.bi-fullscreen]="!isFullscreen()" [class.bi-fullscreen-exit]="isFullscreen()"></i>
+        </button>
+      </div>
+
+      <div class="surface" #surface dir="ltr" [class.awaiting]="!result()" [attr.aria-label]="'map.title' | translate"></div>
+
+      <a class="corner-attr" dir="ltr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    </div>
+
+    <aside class="listings-panel">
+      <header class="result-heading">
+        <h3>{{ 'map.results' | translate }}</h3>
+        <span class="result-count">{{ formatNumber(visiblePins().length) }}</span>
+      </header>
+      <p class="map-note">{{ 'map.approximate' | translate }}</p>
+      @if (result()?.truncated) { <p class="map-note">{{ 'map.truncated' | translate }}</p> }
+      @if (loading() && !result()) {
+        <app-skeleton variant="cards" [label]="'state.loading' | translate" />
+      } @else {
+        <ul class="panel-list">
+          @for (pin of visiblePins(); track pin.id) {
+            <li [class.is-hovered]="hoveredId() === pin.id" [class.is-selected]="selectedPin()?.id === pin.id"
+              (mouseenter)="hoverListing(pin.id)" (mouseleave)="hoverListing(null)" (click)="selectPin(pin)">
+              @if (pin.thumbnails?.length) {
+                <img class="panel-thumb" [src]="pin.thumbnails![0]" [alt]="pin.name" loading="lazy" />
+              }
+              <div class="panel-info">
+                <strong>{{ pin.name }}</strong>
+                @if (pin.location) { <small>{{ pin.location }}</small> }
+                <div class="panel-bottom">
+                  <span class="panel-price">{{ formatPrice(pin.nightlyRate) }} <small>/ {{ formatPeriod(pin.pricePeriod) }}</small></span>
+                  <a [href]="'/stay/' + pin.id" (click)="openDetails($event, pin.id); $event.stopPropagation()">
+                    {{ i18n.language() === 'ar' ? 'التفاصيل' : 'Details' }}
+                  </a>
+                </div>
+              </div>
+            </li>
+          } @empty {
+            <li class="panel-empty">{{ 'state.empty' | translate }}</li>
+          }
+        </ul>
+      }
+    </aside>
+  </div>
 </section>
+
+@if (filtersOpen()) {
+  <div class="filter-sheet-backdrop" (click)="filtersOpen.set(false)">
+    <div class="filter-sheet" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header class="filter-sheet-head">
+        <h3>{{ i18n.language() === 'ar' ? 'تصفية النتائج' : 'Filters' }}</h3>
+        <button type="button" class="sheet-close-btn" (click)="filtersOpen.set(false)" aria-label="إغلاق">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+      <div class="filter-sheet-body">
+        <div class="filter">
+          <label for="map-category">{{ 'host.category' | translate }}</label>
+          <select id="map-category" [value]="category()" (change)="selectCategory($any($event.target).value)">
+            <option value="">{{ 'category.all' | translate }}</option>
+            @for (type of categories; track type) { <option [value]="type">{{ ('category.' + type) | translate }}</option> }
+          </select>
+        </div>
+        <div class="filter-row">
+          <div class="filter">
+            <label for="map-min">{{ i18n.language() === 'ar' ? 'السعر من' : 'Min price' }}</label>
+            <input id="map-min" type="number" min="0" step="100" [value]="minPrice() ?? ''" [placeholder]="i18n.language() === 'ar' ? 'ج.م' : 'EGP'"
+              (change)="updateMinPrice($any($event.target).value)" />
+          </div>
+          <div class="filter">
+            <label for="map-max">{{ i18n.language() === 'ar' ? 'إلى' : 'Max price' }}</label>
+            <input id="map-max" type="number" min="0" step="100" [value]="maxPrice() ?? ''" [placeholder]="i18n.language() === 'ar' ? 'ج.م' : 'EGP'"
+              (change)="updateMaxPrice($any($event.target).value)" />
+          </div>
+        </div>
+        <div class="filter">
+          <label for="map-guests">{{ i18n.language() === 'ar' ? 'عدد الأفراد' : 'Guests' }}</label>
+          <select id="map-guests" [value]="guests() ?? ''" (change)="updateGuests($any($event.target).value)">
+            <option value="">{{ i18n.language() === 'ar' ? 'الكل' : 'Any' }}</option>
+            <option value="2">2+</option>
+            <option value="4">4+</option>
+            <option value="6">6+</option>
+            <option value="8">8+</option>
+          </select>
+        </div>
+      </div>
+      <footer class="filter-sheet-foot">
+        <button type="button" class="sheet-apply-btn" (click)="filtersOpen.set(false)">
+          {{ i18n.language() === 'ar' ? 'عرض النتائج' : 'Show results' }} ({{ formatNumber(visiblePins().length) }})
+        </button>
+      </footer>
+    </div>
+  </div>
+}
+
 @if (listing(); as item) {
   <app-listing-sheet [listing]="item" (dismissed)="listing.set(null)" />
 }

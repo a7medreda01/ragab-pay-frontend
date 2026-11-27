@@ -21,7 +21,7 @@ export const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let item = listing();
-    @if (!amenitiesOnly() && ((showRating() && item.rating != null) || item.bedrooms != null || item.beds != null || item.bathrooms != null)) {
+    @if (!amenitiesOnly() && ((showRating() && item.rating != null) || item.guests != null || item.bedrooms != null || item.beds != null || item.bathrooms != null)) {
       <ul class="facts">
         @if (showRating() && item.rating != null) {
           <li class="rating">
@@ -29,6 +29,9 @@ export const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = 
             <strong>{{ item.rating | number:'1.1-2' }}</strong>
             <span>{{ 'listing.reviewCount' | translate:{ count: item.reviewCount ?? 0 } }}</span>
           </li>
+        }
+        @if (item.guests != null) {
+          <li><i class="bi bi-people"></i>{{ 'discover.guests' | translate:{ count: item.guests } }}</li>
         }
         @if (item.bedrooms === 0) {
           <li><app-icon name="bedroom" />{{ 'listing.studio' | translate }}</li>

@@ -17,9 +17,9 @@
   .experience-explorer .filters button { min-height: 34px; flex: 0 0 auto; padding: .32rem .72rem; font-size: .73rem; }
   .experience-explorer .experience-reservations-link { display: block; width: fit-content; margin: 2px 16px 8px; font-size: .73rem; }
   .experience-explorer .grid { display: block; }
-  .experience-explorer .shelf { display: block; margin: 9px 0 13px !important; padding: 0 !important; }
-  .experience-explorer .shelf > h3 { display: block; margin: 0 16px 8px; font-size: .96rem; }
-  .experience-explorer .shelf-cards { display: grid; grid-auto-flow: column; grid-auto-columns: min(42%, 198px); align-items: stretch; gap: 10px; overflow-x: auto; padding: 0 16px 4px; scroll-padding-inline: 16px; scroll-snap-type: inline proximity; scrollbar-width: none; }
+  .experience-explorer .shelf { display: block; margin: 0 !important; padding: 0 !important; }
+  .experience-explorer .shelf > h3 { display: block; margin: 0 0 6px; font-size: .96rem; }
+  .experience-explorer .shelf-cards { display: grid; grid-auto-flow: column; grid-auto-columns: min(42%, 198px); align-items: stretch; gap: 8px; overflow-x: auto; padding: 0 0 4px; scroll-padding-inline: 0; scroll-snap-type: inline proximity; scrollbar-width: none; }
   .experience-explorer .shelf-cards::-webkit-scrollbar { display: none; }
   .experience-explorer .shelf-cards article { border-radius: 13px; scroll-snap-align: start; }
   .experience-explorer .photo { aspect-ratio: 1; border-radius: 13px; }

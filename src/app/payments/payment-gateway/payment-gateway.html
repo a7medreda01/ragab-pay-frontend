@@ -1,7 +1,7 @@
 <main class="pg-page" [attr.dir]="i18n.direction()">
   @if (confirmed(); as receipt) {
     <section class="pg-card pg-success-card">
-      <div class="pg-check-badge">✓</div>
+      <div class="pg-check-badge"><i class="bi bi-check-lg"></i></div>
       <h1>{{ ar() ? 'تم الدفع وتأكيد الحجز بنجاح!' : 'Payment & Booking Confirmed!' }}</h1>
       <p class="pg-sub">{{ ar() ? 'تم تسجيل عملية الدفع وإنشاء حجزك بنجاح دون أي حجز مؤقت.' : 'Your payment succeeded and your booking is now confirmed.' }}</p>
 
@@ -47,7 +47,7 @@
     <div class="pg-layout">
       <section class="pg-card pg-summary-card">
         <div class="pg-brand">
-          <span class="pg-lock">🔒</span>
+          <span class="pg-lock"><i class="bi bi-shield-lock-fill"></i></span>
           <div>
             <strong>Ragab Bay Pay</strong>
             <small>{{ ar() ? 'بوابة دفع إلكتروني آمنة' : 'Secure Payment Gateway' }}</small>
@@ -75,10 +75,10 @@
 
         <div class="pg-method-tabs">
           <button type="button" [class.active]="method() === 'card'" (click)="method.set('card')">
-            💳 {{ ar() ? 'بطاقة بنكية (Visa / Mastercard)' : 'Bank Card' }}
+            <i class="bi bi-credit-card-2-front-fill"></i> {{ ar() ? 'بطاقة بنكية' : 'Bank Card' }}
           </button>
           <button type="button" [class.active]="method() === 'wallet'" (click)="method.set('wallet')">
-            📱 {{ ar() ? 'محفظة إلكترونية' : 'Mobile Wallet' }}
+            <i class="bi bi-wallet2"></i> {{ ar() ? 'محفظة إلكترونية' : 'Mobile Wallet' }}
           </button>
         </div>
 

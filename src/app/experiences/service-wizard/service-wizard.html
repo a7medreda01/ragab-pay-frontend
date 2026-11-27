@@ -43,13 +43,22 @@
           </div>
 
           <div class="sw-fields">
-            <label class="sw-field sw-span">
-              <span>{{ ar() ? 'اسم الخدمة' : 'Service title' }} *</span>
-              <input [value]="title()" (input)="title.set($any($event.target).value)" minlength="5" maxlength="120" [placeholder]="ar() ? 'مثال: استقبال من مطار القاهرة بسيارة خاصة' : 'e.g. Cairo airport private transfer'">
+            <label class="sw-field">
+              <span>{{ ar() ? 'اسم الخدمة (بالعربية)' : 'Service title (Arabic)' }} *</span>
+              <input [value]="title()" (input)="title.set($any($event.target).value)" minlength="5" maxlength="120" [placeholder]="ar() ? 'مثال: دخول شاطئ مارينا QR أو تدريب سباحة خاص' : 'e.g. Marina Beach QR Pass'">
             </label>
-            <label class="sw-field" [class.sw-span]="!typeHint().route">
-              <span>{{ ar() ? 'المدينة / الوجهة' : 'City / Location' }} *</span>
-              <input [value]="location()" (input)="location.set($any($event.target).value)" maxlength="120" [placeholder]="ar() ? 'مثال: القاهرة - المعادي' : 'e.g. Cairo - Maadi'">
+            <label class="sw-field">
+              <span>{{ ar() ? 'اسم الخدمة بالإنجليزية (اختياري)' : 'Service title (English - optional)' }}</span>
+              <input dir="ltr" [value]="titleEn()" (input)="titleEn.set($any($event.target).value)" maxlength="120" placeholder="e.g. Marina Beach QR Entry Pass">
+            </label>
+            <label class="sw-field" [class.sw-span]="!typeHint().route && category() !== 'qr' && category() !== 'car-rental'">
+              <span>{{ ar() ? 'المدينة / الوجهة (اختياري)' : 'City / Location (optional)' }}</span>
+              <select [value]="location()" (change)="location.set($any($event.target).value)">
+                <option value="">{{ ar() ? '— اختر المدينة —' : '— Select city —' }}</option>
+                @for (c of settings.list('city'); track c.slug) {
+                  <option [value]="c.nameAr">{{ settings.label(c) }}</option>
+                }
+              </select>
             </label>
             @if (typeHint().route) {
               <label class="sw-field">
@@ -59,6 +68,20 @@
               <label class="sw-field">
                 <span>{{ ar() ? 'نقطة الوصول (Dropoff)' : 'Dropoff location' }} *</span>
                 <input [value]="dropoffLocation()" (input)="dropoffLocation.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: المعادي / الزمالك' : 'e.g. Maadi / Zamalek'">
+              </label>
+            } @else if (category() === 'qr') {
+              <label class="sw-field">
+                <span>{{ ar() ? 'اسم الشاطئ / البوابة / المكان (اختياري)' : 'Venue / Gate name (optional)' }}</span>
+                <input [value]="pickupLocation()" (input)="pickupLocation.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: بوابة 2 - مارينا 4' : 'e.g. Gate 2 - Marina 4'">
+              </label>
+            } @else if (category() === 'car-rental') {
+              <label class="sw-field">
+                <span>{{ ar() ? 'نوع / موديل السيارة (اختياري)' : 'Car model / class (optional)' }}</span>
+                <input [value]="pickupLocation()" (input)="pickupLocation.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: SUV حديثة أوتوماتيك' : 'e.g. Modern Automatic SUV'">
+              </label>
+              <label class="sw-field">
+                <span>{{ ar() ? 'موقع استلام السيارة (اختياري)' : 'Car pickup point (optional)' }}</span>
+                <input [value]="dropoffLocation()" (input)="dropoffLocation.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: التجمع الخامس أو توصيل للمنزل' : 'e.g. New Cairo or delivery'">
               </label>
             }
           </div>
@@ -84,12 +107,42 @@
       @if (step() === 2) {
         <section class="sw-section">
           <div class="sw-label-row">
-            <label for="sw-desc">{{ ar() ? 'وصف الخدمة بالتفصيل' : 'Service description' }} *</label>
+            <label for="sw-desc">{{ ar() ? 'وصف الخدمة بالتفصيل (بالعربية)' : 'Service description (Arabic)' }} *</label>
             <small [class.bad]="description().trim().length < 20">{{ description().length }} / 2000 ({{ ar() ? '20 على الأقل' : 'min 20' }})</small>
           </div>
-          <textarea id="sw-desc" class="sw-textarea" rows="5" maxlength="2000"
+          <textarea id="sw-desc" class="sw-textarea" rows="4" maxlength="2000"
                     [value]="description()" (input)="description.set($any($event.target).value)"
-                    [placeholder]="ar() ? 'اشرح ما تشمله الخدمة، نوع السيارة أو البرنامج، ونقاط التجمع...' : 'Describe what is included...'"></textarea>
+                    [placeholder]="ar() ? 'اشرح ما تشمله الخدمة، تفاصيل التذكرة أو الجلسة التدريبية أو السيارة...' : 'Describe what is included...'"></textarea>
+
+          <div class="sw-label-row" style="margin-top:12px;">
+            <label for="sw-desc-en">{{ ar() ? 'وصف الخدمة بالإنجليزية (اختياري)' : 'Service description (English - optional)' }}</label>
+          </div>
+          <textarea id="sw-desc-en" dir="ltr" class="sw-textarea" rows="3" maxlength="2000"
+                    [value]="descriptionEn()" (input)="descriptionEn.set($any($event.target).value)"
+                    placeholder="English description (optional)..."></textarea>
+
+          <div class="sw-fields" style="margin-top:12px;">
+            <label class="sw-field">
+              <span>{{ category() === 'qr' ? (ar() ? 'شروط وصلاحية الدخول (بالعربية - سطر لكل شرط)' : 'Entry rules & validity (Arabic - one per line)') : (ar() ? 'أهم المزايا / المتطلبات (بالعربية - سطر لكل ميزة)' : 'Highlights / requirements (Arabic - one per line)') }}</span>
+              <textarea class="sw-textarea" rows="3" [value]="highlightsText()" (input)="highlightsText.set($any($event.target).value)"
+                [placeholder]="category() === 'qr' ? (ar() ? 'صالح ليوم واحد\nيُبرز رمز QR عند البوابة' : 'Valid for 1 day') : (ar() ? 'مناسب للمبتدئين\nمدرب معتمد' : 'Beginner friendly')"></textarea>
+            </label>
+            <label class="sw-field">
+              <span>{{ category() === 'qr' ? (ar() ? 'شروط وصلاحية الدخول (بالإنجليزية - سطر لكل شرط)' : 'Entry rules & validity (English - one per line)') : (ar() ? 'أهم المزايا / المتطلبات (بالإنجليزية - سطر لكل ميزة)' : 'Highlights / requirements (English - one per line)') }}</span>
+              <textarea dir="ltr" class="sw-textarea" rows="3" [value]="highlightsEnText()" (input)="highlightsEnText.set($any($event.target).value)"
+                placeholder="One rule or highlight per line..."></textarea>
+            </label>
+            <label class="sw-field">
+              <span>{{ category() === 'qr' ? (ar() ? 'ما يشمله الدخول (بالعربية - سطر لكل عنصر)' : 'What the pass includes (Arabic - one per line)') : (ar() ? 'ما تشمله الخدمة (بالعربية - سطر لكل عنصر)' : 'What is included (Arabic - one per line)') }}</span>
+              <textarea class="sw-textarea" rows="3" [value]="includesText()" (input)="includesText.set($any($event.target).value)"
+                [placeholder]="category() === 'qr' ? (ar() ? 'دخول الشاطئ\nشمسية وكراسي' : 'Beach access') : (ar() ? 'أدوات التدريب\nمشروبات' : 'Equipment included')"></textarea>
+            </label>
+            <label class="sw-field">
+              <span>{{ category() === 'qr' ? (ar() ? 'ما يشمله الدخول (بالإنجليزية - سطر لكل عنصر)' : 'What the pass includes (English - one per line)') : (ar() ? 'ما تشمله الخدمة (بالإنجليزية - سطر لكل عنصر)' : 'What is included (English - one per line)') }}</span>
+              <textarea dir="ltr" class="sw-textarea" rows="3" [value]="includesEnText()" (input)="includesEnText.set($any($event.target).value)"
+                placeholder="One included item per line..."></textarea>
+            </label>
+          </div>
 
           @if (featureOptions().length) {
             <h3 class="sw-sub">{{ ar() ? 'مميزات الخدمة' : 'Service features' }}</h3>
@@ -123,8 +176,8 @@
               <input type="number" min="0.01" max="1000000" step="0.01" [value]="unitPrice() || ''" (input)="unitPrice.set(+$any($event.target).value)">
             </label>
             <label class="sw-field">
-              <span>{{ ar() ? typeHint().durationAr : typeHint().durationEn }} *</span>
-              <input type="number" min="15" max="1440" [value]="durationMinutes() || ''" (input)="durationMinutes.set(+$any($event.target).value)">
+              <span>{{ ar() ? typeHint().durationAr : typeHint().durationEn }} @if (category() !== 'qr') { * }</span>
+              <input type="number" [min]="category() === 'qr' ? 0 : 15" max="1440" [value]="durationMinutes() || ''" (input)="durationMinutes.set(+$any($event.target).value)">
             </label>
           </div>
         </section>

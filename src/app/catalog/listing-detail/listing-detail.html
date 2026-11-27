@@ -40,8 +40,12 @@
       <article class="details">
         <header>
           <h2>{{ ('category.' + item.category) | translate }} · {{ item.location }} @if (item.address) { <small style="font-weight:400;color:var(--muted);font-size:.82em">· {{ item.address }}</small> }</h2>
-          <p>{{ 'discover.guests' | translate:{count:item.guests} }}</p>
-          @if (item.ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
+          @if (item.ownerVerified) {
+            <p class="verified" style="margin:4px 0 0;display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:600;color:#0f766e;">
+              <i class="bi bi-patch-check-fill"></i>
+              <span>{{ 'مالك موثّق' }}</span>
+            </p>
+          }
         </header>
         @if (item.rating != null) {
           <a class="rating-card" [href]="sectionUrl('stay-reviews')">

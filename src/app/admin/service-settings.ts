@@ -96,7 +96,17 @@ import { Icon, iconNames } from '../core/icons/icon';
         </div>
 
         <div class="cs-icon-picker">
-          <span class="cs-field-label">{{ ar ? 'الأيقونة' : 'Icon' }}</span>
+          <span class="cs-field-label">{{ ar ? 'الأيقونة أو صورة اللوجو (PNG)' : 'Icon or Logo Image (PNG)' }}</span>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <label class="cs-btn-outline" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+              <i class="bi bi-upload"></i>
+              <span>{{ ar ? 'رفع صورة أيقونة' : 'Upload icon image' }}</span>
+              <input type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden (change)="onIconFile($event)" />
+            </label>
+            @if (isImageIcon(draft.icon)) {
+              <img [src]="draft.icon" alt="" width="36" height="36" style="object-fit:contain;border-radius:8px;background:#f5f6f8;padding:2px;" />
+            }
+          </div>
           <div class="cs-icon-grid">
             @for (ic of icons; track ic) {
               <button type="button" class="cs-icon-btn" [class.selected]="draft.icon === ic" (click)="draft.icon = ic" [title]="ic">
@@ -124,7 +134,11 @@ import { Icon, iconNames } from '../core/icons/icon';
           @for (item of items(); track item.slug) {
             <li [class.inactive]="!item.isActive">
               <div class="cs-item-main">
-                <app-icon [name]="item.icon || 'sparkle'" />
+                @if (isImageIcon(item.icon)) {
+                  <img [src]="item.icon" alt="" width="28" height="28" style="object-fit:contain;border-radius:6px;" />
+                } @else {
+                  <app-icon [name]="item.icon || 'sparkle'" />
+                }
                 <div>
                   <strong>{{ ar ? item.nameAr : item.nameEn }}</strong>
                   <small dir="ltr">{{ item.slug }}</small>
@@ -184,6 +198,32 @@ export class ServiceSettings {
     this.editing.set(true);
     this.message.set('');
     this.draft = { ...item };
+  }
+
+  protected isImageIcon(icon?: string | null): boolean {
+    return !!icon && (icon.startsWith('data:image/') || icon.startsWith('http') || icon.startsWith('/'));
+  }
+
+  protected onIconFile(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this.saving.set(true);
+    this.message.set('');
+    this.isError.set(false);
+    const form = new FormData();
+    form.append('file', file);
+    this.catalog.http.post<{ url: string }>('/api/v1/catalog-options/icon', form).subscribe({
+      next: res => {
+        this.draft = { ...this.draft, icon: res.url as any };
+        this.saving.set(false);
+        this.message.set(this.ar ? 'تم رفع الأيقونة، اضغط حفظ لتأكيد التعديل' : 'Icon uploaded, click Save');
+      },
+      error: () => {
+        this.isError.set(true);
+        this.saving.set(false);
+        this.message.set(this.ar ? 'فشل رفع صورة الأيقونة' : 'Icon upload failed');
+      },
+    });
   }
 
   protected save(): void {

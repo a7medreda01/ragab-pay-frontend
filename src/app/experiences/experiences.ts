@@ -2,7 +2,7 @@ import { CatalogOptions } from '../catalog/catalog-options';
 import { Skeleton } from '../shared/skeleton/skeleton';
 import { CurrencyPipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Injector, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -19,7 +19,7 @@ interface Activity {
   location: string; locationEn: string; category: string; pricing: 'Person' | 'Group';
   unitPrice: number; durationMinutes: number; status: string; imageUrl: string; rating?: number | null; reviewCount?: number;
   highlightsAr: string[]; highlightsEn: string[]; includesAr: string[]; includesEn: string[];
-  hostNameAr: string; hostNameEn: string;
+  hostNameAr: string; hostNameEn: string; hostVerified?: boolean;
   pickupLocation?: string | null; dropoffLocation?: string | null; features?: string[];
   galleryUrls?: string[]; places?: string[];
 }
@@ -37,7 +37,10 @@ export class Experiences {
   protected readonly settings = inject(CatalogOptions);
   readonly embedded = input(false);
   readonly searchQuery = input('');
+  readonly searchCategory = input('all');
+  readonly categorySelected = output<string>();
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
   private readonly destroy = inject(DestroyRef);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -56,15 +59,27 @@ export class Experiences {
   protected get categories() {return this.settings.list('service').map(x=>x.slug);}
   protected readonly rows = signal<Activity[]>([]);
   protected readonly selectedCategory = signal('all');
+  protected readonly routeCity = signal('');
+  protected readonly filterText = signal('');
+  protected readonly minPrice = signal<number | null>(null);
+  protected readonly maxPrice = signal<number | null>(null);
+  protected readonly sortOrder = signal<'default' | 'price_asc' | 'price_desc'>('default');
   protected readonly displayedRows = computed(() => {
     const category = this.selectedCategory();
-    const query = this.searchQuery().trim().toLocaleLowerCase();
-    return this.rows().filter(row => {
-      const matchesCategory = category === 'all' || row.category === category;
-      const searchable = [row.title, row.titleEn, row.location, row.locationEn, row.description, row.descriptionEn]
-        .join(' ').toLocaleLowerCase();
-      return matchesCategory && (!query || searchable.includes(query));
+    const query = this.filterText().trim().toLocaleLowerCase();
+    const min = this.minPrice();
+    const max = this.maxPrice();
+    const filtered = this.rows().filter(row => {
+      if (category !== 'all' && row.category !== category) return false;
+      if (min != null && min > 0 && row.unitPrice < min) return false;
+      if (max != null && max > 0 && row.unitPrice > max) return false;
+      if (!query) return true;
+      return `${row.title} ${row.titleEn ?? ''} ${row.location} ${row.locationEn ?? ''} ${row.description} ${row.descriptionEn ?? ''}`.toLocaleLowerCase().includes(query);
     });
+    const sort = this.sortOrder();
+    if (sort === 'price_asc') return [...filtered].sort((a, b) => a.unitPrice - b.unitPrice);
+    if (sort === 'price_desc') return [...filtered].sort((a, b) => b.unitPrice - a.unitPrice);
+    return filtered;
   });
   protected readonly shelves = computed(() => {
     const groups = new Map<string, Activity[]>();
@@ -105,7 +120,51 @@ export class Experiences {
   protected readonly slotError = signal('');
   protected readonly quickPlaceInput = signal('');
 
-  constructor() { afterNextRender(() => this.list(0)); }
+  private readonly activatedRoute = inject(ActivatedRoute);
+
+  constructor() {
+    this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params => {
+      const cat = params.get('category');
+      this.selectedCategory.set(cat || 'all');
+      this.routeCity.set(params.get('city')?.trim() ?? '');
+    });
+    afterNextRender(() => {
+      effect(() => {
+        const city = (this.searchQuery() || this.routeCity()).trim();
+        const cat = this.embedded() ? this.searchCategory() : this.selectedCategory();
+        if (this.embedded()) {
+          this.selectedCategory.set(cat || 'all');
+        }
+        this.list(0, city, cat);
+      }, { injector: this.injector });
+    });
+  }
+
+  protected categoryIconUrl(slug: string): string {
+    const ic = this.settings.list('service').find(c => c.slug === slug)?.icon;
+    if (ic && (ic.startsWith('data:image/') || ic.startsWith('http') || ic.startsWith('/'))) return ic;
+    return `/assets/service-icons/${slug}.png`;
+  }
+
+  protected onCategoryTileClick(event: Event, category: string): void {
+    if (!this.embedded()) return;
+    event.preventDefault();
+    this.selectCategoryFilter(category);
+  }
+
+  protected selectCategoryFilter(category: string): void {
+    this.selectedCategory.set(category);
+    if (this.embedded()) {
+      this.categorySelected.emit(category);
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.activatedRoute,
+      queryParams: { category: category === 'all' ? null : category },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
   protected openWizard(row: Activity | null, start = 1): void {
     this.wizardService.set(row);
@@ -177,9 +236,14 @@ export class Experiences {
     this.finish(true);
   }
 
-  protected list(offset: number): void {
+  protected list(offset: number, city?: string, category?: string): void {
     this.begin();
-    this.http.get<Activity[]>(this.base, { params: { offset } }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    const params: Record<string, string | number> = { offset };
+    const resolvedCity = (city ?? (this.searchQuery() || this.routeCity())).trim();
+    const resolvedCat = category ?? (this.embedded() ? this.searchCategory() : this.selectedCategory());
+    if (resolvedCity) params['city'] = resolvedCity;
+    if (resolvedCat && resolvedCat !== 'all') params['category'] = resolvedCat;
+    this.http.get<Activity[]>(this.base, { params }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: rows => {
         this.rows.update(current => offset === 0 ? rows.slice(0, 20) : [...current, ...rows.slice(0, 20)]);
         this.offset.set(offset);
@@ -408,7 +472,12 @@ export class Experiences {
   protected isEnglish(): boolean { return this.i18n.language() === 'en'; }
   protected title(row: Activity): string { return this.isEnglish() ? row.titleEn || row.title : row.title; }
   protected description(row: Activity): string { return this.isEnglish() ? row.descriptionEn || row.description : row.description; }
-  protected location(row: Activity): string { return this.isEnglish() ? row.locationEn || row.location : row.location; }
+  protected location(row: Activity): string {
+    const raw = (this.isEnglish() ? row.locationEn || row.location : row.location)?.trim() ?? '';
+    if (!raw) return '';
+    const match = this.settings.list('city').find(c => c.slug === raw || c.nameAr === raw || c.nameEn === raw);
+    return match ? this.settings.label(match) : raw;
+  }
   protected hostName(row: Activity): string { return this.isEnglish() ? row.hostNameEn || row.hostNameAr : row.hostNameAr || row.hostNameEn; }
   protected highlights(row: Activity): string[] {
     const feats = (row.features ?? []).map(f => this.settings.name('service-feature', f)).filter(Boolean);

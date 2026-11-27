@@ -96,7 +96,6 @@
             <h2>{{ row.listingName }}</h2>
             <div class="hb-badges-row">
               <span class="status-pill" [attr.data-status]="row.status">{{ ('trips.status.' + row.status) | translate }}</span>
-              @if (row.acceptedByOwner) { <span class="accepted-pill">{{ 'owner.acceptedBooking' | translate }}</span> }
             </div>
           </div>
           <div class="hb-meta-strip">
@@ -105,11 +104,6 @@
           </div>
           <p class="booking-reference hb-ref-line">{{ 'booking.reference' | translate }} <code class="hb-ref-code" dir="ltr" [title]="row.id">#{{ row.id.slice(0, 8) }}</code></p>
         </div>
-        @if (row.canAccept) {
-          <div class="booking-card-actions">
-            <button type="button" class="accept-btn" [disabled]="accepting()" (click)="accept(row.id)">{{ 'owner.acceptBooking' | translate }}</button>
-          </div>
-        }
       </article>
     } @empty { <p>{{ 'hostBookings.empty' | translate }}</p> }
     @if (offset() > 0 || more()) { <nav class="booking-pagination" [attr.aria-label]="'trips.title' | translate">

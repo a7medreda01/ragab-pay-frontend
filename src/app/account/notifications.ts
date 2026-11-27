@@ -1,7 +1,7 @@
 import { Skeleton } from '../shared/skeleton/skeleton';
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -20,18 +20,40 @@ export class Notifications {
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
   private readonly url = '/api/v1/notifications';
+  private observer?: IntersectionObserver;
+
   protected readonly adminView = this.router.url.startsWith('/admin');
   protected readonly items = signal<Notice[]>([]);
   protected readonly unread = signal(0);
   protected readonly busy = signal(true);
+  protected readonly loadingMore = signal(false);
   protected readonly failed = signal(false);
   protected readonly more = signal(false);
 
-  constructor() { afterNextRender(() => this.load()); }
+  constructor() {
+    afterNextRender(() => {
+      this.load();
+      this.setupObserver();
+    });
+    this.destroy.onDestroy(() => this.observer?.disconnect());
+  }
+
+  private setupObserver(): void {
+    if (typeof IntersectionObserver === 'undefined') return;
+    this.observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting) && this.more() && !this.busy() && !this.loadingMore()) {
+        this.load(true);
+      }
+    }, { rootMargin: '140px' });
+    const el = this.sentinel()?.nativeElement;
+    if (el) this.observer.observe(el);
+  }
 
   protected load(more = false): void {
-    this.busy.set(true);
+    if (more) this.loadingMore.set(true);
+    else this.busy.set(true);
     this.failed.set(false);
     const before = more ? this.items().at(-1)?.id : undefined;
     this.http.get<Inbox>(this.url, { params: before === undefined ? {} : { before } })
@@ -41,8 +63,18 @@ export class Notifications {
           this.unread.set(result.unread);
           this.more.set(result.more);
           this.busy.set(false);
+          this.loadingMore.set(false);
+          const el = this.sentinel()?.nativeElement;
+          if (el && this.observer) {
+            this.observer.unobserve(el);
+            this.observer.observe(el);
+          }
         },
-        error: () => { this.failed.set(true); this.busy.set(false); },
+        error: () => {
+          this.failed.set(true);
+          this.busy.set(false);
+          this.loadingMore.set(false);
+        },
       });
   }
 
