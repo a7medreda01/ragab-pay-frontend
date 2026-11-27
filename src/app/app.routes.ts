@@ -24,6 +24,7 @@ export const routes: Routes = [
   { path: 'admin/users', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/users/users').then(module => module.AdminUsers) },
   { path: 'admin/catalog-settings', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/catalog-settings').then(m => m.CatalogSettings) },
   { path: 'admin/service-settings', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/service-settings').then(m => m.ServiceSettings) },
+  { path: 'admin/tech-settings', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/tech-settings').then(m => m.TechSettings) },
   { path: 'payment-gateway', canActivate: [authenticatedGuard], loadComponent: () => import('./payments/payment-gateway/payment-gateway').then(m => m.PaymentGatewayPage) },
   { path: 'admin/booking-policy', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/booking-policy').then(module => module.AdminBookingPolicy) },
   { path: 'admin/reports', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/reports').then(module => module.AdminReports) },

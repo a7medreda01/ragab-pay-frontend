@@ -27,6 +27,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'admin/listings', renderMode: RenderMode.Client },
   { path: 'admin/catalog-settings', renderMode: RenderMode.Client },
   { path: 'admin/service-settings', renderMode: RenderMode.Client },
+  { path: 'admin/tech-settings', renderMode: RenderMode.Client },
   { path: 'payment-gateway', renderMode: RenderMode.Client },
   { path: 'admin/owners/:id', renderMode: RenderMode.Client },
   { path: 'admin/users/:id', renderMode: RenderMode.Client },
