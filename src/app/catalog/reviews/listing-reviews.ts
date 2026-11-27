@@ -9,6 +9,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Criterion, Review, ReviewSummary } from './review-model';
 import { Icon } from '../../core/icons/icon';
+import type { Listing } from '../listing';
 
 @Component({
   selector: 'app-listing-reviews',
@@ -21,6 +22,7 @@ export class ListingReviews {
   readonly listingId = input.required<string>();
   readonly presentation = input<'compact' | 'full'>('compact');
   readonly preview = input(false);
+  readonly previewData = input<Listing['reviewPreview']>();
   readonly initialCriterion = input<Criterion | null>(null);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
@@ -28,9 +30,14 @@ export class ListingReviews {
   private readonly destroy = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   protected readonly criteria = ['cleanliness', 'accuracy', 'checkIn', 'communication', 'location', 'value'] as const;
+  protected readonly criterionIcons = {
+    cleanliness: 'sparkle', accuracy: 'check', checkIn: 'key',
+    communication: 'messages', location: 'map', value: 'priceTag',
+  } as const;
   protected readonly stars = [5, 4, 3, 2, 1];
   protected readonly locale = computed(() => this.i18n.language() === 'ar' ? 'ar-EG' : 'en-GB');
-  protected readonly summary = signal<ReviewSummary | null>(null);
+  private readonly loadedSummary = signal<ReviewSummary | null>(null);
+  protected readonly summary = computed(() => this.preview() ? this.previewData()?.summary ?? null : this.loadedSummary());
   protected readonly activeCriterion = signal<Criterion | null>(null);
   protected readonly distribution = computed(() => {
     const summary = this.summary();
@@ -46,11 +53,8 @@ export class ListingReviews {
   protected readonly error = signal(false);
   protected readonly offset = signal(0);
   protected readonly more = signal(false);
-  private readonly previewLimit = 4;
   protected readonly visibleItems = computed(() => this.preview()
-    ? this.items().slice(0, this.previewLimit) : this.items());
-  protected readonly moreInPreview = computed(() => this.preview() &&
-    (this.items().length > this.previewLimit || this.more()));
+    ? this.previewData()?.items.slice(0, 10) ?? [] : this.items());
   protected readonly replying = signal(false);
   protected guestInitial(review: Review): string {
     const name = review.guestName?.trim();
@@ -58,8 +62,9 @@ export class ListingReviews {
   }
 
   constructor() {
-    afterNextRender(() => effect(() => this.load(0, this.initialCriterion(), this.listingId(), this.auth.user()?.userId),
-      { injector: this.injector }));
+    afterNextRender(() => effect(() => {
+      if (!this.preview()) this.load(0, this.initialCriterion(), this.listingId(), this.auth.user()?.userId);
+    }, { injector: this.injector }));
   }
 
   protected load(offset: number, criterion = this.activeCriterion(), listing = this.listingId(), viewer = this.auth.user()?.userId,
@@ -74,7 +79,7 @@ export class ListingReviews {
       .pipe(takeUntilDestroyed(this.destroy)).subscribe({
         next: data => {
           if (request !== this.requestVersion || listing !== this.listingId() || viewer !== this.auth.user()?.userId || language !== this.i18n.language()) return;
-          this.summary.set(data.summary ?? null);
+          this.loadedSummary.set(data.summary ?? null);
           this.items.set(data.items.slice(0, 10));
           this.more.set(data.items.length > 10);
           this.canReply.set(data.canReply);

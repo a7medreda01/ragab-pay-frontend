@@ -112,3 +112,43 @@
   font-size:.95rem;
 }
 .search-close::before { content:""; position:absolute; inset:-4px; border-radius:50%; }
+
+@media (max-width: 560px) {
+  /* Keep the expanded form's space in the page while the sticky controls crossfade. */
+  .hero, :host-context(.discovery-scrolled) .hero {
+    background: transparent;
+    pointer-events: none;
+  }
+  .hero-content, :host-context(.discovery-scrolled) .hero-content {
+    display: grid;
+    padding-block: 6px;
+    transition: none;
+  }
+  .compact-slot, .expanded-slot {
+    grid-area: 1 / 1;
+    align-self: start;
+    grid-template-rows: 1fr;
+    transform-origin: center top;
+  }
+  .compact-slot { transform: translateY(4px) scale(.96); }
+  .expanded-slot { pointer-events: auto; }
+  :host-context(.discovery-scrolled) .hero:not(.search-expanded):not(:has(.search :focus)) .expanded-slot {
+    grid-template-rows: 1fr;
+    transform: translateY(-4px) scale(.97);
+  }
+  :host-context(.discovery-scrolled) .search-expanded .search-close {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .compact-slot, .expanded-slot {
+      transition: opacity 220ms ease, transform 300ms cubic-bezier(.2,.75,.25,1), visibility 0s;
+    }
+    .compact-slot,
+    :host-context(.discovery-scrolled) .hero:not(.search-expanded):not(:has(.search :focus)) .expanded-slot {
+      transition-delay: 0s, 0s, 300ms;
+    }
+  }
+}

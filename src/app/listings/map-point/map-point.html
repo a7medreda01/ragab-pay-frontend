@@ -1,23 +1,24 @@
-<details (toggle)="open($event)">
+<details [open]="expanded()" (toggle)="open($event)">
   <summary>{{ 'map.point' | translate }}</summary>
   @if (regions(); as options) {
     <form (submit)="save($event)">
       <fieldset [disabled]="busy()">
         <p>{{ 'map.publicPosition' | translate }}</p>
         <label>{{ 'map.region' | translate }}
-          <select name="region" required>
-            <option value="" [selected]="!point()">{{ 'map.choose' | translate }}</option>
+          <select #regionSelect (change)="chooseRegion(regionSelect.value,canvas,lat,lng)" name="region" required>
+            <option value="" [selected]="!(point()?.regionSlug || preferredRegion())">{{ 'map.choose' | translate }}</option>
             @for (region of options; track region.slug) {
-              <option [value]="region.slug" [selected]="point()?.regionSlug === region.slug">{{ i18n.language() === 'ar' ? region.nameAr : region.nameEn }}</option>
+              <option [value]="region.slug" [selected]="(point()?.regionSlug || preferredRegion()) === region.slug">{{ i18n.language() === 'ar' ? region.nameAr : region.nameEn }}</option>
             }
           </select>
         </label>
-        <label>{{ 'map.latitude' | translate }} <input type="number" name="latitude" min="-90" max="90" step="0.001" [value]="point()?.latitude ?? ''" required></label>
-        <label>{{ 'map.longitude' | translate }} <input type="number" name="longitude" min="-180" max="180" step="0.001" [value]="point()?.longitude ?? ''" required></label>
-        <button type="submit">{{ 'host.save' | translate }}</button>
+        <p>{{i18n.language()==='ar'?'اضغط على الخريطة أو اسحب الدبوس لتحديد الموقع، ثم احفظه.':'Tap the map or drag the pin, then save the location.'}}</p><div #canvas class="pin-canvas"></div><button type="button" [disabled]="!regionSelect.value" (click)="chooseRegion(regionSelect.value,canvas,lat,lng)">{{ i18n.language() === 'ar' ? 'تحديد الموقع على الخريطة' : 'Choose location on map' }}</button><label>{{ 'map.latitude' | translate }} <input type="number" #lat name="latitude" min="-90" max="90" step="0.001" [value]="point()?.latitude ?? ''" required></label>
+        <label>{{ 'map.longitude' | translate }} <input type="number" #lng name="longitude" min="-180" max="180" step="0.001" [value]="point()?.longitude ?? ''" required></label>
+        <button type="submit" class="save-btn" [class.is-saved]="status() === 'map.saved'">{{ (status() === 'map.saved' ? 'catalogAdmin.saved' : 'host.save') | translate }}</button>
         @if (point()) { <button type="button" (click)="remove()">{{ 'map.remove' | translate }}</button> }
       </fieldset>
     </form>
   }
-  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+  @if (status() && status() !== 'map.saved') { <p role="status">{{ status() | translate }}</p> }
 </details>
+

@@ -51,11 +51,40 @@ nav { display:flex; gap:.5rem; margin-block:1rem; }
   .catalog-rows .manage { grid-column:3; font-size:.75rem; }
 }
 
-.catalog-cover { position:relative; margin:0 0 1rem; }
-.catalog-cover .cover { display:block; margin:.75rem 0 0; }
+.catalog-cover { position:relative; margin:0 0 1rem; max-width:360px; }
+.catalog-cover .cover { display:block; margin:.5rem 0; width:100%; aspect-ratio:16/10; max-height:220px; object-fit:cover; border-radius:12px; }
 .catalog-cover figcaption { position:absolute; inset-block-start:.65rem; inset-inline-start:.65rem; }
-.catalog-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:.6rem; }
-.catalog-gallery figure { margin:0; }
+.catalog-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:.85rem; margin-block:1rem; }
+.catalog-gallery figure { margin:0; display:grid; gap:.4rem; padding:.55rem; border:1px solid var(--line); border-radius:12px; background:#fff; align-content:start; }
 .catalog-gallery img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; }
 .catalog-gallery img[hidden] { display:none; }
-.catalog-gallery button { font-size:.76rem; width:100%; margin-block-start:.25rem; justify-content:center; }
+.catalog-gallery button { font-size:.78rem; width:100%; justify-content:center; min-height:36px; }
+.unit-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px}
+.unit-tabs a{display:inline-flex;align-items:center;padding:10px 14px}
+.unit-tabs [aria-pressed=true]{background:var(--blue);color:white}
+.record-grid.unit-sections{grid-template-columns:minmax(0,1fr)}
+.unit-sections [hidden]{display:none!important}
+.amenity-options,.capacity-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+.amenity-options label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.unit-sections fieldset{margin-block:12px;border:1px solid var(--line);border-radius:12px}
+.record-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
+.record-sub{margin:.25rem 0 0;color:#d6e6f2;font-size:.9rem}
+.admin-unit-overview{display:grid;gap:.9rem;margin-block:1rem;padding:1rem;background:#fff;border:1px solid var(--line);border-radius:14px}
+.unit-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:.75rem}
+.unit-kpis > div{padding:.75rem;border-radius:10px;background:#f5f8fa;border:1px solid var(--line)}
+.unit-kpis small{display:block;color:var(--muted);font-size:.78rem}
+.unit-kpis strong{display:block;margin-top:.2rem;font-size:1.1rem;color:var(--navy)}
+.unit-quick-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.unit-quick-actions a,.unit-quick-actions button{display:inline-flex;align-items:center;min-height:40px;padding:.45rem .9rem;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;text-decoration:none;cursor:pointer}
+.unit-quick-actions a.primary-btn{background:var(--blue);border-color:var(--blue);color:#fff}
+.unit-quick-actions button.publish-btn{background:#166534;border-color:#166534;color:#fff}
+.unit-quick-actions button.danger-btn{background:#fff8f8;border-color:#f0b8b5;color:#a52e28}
+button.save-btn{background:var(--blue);border-color:var(--blue);color:#fff;transition:background .2s,border-color .2s}
+button.is-saved{background:#166534 !important;border-color:#166534 !important;color:#fff !important}
+.owner-mini-card{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:.85rem 1rem;border-radius:12px;background:#f0f7fc;border:1px solid #c6deef}
+.owner-mini-info{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .85rem}
+.owner-mini-info small{color:var(--muted)}
+.upload-dropzone{position:relative;display:grid;justify-items:center;gap:.35rem;margin-block:1rem;padding:1.5rem 1rem;border:2px dashed var(--blue);border-radius:14px;background:#f4f9fd;color:var(--navy);text-align:center;cursor:pointer}
+.upload-dropzone app-icon{font-size:1.5rem;color:var(--blue)}
+.upload-dropzone small{color:var(--muted);font-size:.82rem}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

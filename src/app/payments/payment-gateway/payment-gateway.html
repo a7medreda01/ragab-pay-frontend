@@ -1,0 +1,138 @@
+<main class="pg-page" [attr.dir]="i18n.direction()">
+  @if (confirmed(); as receipt) {
+    <section class="pg-card pg-success-card">
+      <div class="pg-check-badge">✓</div>
+      <h1>{{ ar() ? 'تم الدفع وتأكيد الحجز بنجاح!' : 'Payment & Booking Confirmed!' }}</h1>
+      <p class="pg-sub">{{ ar() ? 'تم تسجيل عملية الدفع وإنشاء حجزك بنجاح دون أي حجز مؤقت.' : 'Your payment succeeded and your booking is now confirmed.' }}</p>
+
+      <dl class="pg-receipt-list">
+        <div>
+          <dt>{{ receipt.kind === 'stay' ? (ar() ? 'الوحدة' : 'Stay') : (ar() ? 'الخدمة' : 'Service') }}</dt>
+          <dd>{{ receipt.title }}</dd>
+        </div>
+        @if (receipt.subtitle) {
+          <div>
+            <dt>{{ ar() ? 'التفاصيل' : 'Details' }}</dt>
+            <dd>{{ receipt.subtitle }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ ar() ? 'المبلغ المدفوع' : 'Amount paid' }}</dt>
+          <dd class="pg-paid-amt">{{ receipt.total | currency:'EGP':'symbol':'1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt>{{ ar() ? 'وسيلة الدفع' : 'Payment method' }}</dt>
+          <dd>{{ receipt.methodLabel }}</dd>
+        </div>
+        <div>
+          <dt>{{ ar() ? 'تاريخ العملية' : 'Paid at' }}</dt>
+          <dd><bdi>{{ receipt.paidAt }}</bdi></dd>
+        </div>
+        <div>
+          <dt>{{ ar() ? 'رقم مرجع الحجز' : 'Booking reference' }}</dt>
+          <dd dir="ltr">#{{ receipt.bookingId.slice(0, 8).toUpperCase() }}</dd>
+        </div>
+      </dl>
+
+      <div class="pg-success-actions">
+        <a class="pg-btn primary" [routerLink]="receipt.kind === 'stay' ? '/trips' : '/experiences/reservations'">
+          {{ ar() ? 'عرض حجوزاتي وتذكرة الدخول' : 'View my bookings' }}
+        </a>
+        <a class="pg-btn ghost" routerLink="/">
+          {{ ar() ? 'العودة للرئيسية' : 'Back to home' }}
+        </a>
+      </div>
+    </section>
+  } @else if (intent(); as item) {
+    <div class="pg-layout">
+      <section class="pg-card pg-summary-card">
+        <div class="pg-brand">
+          <span class="pg-lock">🔒</span>
+          <div>
+            <strong>Ragab Bay Pay</strong>
+            <small>{{ ar() ? 'بوابة دفع إلكتروني آمنة' : 'Secure Payment Gateway' }}</small>
+          </div>
+        </div>
+
+        <div class="pg-item-box">
+          <span class="pg-kind-pill">{{ item.kind === 'stay' ? (ar() ? 'حجز وحدة' : 'Stay booking') : (ar() ? 'حجز خدمة' : 'Service booking') }}</span>
+          <h2>{{ item.title }}</h2>
+          @if (item.subtitle) { <p>{{ item.subtitle }}</p> }
+        </div>
+
+        <dl class="pg-totals">
+          <div><dt>{{ ar() ? 'المبلغ الأساسي' : 'Subtotal' }}</dt><dd>{{ item.subtotal | currency:'EGP':'symbol':'1.2-2' }}</dd></div>
+          <div><dt>{{ ar() ? 'رسوم الخدمة' : 'Service fee' }}</dt><dd>{{ item.serviceFee | currency:'EGP':'symbol':'1.2-2' }}</dd></div>
+          <div class="pg-grand"><dt>{{ ar() ? 'الإجمالي المطلوب للدفع' : 'Total to pay' }}</dt><dd>{{ item.total | currency:'EGP':'symbol':'1.2-2' }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="pg-card pg-form-card">
+        <header class="pg-form-head">
+          <h1>{{ ar() ? 'إتمام عملية الدفع' : 'Complete Payment' }}</h1>
+          <p>{{ ar() ? 'لن يتم إنشاء الحجز إلا بعد نجاح عملية الدفع.' : 'Your booking will only be created once payment succeeds.' }}</p>
+        </header>
+
+        <div class="pg-method-tabs">
+          <button type="button" [class.active]="method() === 'card'" (click)="method.set('card')">
+            💳 {{ ar() ? 'بطاقة بنكية (Visa / Mastercard)' : 'Bank Card' }}
+          </button>
+          <button type="button" [class.active]="method() === 'wallet'" (click)="method.set('wallet')">
+            📱 {{ ar() ? 'محفظة إلكترونية' : 'Mobile Wallet' }}
+          </button>
+        </div>
+
+        @if (errorMsg()) {
+          <p class="pg-alert" role="alert">{{ errorMsg() }}</p>
+        }
+
+        <form class="pg-form" (submit)="pay($event)">
+          @if (method() === 'card') {
+            <label>
+              <span>{{ ar() ? 'الاسم على البطاقة' : 'Cardholder name' }}</span>
+              <input name="cardName" type="text" [(ngModel)]="cardName" required [placeholder]="ar() ? 'مثال: Ahmed Mohamed' : 'e.g. Ahmed Mohamed'">
+            </label>
+            <label>
+              <span>{{ ar() ? 'رقم البطاقة' : 'Card number' }}</span>
+              <input name="cardNumber" type="text" inputmode="numeric" dir="ltr" [ngModel]="cardNumber" (ngModelChange)="formatCard($event)" required placeholder="4242 4242 4242 4242">
+            </label>
+            <div class="pg-two-col">
+              <label>
+                <span>{{ ar() ? 'تاريخ الانتهاء' : 'Expiry (MM/YY)' }}</span>
+                <input name="cardExpiry" type="text" inputmode="numeric" dir="ltr" [ngModel]="cardExpiry" (ngModelChange)="formatExpiry($event)" required placeholder="12/28">
+              </label>
+              <label>
+                <span>CVV</span>
+                <input name="cardCvv" type="password" inputmode="numeric" dir="ltr" maxlength="4" [(ngModel)]="cardCvv" required placeholder="123">
+              </label>
+            </div>
+          } @else {
+            <label>
+              <span>{{ ar() ? 'رقم المحفظة الإلكترونية (فودافون كاش / اتصالات / أورانج)' : 'Mobile wallet number' }}</span>
+              <input name="walletPhone" type="tel" dir="ltr" [(ngModel)]="walletPhone" required placeholder="010xxxxxxxx">
+            </label>
+          }
+
+          <div class="pg-actions">
+            <button type="submit" class="pg-btn primary" [disabled]="processing()">
+              @if (processing()) {
+                {{ ar() ? 'جاري معالجة الدفع وتأكيد الحجز...' : 'Processing payment...' }}
+              } @else {
+                {{ ar() ? 'ادفع الآن' : 'Pay now' }} ({{ item.total | currency:'EGP':'symbol':'1.2-2' }})
+              }
+            </button>
+            <button type="button" class="pg-btn ghost" [disabled]="processing()" (click)="cancel()">
+              {{ ar() ? 'إلغاء والعودة' : 'Cancel & go back' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  } @else {
+    <section class="pg-card pg-empty">
+      <h2>{{ ar() ? 'لا توجد عملية دفع معلقة' : 'No pending payment' }}</h2>
+      <p>{{ ar() ? 'اختر وحدة أو خدمة أولاً للانتقال إلى صفحة الدفع.' : 'Select a stay or service first to proceed to payment.' }}</p>
+      <a class="pg-btn primary" routerLink="/">{{ ar() ? 'تصفح الإقامات والخدمات' : 'Browse stays & services' }}</a>
+    </section>
+  }
+</main>

@@ -1,16 +1,11 @@
 <main class="detail" [attr.dir]="i18n.direction()">
-  <a class="detail-back" routerLink="/" [attr.aria-label]="'nav.discover' | translate">
-    <app-icon name="back" /><span>{{ 'nav.discover' | translate }}</span>
+  <a class="detail-back" href="/" (click)="goBack($event)" [attr.aria-label]="'detail.back' | translate">
+    <app-icon name="back" /><span>{{ 'detail.back' | translate }}</span>
   </a>
 
   @if (listing(); as item) {
     <div class="title-bar">
       <h1>{{ item.name }}</h1>
-      <div class="title-actions">
-        <button type="button" (click)="share()">{{ 'detail.share' | translate }}</button>
-        <app-favorite-toggle class="detail-favorite" [listingId]="item.id" />
-        @if (shareStatus()) { <span class="share-status" role="status">{{ shareStatus() | translate }}</span> }
-      </div>
     </div>
 
     <figure id="stay-photos" class="gallery-section">
@@ -25,9 +20,13 @@
           <button class="all-photos" type="button" (click)="openGallery(0)">{{ 'detail.allPhotos' | translate }}</button>
         }
       </div>
-      @if (item.imageUrl.startsWith('/assets/demo-stays/')) {
-        <figcaption>{{ 'listing.demoPhoto' | translate }}</figcaption>
-      }
+      <div class="gallery-actions">
+        <button type="button" (click)="share()" [attr.aria-label]="'detail.share' | translate">
+          <app-icon name="share" />
+        </button>
+        <app-favorite-toggle class="detail-favorite" [listingId]="item.id" />
+        @if (shareStatus()) { <span class="share-status" role="status">{{ shareStatus() | translate }}</span> }
+      </div>
     </figure>
 
     <nav class="detail-nav" [attr.aria-label]="'detail.sections' | translate">
@@ -40,7 +39,7 @@
     <div class="body-grid">
       <article class="details">
         <header>
-          <h2>{{ ('category.' + item.category) | translate }} · {{ item.location }}</h2>
+          <h2>{{ ('category.' + item.category) | translate }} · {{ item.location }} @if (item.address) { <small style="font-weight:400;color:var(--muted);font-size:.82em">· {{ item.address }}</small> }</h2>
           <p>{{ 'discover.guests' | translate:{count:item.guests} }}</p>
           @if (item.ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
         </header>
@@ -59,12 +58,13 @@
       </article>
 
       <aside class="booking-card" [attr.aria-label]="'booking.requestStay' | translate">
-        <p class="nightly-price"><strong>{{ item.nightlyRate | currency:'EGP':'symbol':'1.0-0':locale() }}</strong> / {{ 'discover.night' | translate }}</p>
+        @let p = priceOf(item);
+        <p class="nightly-price"><strong>{{ p.amount | currency:'EGP':'symbol':'1.0-0':locale() }}</strong> / {{ p.unit }}</p>
         <app-booking-form [listing]="item" />
       </aside>
     </div>
 
-    <app-listing-reviews class="detail-reviews" presentation="full" [listingId]="item.id" [preview]="true" />
+    <app-listing-reviews class="detail-reviews" [listingId]="item.id" [preview]="true" [previewData]="item.reviewPreview" />
 
     <section id="stay-location" class="location-section">
       <h2>{{ 'reviews.location' | translate }}</h2>

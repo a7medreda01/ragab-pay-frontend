@@ -1,3 +1,6 @@
+import { MapPoint } from '../listings/map-point/map-point';
+import { CatalogOptions } from '../catalog/catalog-options';
+import { Icon } from '../core/icons/icon';
 import { CurrencyPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
@@ -7,13 +10,14 @@ import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { I18nService } from '../core/i18n/i18n.service';
 
 interface Entry {
+  ownerId?: string; nameEn?: string; descriptionEn?: string; regionSlug?: string; address?: string; privacyType?: string; bedrooms?: number; beds?: number; bathrooms?: number; amenities?: string[];
   id: string; name?: string; title?: string; location: string; category: string;
   description: string; imageUrl?: string; status: string; nightlyRate?: number;
   unitPrice?: number; price?: number; commissionOverride?: number | null; galleryUrls?: string[] | null; guests?: number; durationMinutes?: number; pricing?: string;
 }
 
 @Component({
-  imports: [CurrencyPipe, RouterLink, TranslatePipe],
+  imports: [MapPoint, Icon, CurrencyPipe, RouterLink, TranslatePipe],
   templateUrl: './catalog-admin.html',
   styleUrl: './catalog-admin.css',
 })
@@ -21,6 +25,27 @@ export class CatalogAdmin {
   private readonly route = inject(ActivatedRoute);
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
+  protected readonly catalog = inject(CatalogOptions);
+  protected readonly tab = signal('details');
+  protected readonly tabs = [
+    ['details','البيانات والتسعير','Details and pricing'],
+    ['amenities','المرافق','Amenities'],['photos','الصور','Photos'],
+    ['location','الموقع','Location'],
+  ];
+  protected copy(row: Entry) {
+    return {name:row.name, description:row.description, price:row.price, location:row.location, commissionOverride:row.commissionOverride};
+  }
+  protected saveAmenities(event: SubmitEvent, row: Entry) {
+    event.preventDefault();
+    if (!this.busy()) this.mutate(this.http.put<Entry>(this.detailApi,{
+      ...this.copy(row), amenities:new FormData(event.currentTarget as HTMLFormElement).getAll('amenity')
+    }));
+  }
+  protected removePhoto(photo: string) {
+    if (!this.busy()) this.mutate(this.http.put<Entry>(this.detailApi + '/remove-photo', JSON.stringify(photo), {
+      headers: { 'Content-Type': 'application/json' },
+    }));
+  }
   protected readonly i18n = inject(I18nService);
   protected readonly experiences = this.route.snapshot.data['experience'] === true;
   protected readonly section = this.experiences ? 'experiences' : 'listings';
@@ -41,6 +66,11 @@ export class CatalogAdmin {
 
   protected readonly confirmArchive = signal(false);
   protected readonly saved = signal(false);
+  protected readonly ownerProfile = signal<{
+    owner: { firstName: string; lastName: string; email: string; phone?: string; status: string; isIdentityVerified: boolean };
+    units: { id: string; status: string }[];
+    bookings: number;
+  } | null>(null);
 
   private get detailApi(): string {
     return '/api/v1/admin/catalog/' + this.section + '/' + encodeURIComponent(this.id ?? '');
@@ -53,7 +83,15 @@ export class CatalogAdmin {
     this.failed.set(false);
     if (!this.id) { this.read(offset); return; }
     this.http.get<Entry>(this.detailApi).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: row => { this.rows.set([row]); this.loading.set(false); },
+      next: row => {
+        this.rows.set([row]);
+        this.loading.set(false);
+        if (!this.experiences && row.ownerId) {
+          this.http.get<any>('/api/v1/admin/owners/' + encodeURIComponent(row.ownerId))
+            .pipe(takeUntilDestroyed(this.destroy))
+            .subscribe({ next: profile => this.ownerProfile.set(profile), error: () => {} });
+        }
+      },
       error: () => { this.failed.set(true); this.loading.set(false); },
     });
   }
@@ -81,13 +119,15 @@ export class CatalogAdmin {
       });
   }
 
-  protected moderate(row: Entry): void {
-    if (this.busy() || !['Pending', 'Published'].includes(row.status)) return;
+  protected moderate(row: Entry, publish = row.status !== 'Published'): void {
+    if (this.busy() || row.status === 'Archived') return;
+    if (publish && !['Draft', 'Pending', 'Paused'].includes(row.status)) return;
+    if (!publish && !['Pending', 'Published'].includes(row.status)) return;
     this.busy.set(true);
     this.actionFailed.set(false);
-    this.http.put<Entry>(this.api + '/' + encodeURIComponent(row.id) + '/publication', row.status === 'Pending')
+    this.http.put<Entry>(this.api + '/' + encodeURIComponent(row.id) + '/publication', publish)
       .pipe(takeUntilDestroyed(this.destroy)).subscribe({
-        next: updated => { this.rows.update(rows => rows.map(item => ({ ...item, status: updated.status }))); this.busy.set(false); },
+        next: updated => { this.rows.update(rows => rows.map(item => ({ ...item, status: updated.status }))); this.saved.set(true); this.busy.set(false); },
         error: () => { this.actionFailed.set(true); this.busy.set(false); },
       });
   }
@@ -101,6 +141,12 @@ export class CatalogAdmin {
     this.mutate(this.http.put<Entry>(this.detailApi, {
       name: data.get('name'), location: data.get('location'),
       description: data.get('description'), price: Number(data.get('price')),
+      nameEn:data.get('nameEn'), descriptionEn:data.get('descriptionEn'), regionSlug:data.get('regionSlug') || null,
+      address:data.get('address'), propertyType:data.get('propertyType') || null, privacyType:data.get('privacyType') || null,
+      guests: data.has('guests') ? Number(data.get('guests')) : null,
+      bedrooms: data.get('bedrooms') ? Number(data.get('bedrooms')) : null,
+      beds: data.get('beds') ? Number(data.get('beds')) : null,
+      bathrooms: data.get('bathrooms') ? Number(data.get('bathrooms')) : null,
       commissionOverride: data.get('commission') ? Math.round(Number(data.get('commission')) * 100) / 10000 : null,
     }));
   }
@@ -136,6 +182,7 @@ export class CatalogAdmin {
         this.confirmArchive.set(false);
         this.saved.set(true);
         this.busy.set(false);
+        setTimeout(() => this.saved.set(false), 2500);
       },
       error: () => { this.actionFailed.set(true); this.busy.set(false); },
     });

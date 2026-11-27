@@ -1,6 +1,51 @@
-.verify{box-sizing:border-box;width:min(100% - 2rem,38rem);margin:2.5rem auto;padding:2rem;border:1px solid #e5e7eb;border-radius:1.25rem;background:white;color:#172554}.verify form{display:grid;gap:1rem;margin-block:1.5rem}.verify label{display:grid;gap:.5rem}.verify input,.verify select{font:inherit;padding:.75rem;border:1px solid #cbd5e1;border-radius:.6rem}.verify button{padding:.8rem;border:0;border-radius:.6rem;background:#0b4dbb;color:white;font:inherit}.verify button:disabled{opacity:.5}
-.finance-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
-.finance-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.verify { padding: clamp(1rem, 5vw, 2rem); }
-.verify label { min-inline-size: 0; }
-.verify input, .verify select { min-inline-size: 0; max-inline-size: 100%; inline-size: 100%; }
+.verify {
+  box-sizing: border-box;
+  width: min(100% - 24px, 38rem);
+  margin: 20px auto 90px;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 16px;
+}
+
+.verify-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); text-decoration: none; font-weight: 700; font-size: .92rem; }
+.logout-pill { min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.logout-pill:hover { border-color: #f0b8b5; color: #a52e28; }
+
+.verify-header h1 { margin: 0; font-size: clamp(1.4rem, 3.5vw, 1.9rem); color: var(--navy); }
+
+.verify-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.verify-pills a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #f8fafc; color: var(--navy); text-decoration: none; font-size: .84rem; font-weight: 650; }
+.verify-pills a:hover { border-color: var(--blue); background: #eef6fc; color: var(--blue); }
+
+.kyc-status-box { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #f8fafc; }
+.kyc-status-box p { margin: 4px 0 0; color: var(--muted); }
+.kyc-status-box[data-status="Approved"] { background: #e6f4ec; border-color: #b7e4c7; color: #166534; }
+.kyc-status-box[data-status="Pending"] { background: #fff4e5; border-color: #f5d08a; color: #9a5400; }
+.kyc-status-box[data-status="Rejected"] { background: #fdecec; border-color: #f3b8b5; color: #9a2520; }
+
+.kyc-form { display: grid; gap: 14px; }
+.kyc-field { display: grid; gap: 6px; font-weight: 650; font-size: .9rem; }
+.kyc-field select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #b9c9d5; border-radius: 12px; background: #fff; font: inherit; }
+
+.kyc-upload-tile { position: relative; display: grid; justify-items: center; gap: 5px; padding: 20px 14px; border: 2px dashed #b9c9d5; border-radius: 16px; background: #f8fbfe; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.kyc-upload-tile:hover { border-color: var(--blue); background: #f0f7fc; }
+.kyc-upload-tile.has-file { border-color: #166534; border-style: solid; background: #f2fbf5; }
+.kyc-upload-tile app-icon { font-size: 1.45rem; color: var(--blue); }
+.kyc-upload-tile.has-file app-icon { color: #166534; }
+.kyc-upload-tile strong { font-size: .95rem; color: var(--navy); }
+.kyc-upload-tile small { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.kyc-alert { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fdecec; color: #9a2520; font-size: .88rem; }
+.kyc-submit-btn { min-height: 48px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
+.kyc-submit-btn:disabled { opacity: .55; cursor: default; }
+
+.host-cta { padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.host-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--blue); border-radius: 12px; background: #fff; color: var(--blue); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.host-btn:hover:not(:disabled) { background: #eef6fc; }

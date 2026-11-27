@@ -1,15 +1,18 @@
+import { CatalogOptions } from '../catalog/catalog-options';
 import { Skeleton } from '../shared/skeleton/skeleton';
-import { DatePicker } from '../core/date-picker/date-picker';
 import { CurrencyPipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { switchMap } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { Icon } from '../core/icons/icon';
 import { PreviewSheet } from '../shared/preview-sheet/preview-sheet';
+import { PaymentIntentService } from '../payments/payment-gateway/payment-intent.service';
+import { ServiceWizard } from './service-wizard/service-wizard';
 
 interface Activity {
   id: string; title: string; titleEn: string; description: string; descriptionEn: string;
@@ -17,26 +20,29 @@ interface Activity {
   unitPrice: number; durationMinutes: number; status: string; imageUrl: string; rating?: number | null; reviewCount?: number;
   highlightsAr: string[]; highlightsEn: string[]; includesAr: string[]; includesEn: string[];
   hostNameAr: string; hostNameEn: string;
-  galleryUrls?: string[];
+  pickupLocation?: string | null; dropoffLocation?: string | null; features?: string[];
+  galleryUrls?: string[]; places?: string[];
 }
-interface Slot { id: string; startsAt: string; capacity: number; availableSeats: number; price: number; }
+interface Slot { id: string; startsAt: string; capacity: number; availableSeats: number; price: number; specialPrice?: number | null; place?: string | null; }
 interface Estimate { activity: string; slot: string; attendees: number; subtotal: number; serviceFee: number; total: number; key: string; }
 
 @Component({
   selector: 'app-experiences',
-  imports: [CurrencyPipe, DecimalPipe, NgTemplateOutlet, RouterLink, TranslatePipe, DatePicker, Icon, Skeleton, PreviewSheet],
+  imports: [CurrencyPipe, DecimalPipe, NgTemplateOutlet, RouterLink, TranslatePipe, Icon, Skeleton, PreviewSheet, ServiceWizard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './experiences.html',
   styleUrls: ['../admin/operations.css', './experiences.css', './experience-detail.css', './experience-reservation.css', './experience-responsive.css'],
 })
 export class Experiences {
+  protected readonly settings = inject(CatalogOptions);
   readonly embedded = input(false);
   readonly searchQuery = input('');
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly i18n = inject(I18nService);
+  private readonly paymentIntents = inject(PaymentIntentService);
+  protected readonly i18n = inject(I18nService);
   protected readonly mode: 'public' | 'host' | 'admin' = inject(ActivatedRoute).snapshot.data['mode'] ?? 'public';
   protected readonly detailId = inject(ActivatedRoute).snapshot.paramMap.get('id');
   protected readonly selectedExperience = computed(() => this.rows().find(row => row.id === this.detailId));
@@ -47,7 +53,7 @@ export class Experiences {
   });
   protected readonly headings = { public: 'experience.title', host: 'experience.host', admin: 'experience.admin' };
   private readonly base = '/api/v1/' + (this.mode === 'public' ? '' : this.mode + '/') + 'experiences';
-  protected readonly categories = ['marine', 'safari', 'tour', 'transfer'];
+  protected get categories() {return this.settings.list('service').map(x=>x.slug);}
   protected readonly rows = signal<Activity[]>([]);
   protected readonly selectedCategory = signal('all');
   protected readonly displayedRows = computed(() => {
@@ -72,13 +78,88 @@ export class Experiences {
   protected readonly open = signal('');
   protected readonly slots = signal<Slot[]>([]);
   protected readonly estimate = signal<Estimate | null>(null);
+  protected readonly bookingModalOpen = signal(false);
+  protected readonly bookingSuccess = signal(false);
+  protected readonly bookingRow = signal<Activity | null>(null);
   protected readonly busy = signal(true);
   protected readonly error = signal(false);
   protected readonly notice = signal('');
   protected readonly offset = signal(0);
   protected readonly more = signal(false);
 
+  protected readonly wizardOpen = signal(false);
+  protected readonly wizardService = signal<Activity | null>(null);
+  protected readonly wizardStart = signal(1);
+  protected readonly detailRow = signal<Activity | null>(null);
+  protected readonly detailSlots = signal<Slot[]>([]);
+  protected readonly detailPhoto = signal('');
+  protected readonly scheduleModalId = signal('');
+  protected readonly scheduleModalRow = computed(() => this.rows().find(r => r.id === this.scheduleModalId()) ?? null);
+
+  protected readonly editingSlotId = signal<string | null>(null);
+  protected readonly slotFormDate = signal('');
+  protected readonly slotFormTime = signal('10:00');
+  protected readonly slotFormCapacity = signal(4);
+  protected readonly slotFormPrice = signal('');
+  protected readonly slotFormPlace = signal('');
+  protected readonly slotError = signal('');
+  protected readonly quickPlaceInput = signal('');
+
   constructor() { afterNextRender(() => this.list(0)); }
+
+  protected openWizard(row: Activity | null, start = 1): void {
+    this.wizardService.set(row);
+    this.wizardStart.set(start);
+    this.wizardOpen.set(true);
+  }
+
+  protected closeWizard(changed: boolean): void {
+    this.wizardOpen.set(false);
+    this.wizardService.set(null);
+    if (changed) this.list(0);
+  }
+
+  protected openDetails(row: Activity): void {
+    this.detailRow.set(row);
+    this.detailPhoto.set(this.image(row));
+    this.detailSlots.set([]);
+    this.http.get<Slot[]>(this.base + '/' + row.id + '/schedule').pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: list => this.detailSlots.set(list),
+      error: () => this.detailSlots.set([]),
+    });
+  }
+
+  protected closeDetails(): void {
+    this.detailRow.set(null);
+    this.detailSlots.set([]);
+  }
+
+  protected editFromDetails(row: Activity): void {
+    this.closeDetails();
+    this.openWizard(row, 1);
+  }
+
+  protected detailGallery(row: Activity): string[] {
+    return [...new Set([this.image(row), ...(row.galleryUrls ?? [])])].filter(Boolean);
+  }
+
+  protected openScheduleModal(row: Activity): void {
+    this.cancelEditHostSlot();
+    this.scheduleModalId.set(row.id);
+    this.reloadSchedule(row.id);
+  }
+
+  protected closeScheduleModal(): void {
+    this.scheduleModalId.set('');
+    this.open.set('');
+    this.slots.set([]);
+    this.cancelEditHostSlot();
+  }
+
+  protected editRouteFromSchedule(row: Activity): void {
+    this.closeScheduleModal();
+    this.openWizard(row, 1);
+  }
 
   protected openPreview(event: MouseEvent, row: Activity): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -112,17 +193,6 @@ export class Experiences {
     });
   }
 
-  protected create(event: SubmitEvent): void {
-    const fields = this.form(event);
-    this.begin();
-    this.http.post<Activity>(this.base, {
-      ...fields, unitPrice: Number(fields['unitPrice']), durationMinutes: Number(fields['durationMinutes']),
-    }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: () => { (event.target as HTMLFormElement).reset(); this.list(0); },
-      error: () => this.finish(false),
-    });
-  }
-
   protected publish(item: Activity, publish: boolean): void {
     this.begin();
     this.http.put<Activity>(this.base + '/' + item.id + '/publication', publish)
@@ -132,7 +202,12 @@ export class Experiences {
   }
 
   protected schedule(id: string): void {
+    this.cancelEditHostSlot();
     if (this.open() === id) { this.open.set(''); this.slots.set([]); this.estimate.set(null); return; }
+    this.reloadSchedule(id);
+  }
+
+  protected reloadSchedule(id: string): void {
     this.begin();
     this.open.set(id);
     this.slots.set([]);
@@ -147,14 +222,105 @@ export class Experiences {
     });
   }
 
-  protected addSlot(event: SubmitEvent, id: string): void {
-    const fields = this.form(event);
+  protected startEditHostSlot(slot: Slot): void {
+    const dt = new Date(slot.startsAt);
+    const dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(dt);
+    const timeStr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(dt);
+    this.editingSlotId.set(slot.id);
+    this.slotFormDate.set(dateStr);
+    this.slotFormTime.set(timeStr);
+    this.slotFormCapacity.set(slot.capacity);
+    this.slotFormPrice.set(slot.specialPrice != null ? String(slot.specialPrice) : '');
+    this.slotFormPlace.set(slot.place ?? '');
+    this.slotError.set('');
+  }
+
+  protected cancelEditHostSlot(): void {
+    this.editingSlotId.set(null);
+    this.slotFormPrice.set('');
+    this.slotFormPlace.set('');
+    this.slotError.set('');
+  }
+
+  protected saveHostSlot(event: SubmitEvent, id: string): void {
+    event.preventDefault();
+    if (!this.slotFormDate() || !this.slotFormTime() || this.slotFormCapacity() < 1 || this.slotFormCapacity() > 150) {
+      this.slotError.set(this.isEnglish() ? 'Supply a valid date, time, and capacity.' : 'أدخل التاريخ والوقت وعدد المقاعد بشكل صحيح.');
+      return;
+    }
+    this.slotError.set('');
     this.begin();
-    this.http.post(this.base + '/' + id + '/schedule', {
-      date: fields['date'], time: String(fields['time']) + ':00', capacity: Number(fields['capacity']),
-      specialPrice: fields['price'] ? Number(fields['price']) : null,
+    const timeVal = this.slotFormTime().length === 5 ? this.slotFormTime() + ':00' : this.slotFormTime();
+    const body = {
+      date: this.slotFormDate(),
+      time: timeVal,
+      capacity: Number(this.slotFormCapacity()),
+      specialPrice: this.slotFormPrice().trim() ? Number(this.slotFormPrice()) : null,
+      place: this.slotFormPlace().trim() || null,
+    };
+    const slotId = this.editingSlotId();
+    const req$ = slotId
+      ? this.http.put(this.base + '/' + id + '/schedule/' + slotId, body)
+      : this.http.post(this.base + '/' + id + '/schedule', body);
+    req$.pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => { this.cancelEditHostSlot(); this.reloadSchedule(id); },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        this.slotError.set(err.error?.detail || err.error?.title || (this.isEnglish() ? 'Could not save session.' : 'تعذر حفظ الموعد. تأكد أن الموعد بعد 15 دقيقة من الآن على الأقل.'));
+      },
+    });
+  }
+
+  protected deleteHostSlot(id: string, slotId: string): void {
+    this.slotError.set('');
+    this.begin();
+    this.http.delete(this.base + '/' + id + '/schedule/' + slotId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => {
+        if (this.editingSlotId() === slotId) this.cancelEditHostSlot();
+        this.reloadSchedule(id);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        this.slotError.set(err.error?.detail || err.error?.title || (this.isEnglish() ? 'Cannot delete session.' : 'تعذر حذف الموعد لوجود حجوزات مرتبطة به.'));
+      },
+    });
+  }
+
+  protected addQuickPlace(row: Activity): void {
+    const val = this.quickPlaceInput().trim();
+    if (!val || this.busy()) return;
+    const current = row.places ?? [];
+    if (current.includes(val)) { this.quickPlaceInput.set(''); return; }
+    this.saveRowPlaces(row, [...current, val]);
+    this.quickPlaceInput.set('');
+  }
+
+  protected removeQuickPlace(row: Activity, idx: number): void {
+    if (this.busy()) return;
+    const next = (row.places ?? []).filter((_, i) => i !== idx);
+    this.saveRowPlaces(row, next);
+  }
+
+  private saveRowPlaces(row: Activity, places: string[]): void {
+    this.begin();
+    this.http.put<Activity>(`/api/v1/host/experiences/${row.id}`, {
+      title: row.title,
+      description: row.description,
+      location: row.location,
+      category: row.category,
+      pricing: row.pricing,
+      unitPrice: row.unitPrice,
+      durationMinutes: row.durationMinutes,
+      pickupLocation: row.pickupLocation ?? null,
+      dropoffLocation: row.dropoffLocation ?? null,
+      features: row.features ?? [],
+      places,
     }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: () => this.schedule(id), error: () => this.finish(false),
+      next: updated => {
+        this.rows.update(list => list.map(item => item.id === updated.id ? updated : item));
+        this.busy.set(false);
+      },
+      error: () => this.finish(false),
     });
   }
 
@@ -175,18 +341,34 @@ export class Experiences {
     });
   }
 
+  protected openBookingModal(row: Activity): void {
+    this.bookingRow.set(row);
+    this.bookingSuccess.set(false);
+    this.bookingModalOpen.set(true);
+  }
+
   protected async reserve(estimate: Estimate): Promise<void> {
     if (!this.auth.user() && !await this.auth.ensureSession()) {
       await this.router.navigate(['/account/login'], { queryParams: { returnUrl: '/experiences/' + estimate.activity } });
       return;
     }
-    this.begin();
-    this.http.post(this.base + '/' + estimate.activity + '/reserve', {
-      id: estimate.key, slot: estimate.slot, attendees: estimate.attendees, expectedTotal: estimate.total,
-    }).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: () => void this.router.navigateByUrl('/experiences/reservations'),
-      error: () => this.finish(false),
+    const row = this.rows().find(r => r.id === estimate.activity) ?? this.preview();
+    const slot = this.slots().find(s => s.id === estimate.slot);
+    this.paymentIntents.set({
+      kind: 'service',
+      title: row ? this.title(row) : '',
+      subtitle: slot ? `${this.time(slot.startsAt)} · ${estimate.attendees}` : `${estimate.attendees}`,
+      returnUrl: '/experiences/' + estimate.activity,
+      subtotal: estimate.subtotal,
+      serviceFee: estimate.serviceFee,
+      total: estimate.total,
+      activityId: estimate.activity,
+      slotId: estimate.slot,
+      attendees: estimate.attendees,
+      idempotencyKey: estimate.key,
     });
+    this.preview.set(null);
+    await this.router.navigateByUrl('/payment-gateway');
   }
 
   protected redeem(event: SubmitEvent): void {
@@ -228,8 +410,21 @@ export class Experiences {
   protected description(row: Activity): string { return this.isEnglish() ? row.descriptionEn || row.description : row.description; }
   protected location(row: Activity): string { return this.isEnglish() ? row.locationEn || row.location : row.location; }
   protected hostName(row: Activity): string { return this.isEnglish() ? row.hostNameEn || row.hostNameAr : row.hostNameAr || row.hostNameEn; }
-  protected highlights(row: Activity): string[] { return this.isEnglish() ? row.highlightsEn : row.highlightsAr; }
-  protected includes(row: Activity): string[] { return this.isEnglish() ? row.includesEn : row.includesAr; }
+  protected highlights(row: Activity): string[] {
+    const feats = (row.features ?? []).map(f => this.settings.name('service-feature', f)).filter(Boolean);
+    const base = this.isEnglish() ? row.highlightsEn : row.highlightsAr;
+    return [...new Set([...feats, ...base])];
+  }
+  protected includes(row: Activity): string[] {
+    const base = this.isEnglish() ? row.includesEn : row.includesAr;
+    const extra: string[] = [];
+    if (row.pickupLocation && row.dropoffLocation) extra.push(`${row.pickupLocation} → ${row.dropoffLocation}`);
+    for (const p of row.places ?? []) {
+      if (p) extra.push(`📍 ${p}`);
+    }
+    if (row.durationMinutes) extra.push(this.isEnglish() ? `${row.durationMinutes} min duration` : `المدة ${row.durationMinutes} دقيقة`);
+    return [...new Set([...extra, ...base])];
+  }
 
   protected image(row: Activity): string {
     if (row.imageUrl?.startsWith('/assets/experience-photos/')) return row.imageUrl;

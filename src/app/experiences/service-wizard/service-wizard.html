@@ -1,0 +1,277 @@
+<div class="sw-backdrop" [attr.dir]="i18n.direction()" (click)="close()">
+  <div class="sw-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header class="sw-header">
+      <div class="sw-head-title">
+        <h2>{{ draftId() ? (ar() ? 'تعديل الخدمة وإعداداتها' : 'Edit service draft') : (ar() ? 'إضافة خدمة جديدة' : 'Add new service') }}</h2>
+        <span class="sw-step-badge">{{ step() }} / 6</span>
+      </div>
+      <button type="button" class="sw-close" (click)="close()" [attr.aria-label]="ar() ? 'إغلاق' : 'Close'">×</button>
+    </header>
+
+    <nav class="sw-stepper" [attr.aria-label]="ar() ? 'خطوات الإضافة' : 'Wizard steps'">
+      @for (s of steps; track s.n) {
+        <button type="button"
+                class="sw-pill"
+                [class.active]="step() === s.n"
+                [class.done]="step() > s.n"
+                [disabled]="!canVisit(s.n)"
+                (click)="goStep(s.n)">
+          <span class="sw-num">{{ s.n }}</span>
+          <span class="sw-lbl">{{ ar() ? s.ar : s.en }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="sw-body">
+      @if (errorMsg()) {
+        <p class="sw-alert error" role="alert">{{ errorMsg() }}</p>
+      }
+      @if (savedBanner()) {
+        <p class="sw-alert ok" role="status">{{ savedBanner() }}</p>
+      }
+
+      @if (step() === 1) {
+        <section class="sw-section">
+          <h3>{{ ar() ? 'اختر نوع الخدمة' : 'Choose service type' }}</h3>
+          <div class="sw-type-grid">
+            @for (opt of serviceTypes(); track opt.slug) {
+              <button type="button" class="sw-type-card" [class.selected]="category() === opt.slug" (click)="selectCategory(opt.slug)">
+                <app-icon [name]="opt.icon || 'sparkle'" />
+                <span>{{ ar() ? opt.nameAr : opt.nameEn }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="sw-fields">
+            <label class="sw-field sw-span">
+              <span>{{ ar() ? 'اسم الخدمة' : 'Service title' }} *</span>
+              <input [value]="title()" (input)="title.set($any($event.target).value)" minlength="5" maxlength="120" [placeholder]="ar() ? 'مثال: استقبال من مطار القاهرة بسيارة خاصة' : 'e.g. Cairo airport private transfer'">
+            </label>
+            <label class="sw-field" [class.sw-span]="!typeHint().route">
+              <span>{{ ar() ? 'المدينة / الوجهة' : 'City / Location' }} *</span>
+              <input [value]="location()" (input)="location.set($any($event.target).value)" maxlength="120" [placeholder]="ar() ? 'مثال: القاهرة - المعادي' : 'e.g. Cairo - Maadi'">
+            </label>
+            @if (typeHint().route) {
+              <label class="sw-field">
+                <span>{{ ar() ? 'نقطة الاستقبال (Pickup)' : 'Pickup location' }} *</span>
+                <input [value]="pickupLocation()" (input)="pickupLocation.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: مطار القاهرة صالة 3' : 'e.g. Cairo Airport T3'">
+              </label>
+              <label class="sw-field">
+                <span>{{ ar() ? 'نقطة الوصول (Dropoff)' : 'Dropoff location' }} *</span>
+                <input [value]="dropoffLocation()" (input)="dropoffLocation.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: المعادي / الزمالك' : 'e.g. Maadi / Zamalek'">
+              </label>
+            }
+          </div>
+
+          <h3 class="sw-sub">{{ ar() ? 'أماكن ونقاط تغطية إضافية (اختياري)' : 'Additional service places / meeting points' }}</h3>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input style="flex:1; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px;" [value]="newPlace()" (input)="newPlace.set($any($event.target).value)" maxlength="160" [placeholder]="ar() ? 'أضف مكاناً أو نقطة تجمع (مثال: مدينة نصر، التجمع الخامس...)' : 'Add a place or meeting point...'">
+            <button type="button" class="sw-btn secondary" (click)="addPlace()">{{ ar() ? '+ إضافة مكان' : '+ Add place' }}</button>
+          </div>
+          @if (places().length) {
+            <div style="display:grid; gap:8px;">
+              @for (p of places(); track $index; let idx = $index) {
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px;" [value]="p" (input)="updatePlace(idx, $any($event.target).value)" maxlength="160">
+                  <button type="button" class="sw-mini danger" style="flex:0 0 auto; padding:7px 12px;" (click)="removePlace(idx)">{{ ar() ? 'حذف' : 'Remove' }}</button>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (step() === 2) {
+        <section class="sw-section">
+          <div class="sw-label-row">
+            <label for="sw-desc">{{ ar() ? 'وصف الخدمة بالتفصيل' : 'Service description' }} *</label>
+            <small [class.bad]="description().trim().length < 20">{{ description().length }} / 2000 ({{ ar() ? '20 على الأقل' : 'min 20' }})</small>
+          </div>
+          <textarea id="sw-desc" class="sw-textarea" rows="5" maxlength="2000"
+                    [value]="description()" (input)="description.set($any($event.target).value)"
+                    [placeholder]="ar() ? 'اشرح ما تشمله الخدمة، نوع السيارة أو البرنامج، ونقاط التجمع...' : 'Describe what is included...'"></textarea>
+
+          @if (featureOptions().length) {
+            <h3 class="sw-sub">{{ ar() ? 'مميزات الخدمة' : 'Service features' }}</h3>
+            <div class="sw-chips">
+              @for (feat of featureOptions(); track feat.slug) {
+                <button type="button" class="sw-chip" [class.selected]="features().includes(feat.slug)" (click)="toggleFeature(feat.slug)">
+                  <app-icon [name]="feat.icon || 'check'" />
+                  <span>{{ ar() ? feat.nameAr : feat.nameEn }}</span>
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (step() === 3) {
+        <section class="sw-section">
+          <h3>{{ ar() ? 'طريقة التسعير' : 'Pricing model' }}</h3>
+          <div class="sw-seg">
+            <button type="button" [class.active]="pricing() === 'Person'" (click)="pricing.set('Person')">
+              {{ ar() ? 'للفرد (Per Person)' : 'Per Person' }}
+            </button>
+            <button type="button" [class.active]="pricing() === 'Group'" (click)="pricing.set('Group')">
+              {{ ar() ? 'للمجموعة / الرحلة (Per Group)' : 'Per Group' }}
+            </button>
+          </div>
+
+          <div class="sw-fields">
+            <label class="sw-field">
+              <span>{{ ar() ? 'السعر بالجنيه المصري (EGP)' : 'Price (EGP)' }} *</span>
+              <input type="number" min="0.01" max="1000000" step="0.01" [value]="unitPrice() || ''" (input)="unitPrice.set(+$any($event.target).value)">
+            </label>
+            <label class="sw-field">
+              <span>{{ ar() ? typeHint().durationAr : typeHint().durationEn }} *</span>
+              <input type="number" min="15" max="1440" [value]="durationMinutes() || ''" (input)="durationMinutes.set(+$any($event.target).value)">
+            </label>
+          </div>
+        </section>
+      }
+
+      @if (step() === 4) {
+        <section class="sw-section">
+          <div class="sw-label-row">
+            <h3>{{ ar() ? 'صور الخدمة' : 'Service photos' }}</h3>
+            <small>{{ gallery().length }} / 12 ({{ ar() ? '3 صور على الأقل' : 'min 3 photos' }})</small>
+          </div>
+
+          <label class="sw-dropzone" [class.disabled]="busy() || gallery().length >= 12">
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp" [disabled]="busy() || gallery().length >= 12" (change)="onFilesSelected($event)">
+            <app-icon name="attachment" />
+            <strong>{{ uploadProgress() || (ar() ? 'اضغط لاختيار الصور أو سحبها هنا' : 'Click to upload photos') }}</strong>
+            <span>{{ ar() ? 'JPEG / PNG / WebP · بحد أقصى 5 ميجابايت للصورة' : 'JPEG / PNG / WebP · up to 5 MB each' }}</span>
+          </label>
+
+          @if (gallery().length) {
+            <div class="sw-photo-grid">
+              @for (url of gallery(); track url; let idx = $index) {
+                <article class="sw-photo-card" [class.cover]="idx === 0">
+                  <img [src]="url" alt="">
+                  @if (idx === 0) {
+                    <span class="sw-cover-tag">{{ ar() ? 'الغلاف' : 'Cover' }}</span>
+                  }
+                  <div class="sw-photo-actions">
+                    @if (idx !== 0) {
+                      <button type="button" class="sw-mini" [disabled]="busy()" (click)="setCover(url)">{{ ar() ? 'اجعلها غلاف' : 'Set cover' }}</button>
+                    }
+                    <button type="button" class="sw-mini danger" [disabled]="busy()" (click)="removePhoto(url)">{{ ar() ? 'حذف' : 'Delete' }}</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (step() === 5) {
+        <section class="sw-section">
+          <h3>{{ editingSlotId() ? (ar() ? 'تعديل الموعد والمكان' : 'Edit session & place') : (ar() ? 'أضف موعداً متاحاً للحجز' : 'Add an available session') }}</h3>
+          <form class="sw-slot-form" (submit)="addSlot($event)">
+            <label class="sw-field">
+              <span>{{ ar() ? 'التاريخ' : 'Date' }} *</span>
+              <input type="date" [value]="slotDate()" (input)="slotDate.set($any($event.target).value)" required>
+            </label>
+            <label class="sw-field">
+              <span>{{ ar() ? 'الوقت' : 'Time' }} *</span>
+              <input type="time" [value]="slotTime()" (input)="slotTime.set($any($event.target).value)" required>
+            </label>
+            <label class="sw-field">
+              <span>{{ ar() ? 'السعة (مقاعد)' : 'Capacity' }} *</span>
+              <input type="number" min="1" max="150" [value]="slotCapacity()" (input)="slotCapacity.set(+$any($event.target).value)" required>
+            </label>
+            <label class="sw-field">
+              <span>{{ ar() ? 'سعر خاص (اختياري)' : 'Special price (optional)' }}</span>
+              <input type="number" min="0.01" max="1000000" step="0.01" [value]="slotPrice()" (input)="slotPrice.set($any($event.target).value)">
+            </label>
+            <label class="sw-field sw-span">
+              <span>{{ ar() ? 'المكان / نقطة التجمع للموعد (اختياري)' : 'Session place / meeting point (optional)' }}</span>
+              <input [value]="slotPlace()" (input)="slotPlace.set($any($event.target).value)" maxlength="200" [placeholder]="ar() ? 'مثال: بوابة صالة 3 - مطار القاهرة' : 'e.g. Terminal 3 Gate'">
+            </label>
+            <div class="sw-span" style="display:flex; gap:8px;">
+              <button type="submit" class="sw-btn primary" [disabled]="busy()">{{ editingSlotId() ? (ar() ? 'حفظ تعديل الموعد' : 'Save changes') : (ar() ? '+ إضافة موعد' : '+ Add session') }}</button>
+              @if (editingSlotId()) {
+                <button type="button" class="sw-btn ghost" [disabled]="busy()" (click)="cancelEditSlot()">{{ ar() ? 'إلغاء التعديل' : 'Cancel' }}</button>
+              }
+            </div>
+          </form>
+
+          <h3 class="sw-sub">{{ ar() ? 'المواعيد المضافة' : 'Upcoming sessions' }} ({{ slots().length }})</h3>
+          @if (slots().length) {
+            <ul class="sw-slot-list">
+              @for (slot of slots(); track slot.id) {
+                <li>
+                  <div>
+                    <strong>{{ formatSlotTime(slot.startsAt) }}</strong>
+                    <small>{{ ar() ? 'المقاعد المتاحة:' : 'Seats:' }} {{ slot.availableSeats }} / {{ slot.capacity }}@if (slot.place) { · 📍 {{ slot.place }} }</small>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="sw-slot-price">{{ slot.price | currency:'EGP':'symbol':'1.0-0' }}</span>
+                    <button type="button" class="sw-mini" [disabled]="busy()" (click)="startEditSlot(slot)">{{ ar() ? 'تعديل' : 'Edit' }}</button>
+                    <button type="button" class="sw-mini danger" [disabled]="busy()" (click)="deleteSlot(slot.id)">{{ ar() ? 'حذف' : 'Delete' }}</button>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="sw-muted">{{ ar() ? 'لم تُضف مواعيد بعد. أضف موعداً واحداً على الأقل لإرسال الخدمة للمراجعة.' : 'No sessions yet. Add at least one session.' }}</p>
+          }
+        </section>
+      }
+
+      @if (step() === 6) {
+        @let c = checks();
+        <section class="sw-section">
+          <div class="sw-summary">
+            <img [src]="coverUrl()" alt="">
+            <div>
+              <span class="sw-kicker">{{ settings.name('service', category()) }}</span>
+              <h3>{{ title() }}</h3>
+              <p>{{ location() }}@if (typeHint().route && pickupLocation()) { · {{ pickupLocation() }} → {{ dropoffLocation() }} }</p>
+              <p><strong>{{ unitPrice() | currency:'EGP':'symbol':'1.0-0' }}</strong> · {{ pricing() === 'Group' ? (ar() ? 'للمجموعة' : 'Per Group') : (ar() ? 'للفرد' : 'Per Person') }} · {{ durationMinutes() }} {{ ar() ? 'دقيقة' : 'min' }}</p>
+              @if (features().length) {
+                <div class="sw-sum-tags">
+                  @for (f of features(); track f) {
+                    <span>{{ settings.name('service-feature', f) }}</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <h3>{{ ar() ? 'متطلبات الإرسال للمراجعة' : 'Review readiness checklist' }}</h3>
+          <ul class="sw-checklist">
+            <li [class.ok]="c.titleOk"><span>{{ c.titleOk ? '✓' : '✗' }}</span> {{ ar() ? 'اسم الخدمة (5 أحرف فأكثر)' : 'Title (5+ chars)' }}</li>
+            <li [class.ok]="c.locOk"><span>{{ c.locOk ? '✓' : '✗' }}</span> {{ ar() ? 'المدينة / الوجهة' : 'Location / City' }}</li>
+            @if (c.routeRequired) {
+              <li [class.ok]="c.routeOk"><span>{{ c.routeOk ? '✓' : '✗' }}</span> {{ ar() ? 'نقطة الاستقبال ونقطة الوصول' : 'Pickup & dropoff route' }}</li>
+            }
+            <li [class.ok]="c.descOk"><span>{{ c.descOk ? '✓' : '✗' }}</span> {{ ar() ? 'وصف الخدمة (20 حرفاً فأكثر)' : 'Description (20+ chars)' }}</li>
+            <li [class.ok]="c.priceOk && c.durOk"><span>{{ c.priceOk && c.durOk ? '✓' : '✗' }}</span> {{ ar() ? 'السعر والمدة الزمنية' : 'Price & duration' }}</li>
+            <li [class.ok]="c.photosOk"><span>{{ c.photosOk ? '✓' : '✗' }}</span> {{ ar() ? '3 صور على الأقل' : 'At least 3 photos' }} ({{ gallery().length }}/3)</li>
+            <li [class.ok]="c.slotsOk"><span>{{ c.slotsOk ? '✓' : '✗' }}</span> {{ ar() ? 'موعد واحد متاح على الأقل' : 'At least 1 session' }} ({{ slots().length }})</li>
+          </ul>
+        </section>
+      }
+    </div>
+
+    <footer class="sw-footer">
+      <div class="sw-foot-start">
+        @if (step() > 1) {
+          <button type="button" class="sw-btn ghost" [disabled]="busy()" (click)="prevStep()">{{ ar() ? 'السابق' : 'Back' }}</button>
+        }
+      </div>
+      <div class="sw-foot-end">
+        @if (step() < 6) {
+          <button type="button" class="sw-btn secondary" [disabled]="busy()" (click)="saveDraftOnly()">{{ isPublished() ? (ar() ? 'حفظ التعديلات' : 'Save changes') : (ar() ? 'حفظ كمسودة' : 'Save draft') }}</button>
+          <button type="button" class="sw-btn primary" [disabled]="busy()" (click)="saveAndContinue()">{{ ar() ? 'حفظ ومتابعة' : 'Save & continue' }}</button>
+        } @else if (isPublished()) {
+          <button type="button" class="sw-btn primary" [disabled]="busy() || !checks().allPassed" (click)="savePublishedAndClose()">{{ ar() ? 'حفظ التعديلات وإغلاق' : 'Save & close' }}</button>
+        } @else {
+          <button type="button" class="sw-btn primary" [disabled]="busy() || !checks().allPassed" (click)="submitForReview()">{{ ar() ? 'أرسل للمراجعة' : 'Send for review' }}</button>
+        }
+      </div>
+    </footer>
+  </div>
+</div>

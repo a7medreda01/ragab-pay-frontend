@@ -21,16 +21,71 @@
   } @else if (id) {
     @if (rows()[0]; as row) {
       <div class="record-header">
-        <h1>{{ row.name || row.title }}</h1>
+        <div>
+          <h1>{{ row.name || row.title }}</h1>
+          <p class="record-sub">{{ row.location }} @if (row.address) { · {{ row.address }} }</p>
+        </div>
         <span class="badge">{{ ('status.' + row.status) | translate }}</span>
       </div>
-      <div class="record-grid">
-        <section class="panel">
-          <h2>{{ i18n.language() === 'ar' ? 'الصور والتفاصيل' : 'Photos and details' }}</h2>
+      @if(!experiences){
+        <section class="admin-unit-overview">
+          <div class="unit-kpis">
+            <div><small>{{ 'host.rate' | translate }}</small><strong>{{ (row.price ?? row.nightlyRate ?? 0) | currency:'EGP':('currency.symbol' | translate) }}</strong></div>
+            <div><small>{{ 'host.guests' | translate }}</small><strong>{{ row.guests ?? '—' }}</strong></div>
+            <div><small>{{ i18n.language()==='ar' ? 'الصور' : 'Photos' }}</small><strong>{{ (row.galleryUrls?.length ?? 0) + (row.imageUrl ? 1 : 0) }}</strong></div>
+            <div><small>{{ 'adminSearch.commission' | translate }}</small><strong>{{ row.commissionOverride != null ? (commissionPercent(row.commissionOverride) + '%') : (i18n.language()==='ar' ? 'افتراضي' : 'Default') }}</strong></div>
+          </div>
+          <div class="unit-quick-actions">
+            <a class="primary-btn" routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a>
+            @if (row.status === 'Draft' || row.status === 'Pending' || row.status === 'Paused') {
+              <button type="button" class="publish-btn" [disabled]="busy()" (click)="moderate(row, true)">{{ i18n.language()==='ar' ? 'نشر' : 'Publish' }}</button>
+            }
+            @if (row.status === 'Published' || row.status === 'Pending') {
+              <button type="button" [disabled]="busy()" (click)="moderate(row, false)">{{ 'host.pause' | translate }}</button>
+            }
+            @if (row.status === 'Published') {
+              <a [routerLink]="['/stay', row.id]" target="_blank" rel="noopener">{{ i18n.language()==='ar' ? 'معاينة صفحة الضيف' : 'Guest view' }}</a>
+            }
+            @if (row.status !== 'Archived') {
+              @if (confirmArchive()) {
+                <button type="button" class="danger-btn" [disabled]="busy()" (click)="archive()">{{ 'catalogAdmin.archive' | translate }}</button>
+                <button type="button" [disabled]="busy()" (click)="confirmArchive.set(false)">{{ 'host.cancel' | translate }}</button>
+              } @else {
+                <button type="button" class="danger-btn" [disabled]="busy()" (click)="confirmArchive.set(true)">{{ 'catalogAdmin.archive' | translate }}</button>
+              }
+            }
+            <a routerLink="/admin/booking-policy">{{ 'catalogAdmin.commission' | translate }}</a>
+          </div>
+          @if (ownerProfile(); as op) {
+            <div class="owner-mini-card">
+              <div class="owner-mini-info">
+                <strong>{{ op.owner.firstName }} {{ op.owner.lastName }}</strong>
+                <span class="badge">{{ op.owner.isIdentityVerified ? (i18n.language()==='ar' ? 'هوية موثّقة' : 'Verified') : (i18n.language()==='ar' ? 'غير موثّق' : 'Unverified') }}</span>
+                <small><bdi>{{ op.owner.email }}</bdi> @if (op.owner.phone) { · <bdi>{{ op.owner.phone }}</bdi> }</small>
+                <small>{{ i18n.language()==='ar' ? 'الوحدات:' : 'Listings:' }} {{ op.units.length }} · {{ i18n.language()==='ar' ? 'الحجوزات:' : 'Bookings:' }} {{ op.bookings }}</small>
+              </div>
+              <a class="manage" [routerLink]="['/admin/owners', row.ownerId]">{{ i18n.language()==='ar' ? 'بروفايل المالك' : 'Owner profile' }}</a>
+            </div>
+          } @else if (row.ownerId) {
+            <div class="owner-mini-card">
+              <span>{{ i18n.language()==='ar' ? 'معرّف المالك:' : 'Owner:' }} <bdi>{{ row.ownerId }}</bdi></span>
+              <a class="manage" [routerLink]="['/admin/owners', row.ownerId]">{{ i18n.language()==='ar' ? 'بروفايل المالك' : 'Owner profile' }}</a>
+            </div>
+          }
+        </section>
+        <nav class="unit-tabs" [attr.aria-label]="i18n.language()==='ar'?'إدارة الوحدة':'Listing management'">
+          @for(t of tabs;track t[0]){<button type="button" [attr.aria-pressed]="tab()===t[0]" (click)="tab.set(t[0])">{{t[i18n.language()==='ar'?1:2]}}</button>}
+        </nav>
+        @if(actionFailed()){<p role="alert">{{'state.error'|translate}}</p>}
+      }
+      <div class="record-grid" [class.unit-sections]="!experiences">
+        <section class="panel" [hidden]="!experiences && tab()!=='details' && tab()!=='photos'">
+          <h2>{{ experiences ? (i18n.language()==='ar'?'الصور والتفاصيل':'Photos and details') : (tab()==='photos' ? tabs[2] : tabs[0])[i18n.language()==='ar'?1:2] }}</h2>
+          @if(experiences || tab()==='photos'){
           @if (row.imageUrl) {
             <figure class="catalog-cover">
               <img class="cover" [src]="row.imageUrl" alt="" (error)="imageFailed($event)">
-              <figcaption class="badge">{{ 'listingGallery.cover' | translate }}</figcaption>
+              @if(!experiences && row.status!=='Archived'){<button type="button" [disabled]="busy()" (click)="removePhoto(row.imageUrl!)">{{i18n.language()==='ar'?'إزالة الغلاف':'Remove cover'}}</button>}<figcaption class="badge">{{ 'listingGallery.cover' | translate }}</figcaption>
             </figure>
           }
           @if (row.galleryUrls?.length) {
@@ -39,12 +94,22 @@
                 <figure>
                   <img [src]="photo" alt="" loading="lazy" (error)="imageFailed($event)">
                   @if (row.status !== 'Archived') {
-                    <button type="button" [disabled]="busy()" (click)="selectCover(photo)">{{ 'listingGallery.setCover' | translate }}</button>
+                    <button type="button" [disabled]="busy()" (click)="selectCover(photo)">{{ 'listingGallery.setCover' | translate }}</button><button type="button" [disabled]="busy()" (click)="removePhoto(photo)">{{i18n.language()==='ar'?'إزالة':'Remove'}}</button>
                   }
                 </figure>
               }
             </div>
           }
+          @if(row.status!=='Archived'){
+            <label class="upload-dropzone">
+              <app-icon name="attachment" />
+              <span>{{ 'catalogAdmin.cover' | translate }}</span>
+              <small>{{ i18n.language()==='ar' ? 'JPEG, PNG أو WebP · بحد أقصى 5 ميجابايت' : 'JPEG, PNG or WebP · Max 5 MB' }}</small>
+              <input class="visually-hidden" #uploadInput type="file" accept="image/jpeg,image/png,image/webp" [disabled]="busy()" (change)="upload(uploadInput)">
+            </label>
+          }
+          }
+          @if(experiences || tab()==='details'){
           <dl>
             <div><dt>{{ 'host.location' | translate }}</dt><dd>{{ row.location }}</dd></div>
             <div><dt>{{ 'host.category' | translate }}</dt><dd>{{ ((experiences ? 'experience.' : 'category.') + row.category) | translate }}</dd></div>
@@ -60,18 +125,50 @@
               <label>{{ (experiences ? 'experience.price' : 'host.rate') | translate }}<input name="price" type="number" [min]="experiences ? 0.01 : 1" max="1000000" [step]="experiences ? 0.01 : 1" [value]="row.price" required></label>
               <label>{{ 'catalogAdmin.description' | translate }}<textarea name="description" rows="5" minlength="20" maxlength="2000" [value]="row.description" required></textarea></label>
               @if (!experiences) {
-                <label>{{ 'adminSearch.commission' | translate }}
+                <label>{{'host.nameEn'|translate}}<input name="nameEn" [value]="row.nameEn ?? ''" maxlength="160"></label>
+                <label>{{'host.descriptionEn'|translate}}<textarea name="descriptionEn" [value]="row.descriptionEn ?? ''" maxlength="2000" rows="4"></textarea></label>
+                <label>{{'map.region'|translate}}<select name="regionSlug"><option value="">{{row.location}}</option>@for(c of catalog.list('city');track c.slug){<option [value]="c.slug" [selected]="c.slug===row.regionSlug">{{catalog.label(c)}}</option>}</select></label>
+                <label>{{i18n.language()==='ar'?'العنوان':'Address'}}<input name="address" [value]="row.address ?? ''" maxlength="240"></label>
+                <label>{{'host.category'|translate}}<select name="propertyType"><option value="">{{catalog.name('property',row.category)}}</option>@for(c of catalog.list('property');track c.slug){<option [value]="c.slug" [selected]="c.slug===row.category">{{catalog.label(c)}}</option>}</select></label>
+                <label>{{i18n.language()==='ar'?'الخصوصية':'Privacy'}}<select name="privacyType"><option value="">—</option>
+                  <option value="entire" [selected]="row.privacyType==='entire'">{{i18n.language()==='ar'?'مسكن كامل':'Entire home'}}</option>
+                  <option value="private" [selected]="row.privacyType==='private'">{{i18n.language()==='ar'?'غرفة خاصة':'Private room'}}</option>
+                  <option value="shared" [selected]="row.privacyType==='shared'">{{i18n.language()==='ar'?'غرفة مشتركة':'Shared room'}}</option>
+                </select></label>
+                <div class="capacity-fields">
+                <label>{{'host.guests'|translate}}<input name="guests" type="number" min="1" max="100" [value]="row.guests" required></label>
+                <label>{{i18n.language()==='ar'?'الغرف':'Bedrooms'}}<input name="bedrooms" type="number" min="0" max="100" [value]="row.bedrooms ?? ''"></label>
+                <label>{{i18n.language()==='ar'?'الأسرّة':'Beds'}}<input name="beds" type="number" min="0" max="100" [value]="row.beds ?? ''"></label>
+                <label>{{i18n.language()==='ar'?'الحمامات':'Bathrooms'}}<input name="bathrooms" type="number" min="0" max="100" [value]="row.bathrooms ?? ''"></label>
+                </div>
+                <label>{{ 'adminSearch.commission'  | translate }}
                   <input name="commission" type="number" min="0" max="100" step=".01" [value]="row.commissionOverride == null ? '' : commissionPercent(row.commissionOverride)">
                   <small>{{ 'adminSearch.commissionHint' | translate }}</small>
                 </label>
               }
-              <button type="submit" [disabled]="busy()">{{ 'catalogAdmin.save' | translate }}</button>
+              <button type="submit" class="save-btn" [class.is-saved]="saved()" [disabled]="busy()">{{ (saved() ? 'catalogAdmin.saved' : 'catalogAdmin.save') | translate }}</button>
             </form>
-            <label class="catalog-editor">{{ 'catalogAdmin.cover' | translate }}
-              <input #uploadInput type="file" accept="image/jpeg,image/png,image/webp" [disabled]="busy()" (change)="upload(uploadInput)">
-            </label>
           } @else { <p dir="auto">{{ row.description }}</p> }
+          }
         </section>
+        @if(!experiences && tab()==='amenities'){
+          <section class="panel">
+            <form (submit)="saveAmenities($event,row)">
+              @for(g of catalog.list('group');track g.slug){<fieldset><legend>{{catalog.label(g)}}</legend><div class="amenity-options">
+                @for(a of catalog.list('amenity');track a.slug){@if(a.groupSlug===g.slug){
+                  <label><input type="checkbox" name="amenity" [value]="a.slug" [checked]="row.amenities?.includes(a.slug)" [disabled]="row.status==='Archived'"><app-icon [name]="a.icon"/>{{catalog.label(a)}}</label>
+                }}</div></fieldset>}
+              @for(a of row.amenities ?? [];track a){@if(catalog.rows().length && catalog.name('amenity',a)===a){<input type="hidden" name="amenity" [value]="a">}}
+              @if(row.status!=='Archived'){<button class="save-btn" [class.is-saved]="saved()" [disabled]="busy() || !catalog.rows().length">{{ (saved() ? 'catalogAdmin.saved' : 'catalogAdmin.save') | translate }}</button>}
+            </form>
+          </section>
+        }
+        @if(!experiences && tab()==='location'){
+          <section class="panel"><p>{{row.address || row.location}}</p>
+          @if(row.status!=='Archived'){<app-map-point [listingId]="row.id" [preferredRegion]="row.regionSlug ?? ''" [admin]="true" [expanded]="true"/>}
+          </section>
+        }
+        @if (experiences) {
         <aside class="panel">
           <h2>{{ 'adminBooking.actions' | translate }}</h2>
           @if (actionFailed()) { <p role="alert">{{ 'state.error' | translate }}</p> }
@@ -89,8 +186,8 @@
             }
           }
           <a routerLink="/admin/booking-policy">{{ 'catalogAdmin.commission' | translate }}</a>
-          @if (!experiences) { <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a> }
         </aside>
+        }
       </div>
     } @else { <p role="status">{{ i18n.language() === 'ar' ? 'العنصر غير موجود.' : 'Item not found.' }}</p> }
   } @else {

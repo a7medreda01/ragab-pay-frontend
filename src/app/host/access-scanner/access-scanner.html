@@ -1,18 +1,49 @@
-<main>
-  <a routerLink="/host">{{ 'host.title' | translate }}</a>
-  <h1>{{ 'access.scan' | translate }}</h1>
-  <label>{{ 'access.image' | translate }}
-    <input type="file" accept="image/*" capture="environment" [disabled]="busy()" (change)="image($event)">
-  </label>
-  <form (submit)="submit($event, token.value)">
-    <label>{{ 'access.token' | translate }}
-      <input #token type="text" dir="ltr" maxlength="512" autocomplete="off" required>
-    </label>
-    <button type="submit" [disabled]="busy()">{{ 'access.verify' | translate }}</button>
-  </form>
-  @if (status()) { <p role="status">{{ status() | translate }}</p> }
-  @if (checkedIn(); as record) {
-    <p>{{ 'booking.reference' | translate }} <bdi>{{ record.bookingId }}</bdi></p>
-    <button type="button" [disabled]="busy()" (click)="revoke(record.bookingId)">{{ 'access.revoke' | translate }}</button>
+<main class="scanner-page" [attr.dir]="i18n.direction()">
+  <a class="back-pill" routerLink="/host">{{ 'host.title' | translate }}</a>
+  <header class="scanner-header">
+    <h1>{{ 'access.scan' | translate }}</h1>
+    <p>{{ i18n.language() === 'ar' ? 'امسح رمز QR بالكاميرا أو ارفع صورته أو أدخل رمز التصريح لتأكيد دخول العميل.' : 'Scan the QR code with your camera, upload an image, or enter the pass token to check the guest in.' }}</p>
+  </header>
+
+  <section class="scanner-card">
+    <div class="scanner-methods">
+      <button type="button" class="camera-btn" [disabled]="busy()" (click)="toggleCamera()">
+        <app-icon name="discover" />
+        <span>{{ cameraOpen() ? (i18n.language() === 'ar' ? 'إغلاق الكاميرا' : 'Close camera') : (i18n.language() === 'ar' ? 'قراءة بالكاميرا' : 'Scan with camera') }}</span>
+      </button>
+
+      <label class="upload-btn">
+        <app-icon name="attachment" />
+        <span>{{ i18n.language() === 'ar' ? 'رفع صورة QR' : 'Upload QR image' }}</span>
+        <input type="file" accept="image/*" [disabled]="busy()" (change)="image($event)">
+      </label>
+    </div>
+
+    @if (cameraOpen()) {
+      <div class="camera-box">
+        <video #cameraVideo playsinline muted></video>
+        <p class="camera-hint">{{ i18n.language() === 'ar' ? 'وجّه الكاميرا نحو رمز QR...' : 'Point the camera at the QR code...' }}</p>
+      </div>
+    }
+    @if (cameraError()) {
+      <p class="scanner-alert error" role="alert">{{ i18n.language() === 'ar' ? 'تعذّر تشغيل الكاميرا، تأكد من منح الصلاحية أو استخدم رفع الصورة.' : 'Could not access the camera. Please allow camera permission or upload an image.' }}</p>
+    }
+
+    <form class="token-form" (submit)="submit($event, token.value)">
+      <label>
+        <span>{{ 'access.token' | translate }}</span>
+        <input #token type="text" dir="ltr" maxlength="512" autocomplete="off" [placeholder]="i18n.language() === 'ar' ? 'ألصق أو اكتب رمز التصريح هنا' : 'Paste or type pass token'" required>
+      </label>
+      <button type="submit" class="verify-btn" [disabled]="busy()">{{ 'access.verify' | translate }}</button>
+    </form>
+  </section>
+
+  @if (status()) {
+    <div class="scanner-alert" [class.success]="checkedIn()" [class.error]="!checkedIn()" role="status">
+      <strong>{{ status() | translate }}</strong>
+      @if (checkedIn(); as record) {
+        <p>{{ 'booking.reference' | translate }} <bdi>{{ record.bookingId }}</bdi></p>
+      }
+    </div>
   }
 </main>

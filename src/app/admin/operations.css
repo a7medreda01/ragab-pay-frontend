@@ -37,6 +37,7 @@
 }
 .operations button:disabled { cursor: default; opacity: .55; }
 .operations button.secondary { background: var(--surface); color: var(--blue); }
+.operations button.is-saved, button.is-saved { background: #166534 !important; border-color: #166534 !important; color: #fff !important; }
 .operations .problem { color: #a52e28; }
 .operations .cards { margin-block: 1rem; }
 .operations .cards dd { margin: .25rem 0 0; font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 750; }
@@ -60,4 +61,5 @@
 .admin-management article .actions { padding-block-start:.55rem; border-block-start:1px solid var(--line); }
 .admin-management :is(fieldset, details) { box-shadow:none; }
 .admin-management .table-scroll { max-inline-size:100%; }
-.admin-management :is(select, input, textarea):focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.admin-management :is(select, input, textarea):focus,
+.admin-management :is(select, input, textarea):focus-visible { outline: none; border-color: var(--blue); }

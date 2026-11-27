@@ -62,53 +62,53 @@
   </section>
 </main>
 } @else {
-<main [class.operations]="admin" [class.admin-bookings]="admin">
-  <a class="section-back" [routerLink]="admin ? '/admin' : '/host'">{{ (admin ? 'admin.title' : 'host.title') | translate }}</a>
-  @if (!admin) { <a routerLink="/host/check-in">{{ 'access.scan' | translate }}</a> }
-  <h1>{{ (admin ? 'host.adminBookings' : 'hostBookings.title') | translate }}</h1>
-  @if (listing()) { <a [routerLink]="pagePath">{{ 'hostBookings.allListings' | translate }}</a> }
-  @if (admin) {
-    <form class="booking-search" (submit)="search($event, referenceInput.value)">
-      <label for="admin-booking-reference">{{ 'booking.reference' | translate }}
-        <input #referenceInput type="search" maxlength="36"
-          id="admin-booking-reference" [value]="reference()" placeholder="{{ 'adminBooking.referencePlaceholder' | translate }}"
-          pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}">
-      </label>
-      <button type="submit" [disabled]="loading()">{{ 'adminBookings.search' | translate }}</button>
-    </form>
-  }
-  <div class="booking-filters"><label for="host-booking-range">{{ 'hostBookings.range' | translate }}</label>
-  <select id="host-booking-range" [value]="range()" [disabled]="loading() || revoking()" (change)="filter($any($event.target).value)">
-    @for (option of ranges; track option) { <option [value]="option">{{ ('hostBookings.' + option) | translate }}</option> }
-  </select></div>
+<main class="host-bookings-page">
+  <a class="section-back" routerLink="/host">{{ 'host.title' | translate }}</a>
+  <header class="host-bookings-header">
+    <div>
+      <h1>{{ 'hostBookings.title' | translate }}</h1>
+      @if (listing() || focusedBooking()) { <a class="all-listings-link" [routerLink]="pagePath">{{ 'hostBookings.allListings' | translate }}</a> }
+    </div>
+    <div class="booking-filters">
+      <label for="host-booking-range">{{ 'hostBookings.range' | translate }}</label>
+      <select id="host-booking-range" [value]="range()" [disabled]="loading() || revoking()" (change)="filter($any($event.target).value)">
+        @for (option of ranges; track option) { <option [value]="option">{{ ('hostBookings.' + option) | translate }}</option> }
+      </select>
+    </div>
+  </header>
   @if (loading()) {
     <app-skeleton variant="table" [label]="'state.loading' | translate" />
   } @else if (failed()) {
     <p role="alert">{{ 'state.error' | translate }}</p>
     <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
   } @else {
-    @if (revokeError()) { <p role="alert">{{ 'access.error' | translate }}</p> }
+    @if (acceptError()) { <p role="alert">{{ 'state.error' | translate }}</p> }
     @for (row of rows(); track row.id) {
-      <article class="booking-card">
-        <div class="booking-card-main">
-          <div class="booking-card-heading"><h2>{{ row.listingName }}</h2><span class="status-pill" [attr.data-status]="row.status">{{ ('trips.status.' + row.status) | translate }}</span></div>
-          <p class="booking-dates"><bdi>{{ row.checkIn }} – {{ row.checkOut }}</bdi> · @if (admin) { {{ 'host.guests' | translate }}: {{ row.guests }} } @else { {{ 'discover.guests' | translate:{count:row.guests} }} }</p>
-          <p class="booking-reference">{{ 'booking.reference' | translate }} <bdi>{{ row.id }}</bdi></p>
-        </div>
-        <div class="booking-card-actions">
-          @if (admin) { <a class="detail-link" [routerLink]="['/admin/bookings', row.id]" target="_blank" rel="noopener">{{ 'adminBooking.open' | translate }}</a> }
-          @if (!admin) {
-            <a routerLink="/support" [queryParams]="{bookingId: row.id}">{{ 'support.bookingHelp' | translate }}</a>
-          }
-        </div>
-        @if (row.checkedInAt) { <p>{{ 'access.checkedIn' | translate }} <bdi>{{ localTime(row.checkedInAt) }}</bdi></p> }
-        @if (row.passRevoked) { <p role="status">{{ 'access.revoked' | translate }}</p> }
-        @if (row.canRevoke && selection() !== row.id) {
-          <button type="button" [disabled]="revoking()" (click)="selection.set(row.id)">{{ 'access.revoke' | translate }}</button>
+      <article class="booking-card host-booking-card hb-mobile-card">
+        <a class="booking-card-link" [routerLink]="['/host/bookings', row.id]" target="_blank" rel="noopener" [attr.aria-label]="row.listingName"></a>
+        @if (listingImages()[row.listingId]; as img) {
+          <img class="booking-thumb" [src]="img" [alt]="row.listingName" loading="lazy" />
+        } @else {
+          <div class="booking-thumb booking-thumb-placeholder" aria-hidden="true"></div>
         }
-        @if (selection() === row.id) {
-          <button type="button" [disabled]="revoking()" (click)="revoke(row.id)">{{ 'hostBookings.confirmRevoke' | translate }}</button>
-          <button type="button" [disabled]="revoking()" (click)="selection.set(null)">{{ 'host.cancel' | translate }}</button>
+        <div class="booking-card-main hb-card-main">
+          <div class="booking-card-heading hb-card-head">
+            <h2>{{ row.listingName }}</h2>
+            <div class="hb-badges-row">
+              <span class="status-pill" [attr.data-status]="row.status">{{ ('trips.status.' + row.status) | translate }}</span>
+              @if (row.acceptedByOwner) { <span class="accepted-pill">{{ 'owner.acceptedBooking' | translate }}</span> }
+            </div>
+          </div>
+          <div class="hb-meta-strip">
+            <span class="hb-date-range" dir="ltr">{{ row.checkIn }} → {{ row.checkOut }}</span>
+            <span class="hb-guests">{{ 'discover.guests' | translate:{count:row.guests} }}</span>
+          </div>
+          <p class="booking-reference hb-ref-line">{{ 'booking.reference' | translate }} <code class="hb-ref-code" dir="ltr" [title]="row.id">#{{ row.id.slice(0, 8) }}</code></p>
+        </div>
+        @if (row.canAccept) {
+          <div class="booking-card-actions">
+            <button type="button" class="accept-btn" [disabled]="accepting()" (click)="accept(row.id)">{{ 'owner.acceptBooking' | translate }}</button>
+          </div>
         }
       </article>
     } @empty { <p>{{ 'hostBookings.empty' | translate }}</p> }

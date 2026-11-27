@@ -32,6 +32,8 @@
       @for (day of days(); track day.date) {
         @if (day.inMonth) {
           <button type="button" class="day" [attr.data-date]="day.date" [attr.aria-label]="day.label"
+            [class.is-unavailable]="showAvailability() && unavailableSet().has(day.date)"
+            [class.is-available]="showAvailability() && allowed(day.date) && !unavailableSet().has(day.date)"
             [attr.aria-pressed]="value() === day.date" [attr.aria-current]="today() === day.date ? 'date' : null"
             [attr.tabindex]="focused() === day.date ? 0 : -1" [disabled]="!allowed(day.date)"
             (click)="select(day.date)">{{ day.number }}</button>

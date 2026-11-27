@@ -13,6 +13,14 @@
       <div role="status">{{ 'state.error' | translate }} <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button></div>
     } @else { <span role="status">{{ 'admin.overviewLoading' | translate }}</span> }
   </div>
+  @if (queues(); as q) {
+    <div class="admin-kpis">
+      <a routerLink="/support/desk"><span>{{ 'reports.tickets' | translate }}</span><strong>{{ q.openTickets }}</strong></a>
+      <a routerLink="/finance/disputes"><span>{{ 'reports.disputes' | translate }}</span><strong>{{ q.pendingDisputes }}</strong></a>
+      <a routerLink="/finance/refunds"><span>{{ 'reports.refunds' | translate }}</span><strong>{{ q.pendingRefunds }}</strong></a>
+      <a routerLink="/finance/payouts"><span>{{ 'reports.payouts' | translate }}</span><strong>{{ q.pendingPayouts }}</strong></a>
+    </div>
+  }
   <section aria-labelledby="admin-ops">
     <h2 id="admin-ops">{{ 'admin.operationsGroup' | translate }}</h2>
     <nav aria-label="{{ 'admin.operationsGroup' | translate }}">
@@ -28,6 +36,7 @@
     <nav aria-label="{{ 'admin.controlGroup' | translate }}">
       <a routerLink="/admin/reports"><span>{{ 'reports.title' | translate }}</span><small>{{ 'admin.reportsHint' | translate }}</small><app-icon name="open" /></a>
       <a routerLink="/admin/users"><span>{{ 'roles.title' | translate }}</span><small>{{ 'admin.usersHint' | translate }}</small><app-icon name="open" /></a>
+      <a routerLink="/admin/catalog-settings"><span>{{ 'catalogSettings.title' | translate }}</span><small>{{ 'catalogSettings.hint' | translate }}</small><app-icon name="open" /></a>
       <a routerLink="/admin/booking-policy"><span>{{ 'policy.title' | translate }}</span><small>{{ 'admin.policyHint' | translate }}</small><app-icon name="open" /></a>
       <a routerLink="/admin/translations"><span>{{ 'translation.title' | translate }}</span><small>{{ 'admin.translationsHint' | translate }}</small><app-icon name="open" /></a>
     </nav>

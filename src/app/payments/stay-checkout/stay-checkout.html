@@ -17,7 +17,9 @@
           <div><dt>{{ 'booking.guests' | translate }}</dt><dd>{{ row.guests }}</dd></div>
           @if (row.quote; as quote) {
             <div><dt>{{ 'booking.subtotal' | translate }}</dt><dd>{{ quote.subtotal | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
-            <div><dt>{{ 'booking.serviceFee' | translate }}</dt><dd>{{ quote.serviceFee | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
+            @if (quote.serviceFee > 0) {
+              <div><dt>{{ 'booking.serviceFee' | translate }}</dt><dd>{{ quote.serviceFee | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
+            }
             @if (quote.discount > 0) {
               <div><dt>{{ 'booking.discount' | translate }}</dt><dd>−{{ quote.discount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</dd></div>
             }

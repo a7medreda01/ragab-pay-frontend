@@ -1,0 +1,120 @@
+<main class="assistant">
+  <div #chatScroll class="chat-scroll" (scroll.passive)="conversationScrolled()">
+  <header>
+    <span class="assistant-mark"><app-icon name="assistant" /></span>
+    <h1>{{ 'nav.assistant' | translate }}</h1>
+    <p>{{ 'assistant.searchIntro' | translate }}</p>
+  </header>
+
+
+
+  <div class="conversation" aria-live="polite">
+  @for (turn of turns(); track $index) {
+    <div class="turn">
+    <p class="query" dir="auto">{{ turn.message }}</p>
+    @if (turn.response; as response) {
+      <section class="answer" [attr.aria-label]="'nav.assistant' | translate">
+        <app-icon class="answer-mark" name="assistant" />
+        <div class="answer-body">
+          @if (response.kind === 'dates') {
+            <p>{{ $last && partialReply() !== null ? partialReply() : ('assistant.askDates' | translate) }}</p>
+            <button class="reply-action" type="button" (click)="suggestChange(turn.message)">{{ 'assistant.editSearch' | translate }}</button>
+          }
+          @else if (response.kind === 'clarify') {
+            @let example = 'assistant.example' | translate;
+            <p>{{ ($last && partialReply() !== null ? partialReply() : response.reply || ('assistant.askDetails' | translate)) }}</p>
+            @if (!response.reply) {
+              <button class="reply-action" type="button" (click)="suggestChange(example)">{{ 'assistant.useExample' | translate }}</button>
+            }
+          }
+          @else if (response.kind === 'chat') {
+            <p>{{ ($last && partialReply() !== null ? partialReply() : response.reply || ('assistant.askDetails' | translate)) }}</p>
+          }
+          @else if (!response.items.length) {
+            <p>{{ ($last && partialReply() !== null ? partialReply() : response.reply || ('assistant.noMatchesReply' | translate)) }}</p>
+            <button class="reply-action" type="button" (click)="suggestChange(turn.message)">{{ 'assistant.editSearch' | translate }}</button>
+          }
+          @else {
+            <p>{{ ($last && partialReply() !== null ? partialReply() : response.reply || ((response.items.length === 1 ? 'assistant.oneMatch' : 'assistant.matchReply') | translate:{count:response.items.length})) }}</p>
+            @if (!$last || partialReply() === null) { <div class="suggestions">
+              @for (item of response.items; track item.id; let position = $index) {
+                <a [style.--result-delay]="position * 45 + 'ms'" [href]="(response.kind === 'stay' ? '/stay/' : '/experiences/') + item.id"
+                  (click)="response.kind === 'stay' ? openStay($event, item) : null"
+                  [attr.aria-busy]="openingListing() === item.id ? true : null">
+                  <img [src]="item.imageUrl || '/assets/listing-fallback.svg'" alt="" loading="lazy" decoding="async">
+                  <span class="suggestion-copy">
+                    <strong>{{ item.name }}</strong>
+                    <small>{{ item.location }}</small>
+                    <span>{{ item.price | currency:'EGP':'symbol':'1.0-0':(i18n.language() === 'ar' ? 'ar-EG' : 'en-GB') }}
+                      · {{ (item.pricing ? 'experience.' + item.pricing : 'discover.night') | translate }}</span>
+                  </span>
+                  <app-icon class="result-arrow" name="forward" />
+                </a>
+              }
+            </div> }
+          }
+        </div>
+      </section>
+    }
+    @else if (busy()) {
+      <div class="thinking" role="status">
+        <app-icon name="assistant" />
+        <span>{{ 'assistant.thinking' | translate }}</span>
+        <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+    }
+    </div>
+  }
+  </div>
+  @if (error(); as issue) {
+    <div class="assistant-error" role="alert">
+      <p>{{ (issue === 'quota' ? 'assistant.quota' : 'assistant.unavailable') | translate }}</p>
+      <a class="reply-action" routerLink="/">{{ 'assistant.regularSearch' | translate }}</a>
+    </div>
+  }
+  @if (listingError()) { <p role="alert">{{ 'state.error' | translate }}</p> }
+  </div>
+  <div class="composer-dock">
+  <form class="composer" (submit)="search($event)">
+    <div class="composer-field">
+      <textarea #composerInput id="assistant-message" rows="2" maxlength="400" [value]="message()"
+        [attr.aria-label]="'assistant.promptLabel' | translate"
+        [placeholder]="'assistant.composerPlaceholder' | translate"
+        (input)="message.set($any($event.target).value)"></textarea>
+      <div class="composer-actions">
+      @if (voiceAvailable()) {
+        <button class="microphone" type="button" (click)="toggleVoice()" [disabled]="busy()"
+          [attr.aria-pressed]="listening()"
+          [attr.aria-label]="(transcribing() ? 'assistant.cancelTranscription' : listening() ? 'assistant.stopVoice' : 'assistant.voice') | translate">
+          <app-icon [name]="transcribing() ? 'close' : listening() ? 'stop' : 'microphone'" />
+        </button>
+      }
+      @if (busy()) {
+        <button class="send stop-search" type="button" (click)="cancelSearch()" [attr.aria-label]="'assistant.stopSearch' | translate">
+          <app-icon name="stop" />
+        </button>
+      } @else {
+        <button class="send" type="submit" [disabled]="listening() || transcribing() || !message().trim()" [attr.aria-label]="'assistant.find' | translate">
+          <app-icon name="search" />
+        </button>
+      }
+      </div>
+    </div>
+    <div class="composer-status">
+    @if (listening()) { <p role="status">{{ (microphoneReady() ? 'assistant.listening' : 'assistant.startingVoice') | translate }}</p> }
+    @if (transcribing()) {
+      <p role="status">
+        {{ 'assistant.transcribing' | translate }}
+        <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </p>
+    }
+    @if (voiceError(); as voiceIssue) {
+      <p role="alert">{{ voiceIssue | translate }}</p>
+    }
+    </div>
+  </form>
+  </div>
+</main>
+@if (selectedListing(); as listing) {
+  <app-listing-sheet [listing]="listing" (dismissed)="selectedListing.set(null)" />
+}

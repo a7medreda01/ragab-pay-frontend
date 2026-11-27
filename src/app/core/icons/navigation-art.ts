@@ -27,11 +27,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <ellipse cx="20" cy="33.5" rx="11" ry="1.75" fill="#234e6a" opacity=".16"/>
       @switch (name()) {
         @case ('explore') {
-          <circle cx="20" cy="18" r="14" [attr.fill]="paint('blue')" stroke="#2d5c7d"/>
-          <circle cx="20" cy="17" r="11.5" fill="#d8f0f2" stroke="#88bacc" stroke-width="1.5"/>
-          <path d="M27 10l-4 10-10 4 4-10Z" fill="#efaf64" stroke="#194767" stroke-width="1.4"/>
-          <path d="m17 14 6 6-10 4Z" fill="#2e7399"/>
-          <circle cx="20" cy="17" r="1.5" fill="#fff"/>
+          <path d="M9 17 20 8l11 9v14a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2Z" [attr.fill]="paint('warm')" stroke="#285673" stroke-width="1.5"/>
+          <path d="M6 18 20 6l14 12" [attr.stroke]="paint('blue')" stroke-width="4"/>
+          <path d="M18 32v-8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8" fill="#356f94" stroke="#285673"/>
+          <rect x="12" y="19" width="5" height="5" rx="1" fill="#d5f4ff" stroke="#356f94"/>
+          <path d="M27 30h7m-2-3 2 3-2 3" stroke="#549984" stroke-width="1.7"/>
         }
         @case ('stay') {
           <path d="M8 17 20 8l12 9v16H8Z" [attr.fill]="paint('warm')" stroke="#244b63" stroke-width="1.5"/>
@@ -49,11 +49,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           <path d="M6 34h28M21 5h6" stroke="#285673" stroke-width="2"/>
         }
         @case ('services') {
-          <path d="M16 12V8h8v4" stroke="#284d67" stroke-width="2"/>
-          <rect x="8" y="12" width="24" height="21" rx="4" [attr.fill]="paint('blue')" stroke="#285673" stroke-width="1.5"/>
-          <path d="M12 13h4v19h-4Zm12 0h4v19h-4Z" [attr.fill]="paint('warm')"/>
-          <path d="M10 16h20" stroke="#f9dba8" opacity=".75"/>
-          <path d="m22 22 6-3 2 5-6 3Z" fill="#e9f2ec" stroke="#618c83"/>
+          <path d="m9 20 4-8a4 4 0 0 1 3-2h8a4 4 0 0 1 3 2l4 8Z" fill="#bfe7f5" stroke="#285673" stroke-width="1.6"/>
+          <path d="M15 13h10" stroke="#fff" stroke-width="1.4"/>
+          <rect x="8" y="25" width="5" height="8" rx="2" fill="#26475f"/>
+          <rect x="27" y="25" width="5" height="8" rx="2" fill="#26475f"/>
+          <rect x="6" y="18" width="28" height="12" rx="4" [attr.fill]="paint('blue')" stroke="#285673" stroke-width="1.5"/>
+          <path d="M9 23h4m14 0h4" stroke="#ffe3a7" stroke-width="2.4"/>
+          <path d="M17 26h6" stroke="#214e70" stroke-width="1.5"/>
         }
         @case ('map') {
           <path d="m5 16 10-4 10 4 10-4v18l-10 4-10-4-10 4Z" fill="#dcebc9" stroke="#477972" stroke-width="1.4"/>

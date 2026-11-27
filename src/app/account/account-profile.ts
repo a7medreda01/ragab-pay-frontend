@@ -17,6 +17,8 @@ export class AccountProfile {
   protected readonly ready = signal(false);
   protected readonly failure = signal(false);
   protected readonly saved = signal(false);
+  protected readonly photoBusy = signal(false);
+  protected readonly photoFailure = signal(false);
 
   constructor() { afterNextRender(() => this.loadPhone()); }
 
@@ -39,6 +41,18 @@ export class AccountProfile {
     }).subscribe({
       next: row => { this.phone.set(row.phone ?? ''); this.saved.set(true); this.busy.set(false); },
       error: () => { this.failure.set(true); this.busy.set(false); },
+    });
+  }
+
+  protected uploadPhoto(file: File | undefined): void {
+    if (!file || this.photoBusy()) return;
+    this.photoBusy.set(true);
+    this.photoFailure.set(false);
+    const form = new FormData();
+    form.set('image', file, file.name);
+    this.http.post<{ profileImageUrl: string }>('/api/v1/account/phone/profile-image', form).subscribe({
+      next: row => { this.auth.updateProfileImage(row.profileImageUrl); this.photoBusy.set(false); },
+      error: () => { this.photoFailure.set(true); this.photoBusy.set(false); },
     });
   }
 

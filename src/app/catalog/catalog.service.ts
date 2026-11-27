@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Listing } from './listing';
 
 export interface ListingSearch {
+  amenities?: string;
   destination?: string;
   category?: string;
   guests?: number;
@@ -37,7 +38,7 @@ export class CatalogService {
     return this.http.get<PagedListings>('/api/v1/listings', { params });
   }
 
-  getById(id: string, language: 'ar' | 'en' = 'ar') {
-    return this.http.get<Listing>(`/api/v1/listings/${encodeURIComponent(id)}`, { params: { language } });
+  getById(id: string, language: 'ar' | 'en' = 'ar', includeReviews = true) {
+    return this.http.get<Listing>(`/api/v1/listings/${encodeURIComponent(id)}`, { params: { language, includeReviews } });
   }
 }

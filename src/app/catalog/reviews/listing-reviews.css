@@ -5,6 +5,26 @@
 .overall-score { display: flex; justify-content: center; gap: 12px; align-items: center; font-size: clamp(2.5rem, 5vw, 4.4rem); line-height: 1.18; }
 .overall-score app-icon { font-size: .58em; color: var(--blue); }
 .review-overview p { margin: 8px 0 0; color: var(--muted); }
+.review-preview { scroll-margin-block-start: 88px; min-inline-size: 0; }
+.review-preview .review-overview { padding: 20px 12px; border-block-end: 1px solid var(--line); }
+.review-preview .overall-score { color: var(--ink); }
+.review-preview .review-filters { flex-wrap: nowrap; overflow-x: auto; padding-block-end: 6px; }
+.review-score-chip {
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .82rem;
+}
+.review-icon-label { display: flex; align-items: center; gap: 7px; }
+.review-icon-label app-icon, .review-filters app-icon { flex: none; color: var(--blue); }
+.review-section.review-preview:not(.full) .review-list {
+  grid-auto-flow: column; grid-auto-columns: clamp(220px, 76%, 340px);
+  overflow-x: auto; scroll-snap-type: inline proximity; padding-block-end: 8px;
+}
+.review-preview .review-list article { scroll-snap-align: start; min-inline-size: 0; overflow-wrap: anywhere; }
+.review-preview .more-link {
+  display: block; box-sizing: border-box; margin-block-start: 12px; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 12px; text-align: center;
+  background: var(--surface-subtle); color: var(--ink); font-weight: 700; text-decoration: none;
+}
 .rating-breakdown {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 0;
   border-block-end: 1px solid var(--line); padding-block: 14px 30px;

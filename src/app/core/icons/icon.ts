@@ -2,11 +2,16 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 const icons = {
   search: 'M20 20l-4.2-4.2m1.7-5.1a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z',
+  microphone: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0Zm-3 4v1a6 6 0 0 0 12 0v-1m-6 7v4m-3 0h6',
+  bell: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Zm5 3a2 2 0 0 0 4 0',
   attachment: 'm9 13 5.5-5.5a2 2 0 0 1 3 3L10 18a4 4 0 0 1-5.5-5.5l8-8a5 5 0 0 1 7 7l-7 7',
   download: 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
   send: 'm3 10 18-6-6 17-4-8Zm8 3 5-5',
   globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3.5 12h17M12 3c2.2 2.4 3.2 5.4 3.2 9s-1 6.6-3.2 9c-2.2-2.4-3.2-5.4-3.2-9S9.8 5.4 12 3Z',
   filter: 'M4 6h4m4 0h8M8 3v6m-4 3h10m4 0h2m-6-3v6M4 18h4m4 0h8m-12-3v6',
+  villa: 'M2.5 12 11 4l8 7.5M5 10v10h14v-7m-10 7v-6h4v6m2-13V4h3v5M3 21h18',
+  chalet: 'm2.5 18 9-14 10 14H3m4-5 4.5-1 3 1 2-1m-7 6v-3h3v3M5 21h14',
+  apartments: 'M4 21V5l10-2v18M14 10h6v11M2 21h20M7 8h1m2-1h1m-4 5h1m2-1h1m-4 5h1m2-1h1m5-1h1m-1 3h1',
   home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6',
   bedroom: 'M5 20V4h12v16m-14 0h18m-10-8h.01',
   bed: 'M3 18V6m18 12v-6a2 2 0 0 0-2-2H3m0 6h18M6 10V8h5v2',
@@ -20,7 +25,12 @@ const icons = {
   ticket: 'M3 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h18a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4H3Zm9 0v2m0 2v2m0 2v2',
   expand: 'm7 10 5 5 5-5',
   close: 'm6 6 12 12M18 6 6 18',
+  stop: 'M7 7h10v10H7z',
   open: 'M14 4h6v6m-1-5-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5',
+  share: 'M12 15V3m-4 4 4-4 4 4M7 11H5v9h14v-9h-2',
+  ratingBars: 'M4 20h16M6 16v-3m4 3V9m4 7V6m4 10V3',
+  priceTag: 'M3 4h7l10 10-6 6L4 10Zm4 3h.01',
+  sparkle: 'M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8ZM18 13v6m-3-3h6',
   star: 'm12 3 2.7 5.8 6.3.8-4.6 4.4 1.1 6.2-5.5-3-5.5 3 1.1-6.2L3 9.6l6.3-.8Z',
   discover: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.5 5.5-2 5-5 2 2-5 5-2Z',
   heart: 'M20.8 8.8c0 4.3-8.8 9.5-8.8 9.5s-8.8-5.2-8.8-9.5A4.5 4.5 0 0 1 12 7.6a4.5 4.5 0 0 1 8.8 1.2Z',
@@ -45,6 +55,7 @@ const icons = {
   assistant: 'M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z',
 };
 
+export const iconNames = Object.keys(icons) as (keyof typeof icons)[];
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,3 +66,5 @@ export class Icon {
   readonly name = input.required<keyof typeof icons>();
   protected readonly paths = icons;
 }
+
+

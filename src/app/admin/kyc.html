@@ -1,16 +1,54 @@
 <main class="operations kyc-admin admin-management" [attr.dir]="i18n.direction()">
-  <a routerLink="/admin">{{ 'admin.title' | translate }}</a><h1>{{ 'kyc.admin' | translate }}</h1>
-  @if (error()) { <p role="alert">{{ 'kyc.error' | translate }}</p> }
-  @if (loading()) { <app-skeleton variant="rows" [label]="'state.loading' | translate" /> } @else {
-  <div class="requests">
-    @for (item of requests(); track item.id) {
-      <article><h2>{{ item.firstName }} {{ item.lastName }}</h2><p>{{ item.email }} · {{ item.documentType }} · {{ item.submittedAtUtc | date:'medium' }}</p>
-        <button type="button" (click)="show(item, 'front')">{{ 'kyc.openFront' | translate }}</button>
-        @if (item.hasBackDocument) { <button type="button" (click)="show(item, 'back')">{{ 'kyc.openBack' | translate }}</button> }
-        @for (side of (item.hasBackDocument ? ['front','back'] : ['front']); track side) { @if (documentUrls()[item.id + '-' + side]; as url) { <a [href]="url" target="_blank" rel="noopener">{{ side }}</a><img [src]="url" alt=""> } }
-        <button type="button" [disabled]="busy()" (click)="review(item, true)">{{ 'kyc.approve' | translate }}</button><button type="button" [disabled]="busy()" (click)="review(item, false)">{{ 'kyc.reject' | translate }}</button>
-      </article>
-    } @empty { <p>{{ 'kyc.noPending' | translate }}</p> }
-  </div>
+  <a class="kyc-back" routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <header class="kyc-header">
+    <h1>{{ 'kyc.admin' | translate }}</h1>
+  </header>
+
+  @if (error()) { <p class="kyc-error" role="alert">{{ 'kyc.error' | translate }}</p> }
+
+  @if (loading()) {
+    <app-skeleton variant="rows" [label]="'state.loading' | translate" />
+  } @else {
+    <div class="kyc-grid">
+      @for (item of requests(); track item.id) {
+        <article class="kyc-card">
+          <div class="kyc-card-head">
+            <div>
+              <h2>{{ item.firstName }} {{ item.lastName }}</h2>
+              <p class="kyc-meta"><bdi>{{ item.email }}</bdi> · <span>{{ item.documentType }}</span> · <bdi>{{ item.submittedAtUtc | date:'medium' }}</bdi></p>
+            </div>
+            <span class="kyc-pill">{{ i18n.language() === 'ar' ? 'قيد المراجعة' : 'Pending' }}</span>
+          </div>
+
+          <div class="kyc-docs">
+            <div class="kyc-doc-box">
+              <button type="button" class="kyc-doc-btn" (click)="show(item, 'front')">{{ 'kyc.openFront' | translate }}</button>
+              @if (documentUrls()[item.id + '-front']; as frontUrl) {
+                <a class="kyc-img-link" [href]="frontUrl" target="_blank" rel="noopener">
+                  <img [src]="frontUrl" alt="Front document">
+                </a>
+              }
+            </div>
+            @if (item.hasBackDocument) {
+              <div class="kyc-doc-box">
+                <button type="button" class="kyc-doc-btn" (click)="show(item, 'back')">{{ 'kyc.openBack' | translate }}</button>
+                @if (documentUrls()[item.id + '-back']; as backUrl) {
+                  <a class="kyc-img-link" [href]="backUrl" target="_blank" rel="noopener">
+                    <img [src]="backUrl" alt="Back document">
+                  </a>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="kyc-actions">
+            <button type="button" class="kyc-approve" [disabled]="busy()" (click)="review(item, true)">{{ 'kyc.approve' | translate }}</button>
+            <button type="button" class="kyc-reject" [disabled]="busy()" (click)="review(item, false)">{{ 'kyc.reject' | translate }}</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="kyc-empty">{{ 'kyc.noPending' | translate }}</p>
+      }
+    </div>
   }
 </main>

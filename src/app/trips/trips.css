@@ -8,10 +8,12 @@
 .booking-reference { display:block; padding-block:.3rem; }
 .booking-reference summary { cursor:pointer; min-height:36px; padding-block:.45rem; color:var(--muted); }
 .booking-reference bdi { display:block; padding-block:0 .45rem; }
-.booking-pass { margin-block:.4rem .7rem; padding:.6rem; border:1px solid #d9e8f5; border-radius:12px; background:#f2f8fd; }
-.booking-actions { margin-block-start:.55rem; gap:.45rem; }
-.booking-actions .secondary-action { min-height:44px; text-align:center; padding:.4rem .5rem; }
-.booking-actions .refund-action { border-color:transparent; font-size:.8rem; }
+.all-trips-link { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; margin-block-end: 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--blue); font-size: .86rem; font-weight: 650; text-decoration: none; }
+.all-trips-link:hover { border-color: #9eb8ca; background: #f8fbfd; }
+.booking-pass { margin-block: .6rem .85rem; padding: .5rem; border: 1px solid #d9e8f5; border-radius: 12px; background: #f2f8fd; display: flex; justify-content: center; }
+.booking-actions { margin-block-start: .65rem; gap: .55rem; }
+.booking-actions .secondary-action { min-height: 44px; text-align: center; padding: .4rem .75rem; text-decoration: none; }
+.booking-actions .refund-action { border-color: var(--line); background: #f8fafc; font-size: .82rem; }
 @media(max-width:650px) {
   .booking-card { padding:.75rem; }
   .booking-card-head { align-items:center; }

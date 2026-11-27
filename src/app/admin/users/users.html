@@ -1,63 +1,161 @@
 <main class="operations admin-users admin-management">
   <a routerLink="/admin">{{ 'admin.title' | translate }}</a>
-  <h1>{{ 'roles.title' | translate }}</h1>
-  <form (submit)="search($event, termInput.value)">
-    <label for="account-search">{{ 'roles.search' | translate }}</label>
-    <input #termInput id="account-search" type="search" maxlength="254" dir="auto" [value]="term()">
+  <header class="users-header">
+    <div>
+      <h1>{{ 'roles.title' | translate }}</h1>
+      <p class="users-sub">{{ ar ? 'إدارة الموظفين والملاك والعملاء والصلاحيات من مكان واحد.' : 'Manage staff, owners, customers, and account roles.' }}</p>
+    </div>
+  </header>
+
+  <nav class="users-tabs" [attr.aria-label]="ar ? 'تصنيف الحسابات' : 'Account segments'">
+    @for (t of tabs; track t.key) {
+      <button type="button" [attr.aria-pressed]="activeTab() === t.key" (click)="selectTab(t.key)">
+        {{ ar ? t.labelAr : t.labelEn }}
+      </button>
+    }
+  </nav>
+
+  <form class="users-toolbar" (submit)="search($event, termInput.value)">
+    <input #termInput id="account-search" type="search" maxlength="254" dir="auto" [value]="term()" [placeholder]="'roles.search' | translate">
+    <select [value]="statusFilter()" (change)="setStatusFilter($any($event.target).value)" [attr.aria-label]="ar ? 'الحالة' : 'Status'">
+      <option value="">{{ ar ? 'كل الحالات' : 'All statuses' }}</option>
+      <option value="Active">{{ 'status.Active' | translate }}</option>
+      <option value="Suspended">{{ ar ? 'موقوف' : 'Suspended' }}</option>
+    </select>
     <button type="submit" [disabled]="userLoading() || busy()">{{ 'roles.find' | translate }}</button>
   </form>
-  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+
+  @if (status()) { <p class="status-banner" role="status">{{ status() | translate }}</p> }
+
   @if (userLoading()) {
-    <app-skeleton variant="rows" [label]="'state.loading' | translate" />
+    <app-skeleton variant="cards" [label]="'state.loading' | translate" />
   } @else if (userError()) {
     <p role="alert">{{ 'state.error' | translate }}</p>
     <button type="button" (click)="loadUsers(userOffset())">{{ 'state.retry' | translate }}</button>
   } @else {
-    @for (account of users(); track account.id) {
-      <article>
-        <h2><bdi>{{ (account.firstName + ' ' + account.lastName).trim() || account.email }}</bdi></h2>
-        <p><bdi>{{ account.email }}</bdi> · <bdi>{{ account.id }}</bdi></p>
-        <p>{{ 'roles.current' | translate }}
-          @for (role of account.roles; track role) { <span class="role">{{ ('roles.role.' + role) | translate }}</span> }
-        </p>
-        <div class="actions">
-          <a class="button secondary" routerLink="/admin/bookings" [queryParams]="{accountId: account.id}">{{ 'adminBooking.accountBookings' | translate }}</a>
-          @for (role of roles; track role) {
-            <button type="button" [disabled]="busy() || auditLoading() || account.status !== 'Active'"
-              (click)="setRole(account, role)">
-              {{ (account.roles.includes(role) ? 'roles.revoke' : 'roles.grant') | translate }}
-              {{ ('roles.role.' + role) | translate }}
-            </button>
-          }
-          <button type="button" [disabled]="auditLoading() || busy()" (click)="audit(account.id)">{{ 'roles.history' | translate }}</button>
-        </div>
-      </article>
-    } @empty { <p>{{ 'roles.empty' | translate }}</p> }
-    @if (userOffset() > 0) { <button type="button" [disabled]="busy()" (click)="loadUsers(userOffset() - 20)">{{ 'trips.previous' | translate }}</button> }
-    @if (userMore()) { <button type="button" [disabled]="busy()" (click)="loadUsers(userOffset() + 20)">{{ 'trips.next' | translate }}</button> }
+    <div class="profiles-grid">
+      @for (account of users(); track account.id) {
+        <a class="profile-card" [routerLink]="['/admin/users', account.id]">
+          <div class="profile-card-head">
+            @if (account.profileImageUrl) {
+              <img class="avatar-img" [src]="account.profileImageUrl" alt="">
+            } @else {
+              <span class="avatar-initials">{{ initials(account) }}</span>
+            }
+            <div class="profile-meta">
+              <h2><bdi>{{ fullName(account) }}</bdi></h2>
+              <p class="profile-email"><bdi>{{ account.email }}</bdi></p>
+              @if (account.phone) { <p class="profile-phone"><bdi>{{ account.phone }}</bdi></p> }
+            </div>
+          </div>
+          <div class="profile-badges">
+            <span class="status-pill" [attr.data-active]="account.status === 'Active'">{{ account.status === 'Active' ? (ar ? 'نشط' : 'Active') : account.status }}</span>
+            @if (account.isIdentityVerified) {
+              <span class="verified-pill"><app-icon name="check" /> {{ ar ? 'موثّق' : 'Verified' }}</span>
+            }
+            @for (role of account.roles; track role) {
+              <span class="role">{{ ('roles.role.' + role) | translate }}</span>
+            }
+          </div>
+          <div class="profile-card-foot">
+            <span>{{ ar ? 'عرض التفاصيل الكاملة' : 'View full profile' }}</span>
+            <app-icon name="open" />
+          </div>
+        </a>
+      } @empty {
+        <p class="empty-msg">{{ 'roles.empty' | translate }}</p>
+      }
+    </div>
+
+    @if (userOffset() > 0 || userMore()) {
+      <nav class="users-pager">
+        <button type="button" class="secondary" [disabled]="busy() || userOffset() === 0" (click)="loadUsers(userOffset() - 20)">{{ 'trips.previous' | translate }}</button>
+        <span>{{ userOffset() / 20 + 1 }}</span>
+        <button type="button" class="secondary" [disabled]="busy() || !userMore()" (click)="loadUsers(userOffset() + 20)">{{ 'trips.next' | translate }}</button>
+      </nav>
+    }
   }
-  <section>
-    <h2>{{ 'roles.audit' | translate }}</h2>
-    @if (target(); as userId) {
-      <p><bdi>{{ userId }}</bdi></p>
-      <button type="button" [disabled]="auditLoading() || busy()" (click)="audit(null)">{{ 'roles.all' | translate }}</button>
-    }
-    @if (auditLoading()) {
-      <app-skeleton variant="rows" [label]="'state.loading' | translate" />
-    } @else if (auditError()) {
-      <p role="alert">{{ 'state.error' | translate }}</p>
-      <button type="button" (click)="loadAudit(auditOffset())">{{ 'state.retry' | translate }}</button>
-    } @else {
-      @for (entry of events(); track entry.id) {
-        <article>
-          <p>{{ ('roles.action.' + entry.action) | translate }} {{ ('roles.role.' + entry.role) | translate }}
-            · <bdi>{{ localTime(entry.occurredAt) }}</bdi></p>
-          <p>{{ 'roles.actor' | translate }} <bdi>{{ entry.actorId }}</bdi></p>
-          <p>{{ 'roles.target' | translate }} <bdi>{{ entry.userId }}</bdi></p>
-        </article>
-      } @empty { <p>{{ 'roles.noEvents' | translate }}</p> }
-      @if (auditOffset() > 0) { <button type="button" [disabled]="busy()" (click)="loadAudit(auditOffset() - 20)">{{ 'trips.previous' | translate }}</button> }
-      @if (auditMore()) { <button type="button" [disabled]="busy()" (click)="loadAudit(auditOffset() + 20)">{{ 'trips.next' | translate }}</button> }
-    }
-  </section>
+
+  @if (selectedProfile(); as prof) {
+    <div class="profile-modal-backdrop" (click)="closeProfile()">
+      <section class="profile-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <header class="modal-head">
+          <div class="modal-user">
+            @if (prof.user.profileImageUrl) {
+              <img class="avatar-img lg" [src]="prof.user.profileImageUrl" alt="">
+            } @else {
+              <span class="avatar-initials lg">{{ initials(prof.user) }}</span>
+            }
+            <div>
+              <h2><bdi>{{ fullName(prof.user) }}</bdi></h2>
+              <p><bdi>{{ prof.user.email }}</bdi></p>
+            </div>
+          </div>
+          <button type="button" class="secondary close-btn" (click)="closeProfile()" [attr.aria-label]="ar ? 'إغلاق' : 'Close'"><app-icon name="close" /></button>
+        </header>
+
+        @if (profileLoading()) {
+          <app-skeleton variant="rows" [label]="'state.loading' | translate" />
+        } @else {
+          <div class="modal-kpis">
+            <div><small>{{ ar ? 'الحالة' : 'Status' }}</small><strong>{{ prof.user.status }}</strong></div>
+            <div><small>{{ ar ? 'التحقق' : 'Identity' }}</small><strong>{{ prof.user.isIdentityVerified ? (ar ? 'موثّق' : 'Verified') : (ar ? 'غير موثّق' : 'Unverified') }}</strong></div>
+            <div><small>{{ ar ? 'الحجوزات' : 'Bookings' }}</small><strong>{{ prof.bookingsCount }}</strong></div>
+            <div><small>{{ ar ? 'الوحدات' : 'Listings' }}</small><strong>{{ prof.units.length }}</strong></div>
+          </div>
+
+          <dl class="modal-details">
+            <div><dt>{{ ar ? 'رقم الهاتف' : 'Phone' }}</dt><dd><bdi>{{ prof.user.phone || '—' }}</bdi></dd></div>
+            <div><dt>{{ ar ? 'معرّف الحساب' : 'Account ID' }}</dt><dd><bdi>{{ prof.user.id }}</bdi></dd></div>
+            <div><dt>{{ 'roles.current' | translate }}</dt><dd>
+              @for (role of prof.user.roles; track role) { <span class="role">{{ ('roles.role.' + role) | translate }}</span> }
+            </dd></div>
+          </dl>
+
+          <div class="modal-section">
+            <h3>{{ ar ? 'إدارة الصلاحيات' : 'Manage roles' }}</h3>
+            <div class="actions">
+              @for (role of roles; track role) {
+                <button type="button" [class.secondary]="!prof.user.roles.includes(role)" [disabled]="busy() || prof.user.status !== 'Active'" (click)="setRole(prof.user, role)">
+                  {{ (prof.user.roles.includes(role) ? 'roles.revoke' : 'roles.grant') | translate }} {{ ('roles.role.' + role) | translate }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="modal-section modal-links">
+            <a class="button secondary" routerLink="/admin/bookings" [queryParams]="{accountId: prof.user.id}">{{ 'adminBooking.accountBookings' | translate }}</a>
+            @if (prof.user.roles.includes('Host')) {
+              <a class="button secondary" [routerLink]="['/admin/owners', prof.user.id]">{{ ar ? 'ملف المالك الكامل' : 'Full owner profile' }}</a>
+            }
+          </div>
+
+          @if (prof.units.length) {
+            <div class="modal-section">
+              <h3>{{ ar ? 'وحدات المالك' : 'Owner listings' }}</h3>
+              <div class="modal-units">
+                @for (u of prof.units; track u.id) {
+                  <a [routerLink]="['/admin/listings', u.id]">
+                    <strong>{{ ar ? u.name : (u.nameEn || u.name) }}</strong>
+                    <span>{{ ('status.' + u.status) | translate }}</span>
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          @if (prof.audit.length) {
+            <div class="modal-section">
+              <h3>{{ 'roles.audit' | translate }}</h3>
+              <div class="modal-audit">
+                @for (entry of prof.audit; track entry.id) {
+                  <p>{{ ('roles.action.' + entry.action) | translate }} {{ ('roles.role.' + entry.role) | translate }} · <bdi>{{ localTime(entry.occurredAt) }}</bdi></p>
+                }
+              </div>
+            </div>
+          }
+        }
+      </section>
+    </div>
+  }
 </main>

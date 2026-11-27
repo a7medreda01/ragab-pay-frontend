@@ -4,3 +4,7 @@ fieldset { display: grid; gap: .5rem; border: 1px solid #d1dae5; border-radius: 
 label { display: grid; gap: .25rem; }
 button, select, input { min-height: 44px; min-width: 0; padding-inline: .5rem; }
 p { margin-block: .25rem; }
+.pin-canvas.leaflet-container{height:clamp(240px,42vh,380px);width:100%;border-radius:12px;isolation:isolate;border:1px solid #d1dae5}
+button.save-btn{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:10px;font-weight:700}
+button.is-saved{background:#166534 !important;border-color:#166534 !important;color:#fff !important}
+:host ::ng-deep .map-pin-marker{background:transparent;border:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.32))}

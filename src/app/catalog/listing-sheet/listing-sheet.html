@@ -2,8 +2,13 @@
   detailLabel="detail.open" (dismissed)="dismissed.emit()">
   <app-favorite-toggle sheet-favorite [listingId]="currentListing().id" />
   <div sheet-meta>
-    <p>{{ currentListing().location }} · {{ 'discover.guests' | translate:{ count: currentListing().guests } }}</p>
-    @if (currentListing().ownerVerified) { <p class="verified">{{ 'listing.verified' | translate }}</p> }
+    <p style="margin:0;font-weight:700;color:var(--navy);">{{ currentListing().location }} @if (currentListing().address) { <small style="color:var(--muted);font-weight:500;">· {{ currentListing().address }}</small> }</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+      <span style="padding:4px 10px;border-radius:999px;background:#edf4f8;color:var(--navy);font-size:.8rem;font-weight:700;">{{ 'discover.guests' | translate:{ count: currentListing().guests } }}</span>
+      @if (currentListing().ownerVerified) {
+        <span style="padding:4px 10px;border-radius:999px;background:#e8f5ee;color:#17643d;font-size:.8rem;font-weight:700;">{{ 'listing.verified' | translate }}</span>
+      }
+    </div>
     @if (currentListing().imageUrl.startsWith('/assets/demo-stays/')) {
       <p class="photo-caption">{{ 'listing.demoPhoto' | translate }}</p>
     }
@@ -17,7 +22,7 @@
       <app-listing-location [listing]="currentListing()" />
       @if ((currentListing().reviewCount ?? 0) > 0) {
         <div class="review-panel">
-          <app-listing-reviews [listingId]="currentListing().id" [preview]="true" />
+          <app-listing-reviews [listingId]="currentListing().id" [preview]="true" [previewData]="currentListing().reviewPreview" />
         </div>
       }
 

@@ -1,69 +1,122 @@
 @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
 @let symbol = i18n.text('currency.symbol');
 <main class="offers-page guest-collection">
-  <header class="offers-heading"><h1>{{ 'offers.title' | translate }}</h1></header>
-  @if (id) { <a routerLink="/offers">{{ 'offers.back' | translate }}</a> }
-  @if (failure()) { <p role="alert">{{ failure() | translate }}</p> }
+  <header class="offers-heading">
+    @if (id) {
+      <a class="back-link" routerLink="/offers"><app-icon name="back" />{{ 'offers.back' | translate }}</a>
+    } @else {
+      <h1>{{ 'offers.title' | translate }}</h1>
+    }
+  </header>
+
+  @if (failure()) { <p class="offer-alert" role="alert">{{ failure() | translate }}</p> }
+
   @if (fetching()) {
     <app-skeleton variant="rows" [label]="'state.loading' | translate" />
   } @else if (offer(); as item) {
-    <article>
-      <a [routerLink]="['/stay', item.listingId]">{{ 'trips.viewStay' | translate }}</a>
-      <p><bdi>{{ item.checkIn }} – {{ item.checkOut }}</bdi> · {{ 'discover.guests' | translate:{count:item.guests} }}</p>
-      <p><strong>{{ ('offers.state.' + item.state) | translate }}</strong></p>
-      <p>{{ 'booking.subtotal' | translate }} {{ item.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</p>
-      @if (item.heldTotal !== null) {
-        <p>{{ 'booking.total' | translate }} {{ item.heldTotal | currency:'EGP':symbol:'1.2-2':locale }}</p>
+    <article class="offer-card">
+      <div class="offer-card-top">
+        <div>
+          <a class="stay-link" [routerLink]="['/stay', item.listingId]">{{ 'trips.viewStay' | translate }}</a>
+          <p class="offer-dates"><bdi>{{ item.checkIn }} – {{ item.checkOut }}</bdi> · {{ 'discover.guests' | translate:{count:item.guests} }}</p>
+        </div>
+        <span class="offer-status" [attr.data-state]="item.state">{{ ('offers.state.' + item.state) | translate }}</span>
+      </div>
+
+      <div class="offer-price-strip">
+        <div>
+          <small>{{ 'booking.subtotal' | translate }}</small>
+          <strong>{{ item.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</strong>
+        </div>
+        @if (item.heldTotal !== null) {
+          <div>
+            <small>{{ 'booking.total' | translate }}</small>
+            <strong>{{ item.heldTotal | currency:'EGP':symbol:'1.2-2':locale }}</strong>
+          </div>
+        }
+      </div>
+
+      @if (!item.isHost && item.state === 'Accepted') {
+        <div class="offer-checkout-bar">
+          <button type="button" class="btn-primary" [disabled]="busy()" (click)="proceedToPayment()">
+            {{ 'offers.proceedToPayment' | translate }}
+          </button>
+        </div>
       }
-      @if (item.bookingId && !item.isHost) { <a routerLink="/trips">{{ 'nav.trips' | translate }}</a> }
+
       @if (item.bookingId && !item.isHost && item.state === 'PaymentLocked') {
-        <app-checkout-actions [bookingId]="item.bookingId" (confirmed)="load()" />
+        <div class="offer-checkout-bar">
+          <a class="btn-primary" [routerLink]="['/checkout/stays', item.bookingId]">{{ 'offers.proceedToPayment' | translate }}</a>
+          <a class="btn-secondary" routerLink="/trips">{{ 'nav.trips' | translate }}</a>
+        </div>
       }
-      @if ((item.isHost && item.state === 'Pending') || (!item.isHost && item.state === 'Countered')) {
-        <button type="button" [disabled]="busy()" (click)="respond('accept')">{{ 'offers.accept' | translate }}</button>
-      }
+
       @if ((item.isHost && item.state === 'Pending') || (!item.isHost && (item.state === 'Pending' || item.state === 'Countered'))) {
-        <button type="button" [disabled]="busy()" (click)="respond('reject')">{{ 'offers.reject' | translate }}</button>
+        <div class="offer-actions">
+          @if ((item.isHost && item.state === 'Pending') || (!item.isHost && item.state === 'Countered')) {
+            <button type="button" class="btn-accept" [disabled]="busy()" (click)="respond('accept')">{{ 'offers.accept' | translate }}</button>
+          }
+          <button type="button" class="btn-reject" [disabled]="busy()" (click)="respond('reject')">{{ 'offers.reject' | translate }}</button>
+        </div>
       }
+
       @if (item.isHost && item.state === 'Pending') {
-        <form (submit)="$event.preventDefault(); respond('counter', counter.value)">
-          <label>{{ 'offers.amount' | translate }} <input #counter type="number" min="1" max="30000000" step="0.01" required></label>
-          <button type="submit" [disabled]="busy()">{{ 'offers.counter' | translate }}</button>
+        <form class="counter-form" (submit)="$event.preventDefault(); respond('counter', counter.value)">
+          <label>{{ 'offers.amount' | translate }}
+            <input #counter type="number" min="1" max="30000000" step="0.01" required>
+          </label>
+          <button type="submit" class="btn-secondary" [disabled]="busy()">{{ 'offers.counter' | translate }}</button>
         </form>
       }
     </article>
-    <section [attr.aria-label]="'offers.chat' | translate">
+
+    <section class="chat-card" [attr.aria-label]="'offers.chat' | translate">
       <h2>{{ 'offers.chat' | translate }}</h2>
-      @if (older()) { <button type="button" [disabled]="busy()" (click)="loadOlder()">{{ 'offers.older' | translate }}</button> }
+      @if (older()) { <button type="button" class="btn-secondary" [disabled]="busy()" (click)="loadOlder()">{{ 'offers.older' | translate }}</button> }
       <ol aria-live="polite">
         @for (message of messages(); track message.id) {
-          <li [class.mine]="message.mine"><small>{{ (message.mine ? 'offers.you' : (item.isHost ? 'offers.guest' : 'offers.host')) | translate }}</small><p dir="auto">{{ message.text }}</p></li>
+          <li [class.mine]="message.mine">
+            <small>{{ (message.mine ? 'offers.you' : (item.isHost ? 'offers.guest' : 'offers.host')) | translate }}</small>
+            <p dir="auto">{{ message.text }}</p>
+          </li>
+        } @empty {
+          <li class="chat-empty">{{ i18n.language() === 'ar' ? 'لا توجد رسائل بعد.' : 'No messages yet.' }}</li>
         }
       </ol>
-      @if (item.state === 'Pending' || item.state === 'Countered' || item.state === 'PaymentLocked') {
-        <form (submit)="send($event)">
-          <label>{{ 'offers.message' | translate }} <textarea name="message" maxlength="1000" required></textarea></label>
-          <button type="submit" [disabled]="busy()">{{ 'offers.send' | translate }}</button>
+      @if (item.state === 'Pending' || item.state === 'Countered' || item.state === 'Accepted' || item.state === 'PaymentLocked') {
+        <form class="chat-composer" (submit)="send($event)">
+          <label class="visually-hidden" for="offer-chat-msg">{{ 'offers.message' | translate }}</label>
+          <textarea id="offer-chat-msg" name="message" maxlength="1000" rows="2" [placeholder]="'offers.message' | translate" required></textarea>
+          <button type="submit" class="btn-primary" [disabled]="busy()">{{ 'offers.send' | translate }}</button>
         </form>
       }
     </section>
   } @else if (!id) {
-    @for (item of offers(); track item.id) {
-      <article class="offer-row">
-        <a [routerLink]="['/offers', item.id]">{{ ('offers.state.' + item.state) | translate }} · {{ item.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</a>
-        <p><bdi>{{ item.checkIn }} – {{ item.checkOut }}</bdi></p>
-      </article>
-    } @empty {
-      @if (!failure() && offset() === 0) {
-        <section class="guest-empty">
-          <app-icon class="guest-empty-icon" name="messages" />
-          <h2>{{ 'offers.empty' | translate }}</h2>
-          <p>{{ 'offers.emptyHint' | translate }}</p>
-          <a class="guest-empty-action" routerLink="/">{{ 'nav.discover' | translate }}</a>
-        </section>
+    <div class="offers-list">
+      @for (item of offers(); track item.id) {
+        <a class="offer-row-card" [routerLink]="['/offers', item.id]">
+          <div>
+            <strong>{{ item.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</strong>
+            <p><bdi>{{ item.checkIn }} – {{ item.checkOut }}</bdi> · {{ 'discover.guests' | translate:{count:item.guests} }}</p>
+          </div>
+          <span class="offer-status" [attr.data-state]="item.state">{{ ('offers.state.' + item.state) | translate }}</span>
+        </a>
+      } @empty {
+        @if (!failure() && offset() === 0) {
+          <section class="guest-empty">
+            <app-icon class="guest-empty-icon" name="messages" />
+            <h2>{{ 'offers.empty' | translate }}</h2>
+            <p>{{ 'offers.emptyHint' | translate }}</p>
+            <a class="guest-empty-action" routerLink="/">{{ 'nav.discover' | translate }}</a>
+          </section>
+        }
       }
+    </div>
+    @if (offset() > 0 || offers().length === 20) {
+      <div class="offers-pager">
+        @if (offset() > 0) { <button type="button" class="btn-secondary" (click)="page(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
+        @if (offers().length === 20) { <button type="button" class="btn-secondary" (click)="page(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+      </div>
     }
-    @if (offset() > 0) { <button type="button" (click)="page(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
-    @if (offers().length === 20) { <button type="button" (click)="page(offset() + 20)">{{ 'trips.next' | translate }}</button> }
   }
 </main>

@@ -16,3 +16,8 @@
 .admin-metric { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.25rem; margin-block:1rem; background:var(--surface); border:1px solid var(--line); border-radius:16px; }
 .admin-metric p { margin:.3rem 0 0; color:var(--muted); }
 .admin-metric strong { display:block; font-size:1.7rem; }
+.admin-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.8rem; margin-block:1rem; }
+.admin-kpis a { display:grid; gap:.35rem; padding:1rem 1.15rem; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); text-decoration:none; box-shadow:var(--shadow-card); transition:border-color var(--motion-fast),transform var(--motion-fast); }
+.admin-kpis a:hover { border-color:var(--blue); transform:translateY(-2px); }
+.admin-kpis span { font-size:.82rem; color:var(--muted); font-weight:650; }
+.admin-kpis strong { font-size:1.6rem; color:var(--blue); }

@@ -30,6 +30,8 @@ h2 { margin: 0; font-size: 1rem; }
 .day { min-inline-size: 0; font-variant-numeric: tabular-nums; font-size: .91rem; }
 .day[aria-current=date] { border: 1px solid var(--blue); }
 .day[aria-pressed=true] { background: var(--glass-selection); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow), 0 0 0 1px var(--glass-edge); font-weight: 750; }
+.day.is-available:not([aria-pressed=true]) { background: #eefaf2; color: #166534; }
+.day.is-unavailable { background: #fdecec !important; color: #b42318 !important; text-decoration: line-through; opacity: .78 !important; }
 .icon-button:disabled, .day:disabled { color: var(--muted); opacity: .47; }
 .icon-button:hover:enabled, .day[aria-pressed=false]:hover:enabled { background: var(--surface-subtle); }
 .clear { color: var(--blue); padding-inline: 10px; }

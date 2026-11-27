@@ -53,11 +53,11 @@
   } @else {
   <section class="catalog" aria-labelledby="stays">
     <div class="catalog-heading">
-      <h2 id="stays">{{ 'discover.stays' | translate }}</h2>
+      <h2 id="stays">{{ browsingSection() && category() ? settings.name('property', category()) : ('discover.stays' | translate) }}</h2>
       <div class="filters" role="group" [attr.aria-label]="'discover.categories' | translate">
         <button type="button" [attr.aria-pressed]="category() === ''" (click)="selectCategory('')">{{ 'category.all' | translate }}</button>
         @for (type of categories; track type) {
-          <button type="button" [attr.aria-pressed]="category() === type" (click)="selectCategory(type)">{{ ('category.' + type) | translate }}</button>
+          <button type="button" [attr.aria-pressed]="category() === type" (click)="selectCategory(type)">{{ settings.name('property',type) }}</button>
         }
       </div>
     <details #refine class="refine" (keydown.escape)="refine.open = false; refineToggle.focus()">
@@ -66,7 +66,14 @@
       </summary>
       <form class="refine-fields" (submit)="applyFilters($event, refine, refineToggle)">
         <h3>{{ 'discover.refine' | translate }}</h3>
-        <label>{{ 'discover.minimumPrice' | translate }}<input name="minimumPrice" type="number" min="0" step="1" [value]="priceFilters().minimumPrice ?? ''"></label>
+        <label>{{ 'host.location' | translate }}<select name="city"><option value="">{{ 'category.all' | translate }}</option>
+          @for(c of settings.list('city');track c.slug){<option [value]="c.slug" [selected]="c.slug===filterCity()">{{settings.label(c)}}</option>}
+        </select></label>
+        <fieldset><legend>{{ 'listing.amenities' | translate }}</legend>
+        @for (a of settings.popularAmenities();track a.slug){<label><input type="checkbox" name="amenity" [value]="a.slug" [checked]="amenities().split(',').includes(a.slug)"><app-icon [name]="a.icon"/>{{settings.label(a)}}</label>}
+        <details><summary>{{ 'detail.moreAmenities' | translate }}</summary>
+        @for(a of settings.list('amenity');track a.slug){@if(!a.isPopular){<label><input type="checkbox" name="amenity" [value]="a.slug" [checked]="amenities().split(',').includes(a.slug)"><app-icon [name]="a.icon"/>{{settings.label(a)}}</label>}}
+        </details></fieldset><label>{{ 'discover.minimumPrice' | translate }}<input name="minimumPrice" type="number" min="0" step="1" [value]="priceFilters().minimumPrice ?? ''"></label>
         <label>{{ 'discover.maximumPrice' | translate }}<input name="maximumPrice" type="number" min="0" step="1" [value]="priceFilters().maximumPrice ?? ''"></label>
         <label>{{ 'discover.sort' | translate }}<select name="sort" [value]="priceFilters().sort">
           <option value="newest">{{ 'discover.newest' | translate }}</option>
@@ -85,24 +92,33 @@
         <button class="retry" type="button" (click)="retry()">{{ 'state.retry' | translate }}</button>
       }
       @case ('ready') {
-        <div class="grid">
+        <div class="grid" [class.section-results]="browsingSection()">
           @for (shelf of shelves(); track shelf.type; let firstShelf = $first) {
-            <section class="shelf" [attr.aria-labelledby]="'shelf-' + shelf.type">
-              <h3 [id]="'shelf-' + shelf.type">{{ ('discover.shelf.' + shelf.type) | translate }}</h3>
-              <div class="shelf-cards" (scroll.passive)="onShelfScroll($event)">
+            <section class="shelf" [attr.aria-labelledby]="!browsingSection() && shelf.type !== 'all' ? 'shelf-' + shelf.type : 'stays'">
+              @if (!browsingSection() && shelf.type !== 'all') {
+                <h3 [id]="'shelf-' + shelf.type">
+                  {{ settings.name('property',shelf.type) }}
+                  <a class="shelf-arrow" routerLink="/" [queryParams]="{ browse: '1', category: shelf.type }"
+                    (click)="scrollToSectionResults()" [attr.aria-label]="('discover.browseSection' | translate) + ' · ' + (settings.name('property',shelf.type))">
+                    <app-icon name="forward" />
+                  </a>
+                </h3>
+              }
+              <div class="shelf-cards">
           @for (listing of shelf.listings; track listing.id; let position = $index) {
             <article>
               <a class="card" [href]="stayUrl(listing.id)" (click)="openListing($event, listing)">
                 <div class="photo">
                   <img [src]="cardPhoto(listing.imageUrl)" alt="" (error)="imageFailed($event)" [attr.loading]="firstShelf && position < 2 ? 'eager' : 'lazy'" [attr.fetchpriority]="firstShelf && position === 0 ? 'high' : null" decoding="async">
-                  <span>{{ ('category.' + listing.category) | translate }}</span>
+                  <span>{{ settings.name('property',listing.category) }}</span>
                 </div>
                 <div class="card-label">
                   <h4>{{ listing.name }}</h4>
                   @if (listing.ownerVerified) { <span class="verified">{{ 'listing.verified' | translate }}</span> }
                   <p class="card-location">{{ listing.location }}<span> · {{ 'discover.guests' | translate:{ count: listing.guests } }}</span></p>
                   <div class="card-price-rating">
-                    <p class="card-price"><strong>{{ listing.nightlyRate | currency:'EGP':'symbol':'1.0-0':locale() }}</strong><span>/ {{ 'discover.night' | translate }}</span></p>
+                    @let p = priceOf(listing);
+                    <p class="card-price"><strong>{{ p.amount | currency:'EGP':'symbol':'1.0-0':locale() }}</strong><span>/ {{ p.unit }}</span></p>
                     @if (listing.rating != null) {
                       <p class="card-rating">
                         <app-icon name="star" class="filled" /> <strong>{{ listing.rating | number:'1.1-2' }}</strong><span class="rating-count">({{ listing.reviewCount }})</span>
@@ -115,6 +131,17 @@
               <a class="permalink" [routerLink]="['/stay', listing.id]">{{ 'detail.open' | translate }}</a>
             </article>
           }
+                @if (!browsingSection() && shelf.type !== 'all' && shelf.listings.length >= 3) {
+                  <a #sectionCard class="section-card" routerLink="/" [queryParams]="{ browse: '1', category: shelf.type }"
+                    (click)="scrollToSectionResults()" [attr.aria-label]="('discover.browseSection' | translate) + ' · ' + (settings.name('property',shelf.type))">
+                    <span class="section-photos" aria-hidden="true">
+                      @for (photo of sectionPhotos(shelf.listings); track photo) {
+                        <img [src]="cardPhoto(photo)" alt="" loading="lazy" decoding="async" (error)="imageFailed($event)">
+                      }
+                    </span>
+                    <strong>{{ 'discover.browseSection' | translate }}</strong>
+                  </a>
+                }
               </div>
             </section>
           } @empty {
@@ -124,6 +151,11 @@
       }
     }
     @if (loadingMore()) { <app-skeleton variant="cards" [count]="3" [label]="'state.loading' | translate" /> }
+    @if (!loadingMore() && status() === 'ready' && page() < totalPages()) {
+      <button class="results-more" type="button" (click)="loadNextPage()">
+        {{ 'discover.moreResults' | translate }} <app-icon name="expand" />
+      </button>
+    }
   </section>
   }
 </main>
@@ -131,3 +163,5 @@
 @if (selected(); as listing) {
   <app-listing-sheet [listing]="listing" (dismissed)="selected.set(null)" />
 }
+
+

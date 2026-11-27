@@ -8,8 +8,14 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 interface HostBooking {
-  id: string; listingName: string; checkIn: string; checkOut: string;
+  id: string; listingId: string; listingName: string; checkIn: string; checkOut: string;
   guests: number; status: string; checkedInAt: string | null; passRevoked: boolean; canRevoke: boolean;
+  acceptedByOwner: boolean; canAccept: boolean;
+}
+
+interface HostListingSummary {
+  id: string;
+  imageUrl?: string;
 }
 
 @Component({
@@ -32,8 +38,12 @@ export class HostBookings {
   protected readonly statusFilter = signal('');
   protected readonly statuses = ['Held', 'Confirmed', 'Completed', 'Cancelled', 'Expired', 'Corporate'];
   protected readonly reference = signal('');
+  protected readonly focusedBooking = signal('');
+  protected readonly accepting = signal(false);
+  protected readonly acceptError = signal(false);
   protected readonly ranges = ['upcoming', 'past', 'all'];
   protected readonly rows = signal<HostBooking[]>([]);
+  protected readonly listingImages = signal<Record<string, string>>({});
   protected readonly offset = signal(0);
   protected readonly more = signal(false);
   protected readonly loading = signal(true);
@@ -43,11 +53,26 @@ export class HostBookings {
   protected readonly revokeError = signal(false);
 
   constructor() {
-    afterNextRender(() => this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(query => {
-      this.listing.set(query.get('listingId') ?? '');
-      this.accountId.set(query.get('accountId') ?? '');
-      this.load(0);
-    }));
+    afterNextRender(() => {
+      if (!this.admin) {
+        this.http.get<HostListingSummary[]>('/api/v1/host/listings')
+          .pipe(takeUntilDestroyed(this.destroy))
+          .subscribe({
+            next: listings => {
+              const map: Record<string, string> = {};
+              for (const item of listings) if (item.imageUrl) map[item.id] = item.imageUrl;
+              this.listingImages.set(map);
+            },
+            error: () => {},
+          });
+      }
+      this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(query => {
+        this.listing.set(query.get('listingId') ?? '');
+        this.accountId.set(query.get('accountId') ?? '');
+        this.focusedBooking.set(this.admin ? '' : query.get('bookingId') ?? '');
+        this.load(0);
+      });
+    });
   }
 
   protected filter(range: string): void {
@@ -68,6 +93,7 @@ export class HostBookings {
     this.selection.set(null);
     this.offset.set(offset);
     const params: Record<string, string | number> = { offset, range: this.range(), language: this.i18n.language(), listingId: this.listing() };
+    if (this.focusedBooking()) params['bookingId'] = this.focusedBooking();
     if (this.admin && this.accountId()) params['accountId'] = this.accountId();
     if (this.admin && this.statusFilter()) params['status'] = this.statusFilter();
     const query = this.reference();
@@ -80,6 +106,20 @@ export class HostBookings {
       },
       error: () => { this.failed.set(true); this.loading.set(false); },
     });
+  }
+
+  protected accept(id: string): void {
+    if (this.admin || this.accepting()) return;
+    this.accepting.set(true);
+    this.acceptError.set(false);
+    this.http.post<void>(`/api/v1/host/bookings/${encodeURIComponent(id)}/accept`, {})
+      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: () => {
+          this.rows.update(rows => rows.map(row => row.id === id ? { ...row, canAccept: false, acceptedByOwner: true } : row));
+          this.accepting.set(false);
+        },
+        error: () => { this.accepting.set(false); this.acceptError.set(true); },
+      });
   }
 
   protected revoke(id: string): void {

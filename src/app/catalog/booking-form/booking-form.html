@@ -13,10 +13,26 @@
   <form (submit)="book($event, priceDialog)" (input)="clearQuote()">
     <fieldset [disabled]="saving()">
       <legend>{{ 'booking.requestStay' | translate }}</legend>
+      @if (listing().weeklyRate || listing().monthlyRate || listing().yearlyRate) {
+        <div class="period-pills" role="group" [attr.aria-label]="i18n.language() === 'ar' ? 'نظام الحجز' : 'Booking plan'">
+          <button type="button" [class.active]="selectedPeriod() === 'Night'" (click)="selectPeriod('Night', arrival, departure)">{{ i18n.language() === 'ar' ? 'بالليلة' : 'Nightly' }}</button>
+          @if (listing().weeklyRate) {
+            <button type="button" [class.active]="selectedPeriod() === 'Week'" (click)="selectPeriod('Week', arrival, departure)">{{ i18n.language() === 'ar' ? 'أسبوعي' : 'Weekly' }}</button>
+          }
+          @if (listing().monthlyRate) {
+            <button type="button" [class.active]="selectedPeriod() === 'Month'" (click)="selectPeriod('Month', arrival, departure)">{{ i18n.language() === 'ar' ? 'شهري' : 'Monthly' }}</button>
+          }
+          @if (listing().yearlyRate) {
+            <button type="button" [class.active]="selectedPeriod() === 'Year'" (click)="selectPeriod('Year', arrival, departure)">{{ i18n.language() === 'ar' ? 'سنوي' : 'Yearly' }}</button>
+          }
+        </div>
+      }
       <div class="dates">
         <app-date-picker #arrival name="checkIn" [label]="'booking.checkIn' | translate" [min]="today"
-          required (valueChange)="clearQuote()" />
-        <app-date-picker name="checkOut" [label]="'booking.checkOut' | translate" [min]="nextDay(arrival.value() || today)"
+          [unavailable]="unavailableDates()" [showAvailability]="true"
+          required (valueChange)="onArrivalChange(arrival, departure)" />
+        <app-date-picker #departure name="checkOut" [label]="'booking.checkOut' | translate" [min]="nextDay(arrival.value() || today)"
+          [unavailable]="unavailableDates()" [allowUnavailable]="true" [showAvailability]="true"
           required (valueChange)="clearQuote()" />
       </div>
       <label>{{ 'booking.guests' | translate }} <input type="number" name="guests" min="1" [max]="listing().guests" value="1" required></label>
@@ -33,7 +49,17 @@
   @if (quote(); as price) {
     <div class="price-lines">
       <p><span>{{ 'booking.subtotal' | translate }}</span><bdi>{{ price.subtotal | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
-      <p><span>{{ 'booking.serviceFee' | translate }}</span><bdi>{{ price.serviceFee | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
+      @if (price.nights.length > 1) {
+        <details class="nights-breakdown">
+          <summary>{{ i18n.language()==='ar' ? 'تفاصيل أسعار الليالي (' + price.nights.length + ')' : 'Nightly breakdown (' + price.nights.length + ')' }}</summary>
+          @for (n of price.nights; track n.date) {
+            <p class="night-line"><span><bdi>{{ n.date }}</bdi></span><bdi>{{ n.rate | currency:'EGP':symbol:'1.0-0':locale }}</bdi></p>
+          }
+        </details>
+      }
+      @if (price.serviceFee > 0) {
+        <p><span>{{ 'booking.serviceFee' | translate }}</span><bdi>{{ price.serviceFee | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
+      }
       @if (price.discount > 0) {
         <p><span>{{ 'booking.discount' | translate }}</span><bdi>−{{ price.discount | currency:'EGP':symbol:'1.2-2':locale }}</bdi></p>
       }
@@ -45,9 +71,11 @@
       } @else {
         <button class="sign-in-trigger" type="button" [disabled]="saving()" (click)="reserve(priceDialog)">{{ 'booking.submit' | translate }}</button>
         @if (negotiable()) {
-          <form (submit)="createOffer($event, proposed.value)">
-            <label>{{ 'offers.amount' | translate }} <input #proposed type="number" min="1" max="30000000" step="0.01" required></label>
-            <button type="submit" [disabled]="saving()">{{ 'offers.create' | translate }}</button>
+          <form class="offer-box" (submit)="createOffer($event, proposed.value)">
+            <label>{{ 'offers.amount' | translate }}
+              <input #proposed type="number" min="1" max="30000000" step="0.01" required>
+            </label>
+            <button type="submit" class="offer-submit-btn" [disabled]="saving()">{{ 'offers.create' | translate }}</button>
           </form>
         }
       }

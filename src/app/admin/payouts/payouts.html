@@ -1,28 +1,113 @@
-<main class="operations finance-queue">
-  @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
-  <h1>{{ 'payout.queue' | translate }}</h1>
-  @if (status()) { <p role="status">{{ status() | translate }}</p> }
-  @if (busy()) { <app-skeleton variant="table" [label]="'state.loading' | translate" /> }
-  @for (item of rows(); track item.id) {
-    <article>
-      <p>{{ 'payout.host' | translate }} <a [routerLink]="['/admin/users']" [queryParams]="{search:item.hostId}"><bdi>{{ item.hostId }}</bdi></a></p>
-      <p>{{ 'payout.amount' | translate }} {{ item.amount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</p>
-      <p>{{ ('payout.state.' + item.state) | translate }}</p>
-      @if (item.state === 'Pending') {
-        <button type="button" [disabled]="busy()" (click)="claim(item.id)">{{ 'refund.claim' | translate }}</button>
-      } @else if (item.assignedToCaller) {
-        <p>{{ 'payout.instructions' | translate }}</p>
-        <form (submit)="record($event, item)">
-          <label>{{ 'payout.reference' | translate }} <input name="reference" maxlength="80" dir="ltr" required></label>
-          <label>{{ 'payout.actualAmount' | translate }} <input name="amount" type="number" min="0.01" step="0.01" required></label>
-          <button type="submit" [disabled]="busy()">{{ 'payout.record' | translate }}</button>
-        </form>
-      }
-    </article>
-  } @empty {
-    @if (!busy()) { <p>{{ 'payout.empty' | translate }}</p> }
+<main class="operations finance-queue" [attr.dir]="i18n.direction()">
+  @let locale = ar() ? 'ar-EG' : 'en-EG';
+  <a class="pq-back" routerLink="/admin">{{ 'admin.title' | translate }}</a>
+  <header class="pq-header">
+    <div>
+      <h1>{{ 'payout.queue' | translate }}</h1>
+      <p>{{ ar() ? 'راجع طلبات سحب أرباح المضيفين ووافق عليها بعد التحويل أو ارفضها مع كتابة ملاحظة للمضيف.' : 'Review host withdrawal requests and approve or reject with a note.' }}</p>
+    </div>
+    <button type="button" class="secondary" [disabled]="busy()" (click)="load(offset())">{{ ar() ? 'تحديث' : 'Refresh' }}</button>
+  </header>
+
+  <nav class="pq-tabs">
+    <button type="button" [class.active]="tab() === 'open'" (click)="tab.set('open')">
+      {{ ar() ? 'بانتظار المراجعة' : 'Awaiting review' }}
+      <span class="pq-badge">{{ openCount() }}</span>
+    </button>
+    <button type="button" [class.active]="tab() === 'closed'" (click)="tab.set('closed')">
+      {{ ar() ? 'تمت المراجعة' : 'Reviewed' }}
+    </button>
+    <button type="button" [class.active]="tab() === 'all'" (click)="tab.set('all')">
+      {{ ar() ? 'الكل' : 'All' }}
+    </button>
+  </nav>
+
+  @if (status()) { <p class="pq-banner ok" role="status">{{ status() | translate }}</p> }
+  @if (errorMsg()) { <p class="pq-banner err" role="alert">{{ errorMsg() }}</p> }
+
+  @if (busy() && !rows().length) {
+    <app-skeleton variant="table" [label]="'state.loading' | translate" />
   }
-  <button type="button" [disabled]="busy()" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
-  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
-  @if (rows().length === 50) { <button type="button" [disabled]="busy()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
+
+  <div class="pq-list">
+    @for (item of filteredRows(); track item.id) {
+      <article class="pq-card">
+        <div class="pq-card-top">
+          <div>
+            <strong class="pq-amount">{{ item.amount | currency:'EGP':i18n.text('currency.symbol'):'1.2-2':locale }}</strong>
+            <div class="pq-host-line">
+              <span>{{ ar() ? 'المضيف:' : 'Host:' }}</span>
+              <a [routerLink]="['/admin/users']" [queryParams]="{search: item.hostId}">
+                {{ item.hostName || item.hostId }}
+              </a>
+            </div>
+            <small class="pq-date"><bdi>{{ formatDate(item.requestedAt) }}</bdi> · #{{ item.id.slice(0, 8).toUpperCase() }}</small>
+          </div>
+          <span class="pq-state-pill" [attr.data-state]="item.state">
+            {{ ('payout.state.' + item.state) | translate }}
+          </span>
+        </div>
+
+        <div class="pq-dest-box">
+          <div>
+            <small>{{ ar() ? 'طريقة السحب وحساب التحويل' : 'Withdrawal method & destination' }}</small>
+            <strong>{{ methodLabel(item.payoutMethod) }}@if (item.payoutDestination) { : <bdi>{{ item.payoutDestination }}</bdi> }</strong>
+          </div>
+          @if (item.payoutDestination) {
+            <button type="button" class="secondary pq-copy-btn" (click)="copyDest(item.id, item.payoutDestination)">
+              {{ copiedId() === item.id ? (ar() ? '✓ تم النسخ' : '✓ Copied') : (ar() ? 'نسخ البيانات' : 'Copy') }}
+            </button>
+          }
+        </div>
+
+        @if (item.state === 'Pending' || item.state === 'Processing') {
+          <div class="pq-review-panel">
+            <div class="pq-inputs">
+              <label>
+                <span>{{ ar() ? 'ملاحظة للمضيف (إلزامية عند الرفض، واختيارية عند القبول)' : 'Note to host (required if rejecting)' }}</span>
+                <textarea rows="2" maxlength="500" [(ngModel)]="notes[item.id]" [placeholder]="ar() ? 'مثال: تم التحويل عبر إنستاباي / أو سبب الرفض مثل عدم تطابق رقم المحفظة...' : 'Write transfer note or rejection reason...'"></textarea>
+              </label>
+              <label>
+                <span>{{ ar() ? 'رقم مرجع التحويل (اختياري)' : 'Transfer reference (optional)' }}</span>
+                <input type="text" dir="ltr" maxlength="80" [(ngModel)]="refs[item.id]" [placeholder]="ar() ? 'مثال: INSTA-983412' : 'e.g. INSTA-983412'">
+              </label>
+            </div>
+            <div class="pq-actions">
+              <button type="button" class="pq-approve-btn" [disabled]="busy()" (click)="decide(item, true)">
+                {{ ar() ? '✓ موافقة وتأكيد الصرف' : '✓ Approve & mark paid' }}
+              </button>
+              <button type="button" class="pq-reject-btn" [disabled]="busy()" (click)="decide(item, false)">
+                {{ ar() ? '✕ رفض الطلب' : '✕ Reject request' }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="pq-reviewed-summary">
+            @if (item.providerReference) {
+              <span>{{ ar() ? 'مرجع العملية:' : 'Reference:' }} <code dir="ltr">{{ item.providerReference }}</code></span>
+            }
+            @if (item.reviewedAt) {
+              <span>{{ ar() ? 'تاريخ المراجعة:' : 'Reviewed:' }} <bdi>{{ formatDate(item.reviewedAt) }}</bdi></span>
+            }
+            @if (item.adminNote) {
+              <p class="pq-saved-note" [class.rejected]="item.state === 'Rejected'">
+                <strong>{{ ar() ? 'ملاحظة الإدارة:' : 'Note:' }}</strong> {{ item.adminNote }}
+              </p>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (!busy()) {
+        <p class="pq-empty">{{ 'payout.empty' | translate }}</p>
+      }
+    }
+  </div>
+
+  @if (offset() > 0 || rows().length === 50) {
+    <div class="pq-pager">
+      @if (offset() > 0) { <button type="button" class="secondary" [disabled]="busy()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
+      @if (rows().length === 50) { <button type="button" class="secondary" [disabled]="busy()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
+    </div>
+  }
 </main>

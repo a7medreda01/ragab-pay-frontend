@@ -1,59 +1,354 @@
-<main [class.operations]="admin" [class.admin-listings]="admin">
-  <h1>{{ (admin ? 'host.reviewTitle' : 'host.title') | translate }}</h1>
-  <a [routerLink]="admin ? '/admin' : '/'">{{ (admin ? 'admin.title' : 'nav.discover') | translate }}</a>
-  @if (!admin) { <a routerLink="/support">{{ 'support.title' | translate }}</a> }
-  @if (!admin) { <a routerLink="/offers">{{ 'offers.title' | translate }}</a> }
-  @if (!admin) { <a routerLink="/host/check-in">{{ 'access.scan' | translate }}</a> }
-  @if (!admin) { <a routerLink="/host/earnings">{{ 'earnings.title' | translate }}</a> }
-  @if (!admin) { <a routerLink="/host/bookings">{{ 'hostBookings.title' | translate }}</a> }
-  @if (!admin) { <a routerLink="/host/experiences">{{ 'experience.host' | translate }}</a> }
-  @if (error()) { <p role="alert">{{ error() | translate }}</p> }
+<main [class.operations]="admin" [class.admin-listings]="admin" class="host-manage-page">
+  <div class="host-top-bar">
+    @if (!admin) {
+      <a class="back-pill" [routerLink]="editor || detail ? '/host/listings' : '/host'">
+        <app-icon name="back" />
+        {{ (editor || detail ? 'owner.listings' : 'owner.dashboard') | translate }}
+      </a>
+    }
+    @if (!admin && !creating() && !editor && !detail) {
+      <a class="primary-action" routerLink="/host/listings/new">
+        <app-icon name="home" />
+        {{ 'host.add' | translate }}
+      </a>
+    }
+  </div>
+
+  @if (!detail && !editor) {
+    <h1>{{ (admin ? 'host.reviewTitle' : 'owner.listings') | translate }}</h1>
+  }
+
+  @if (error() && (!creating() || error() !== 'host.loadError')) { <p class="problem-banner" role="alert">{{ error() | translate }}</p> }
+
   @if (!ready()) {
     <app-skeleton variant="cards" [label]="'state.loading' | translate" />
   } @else {
     @if (!admin && creating()) {
-      <app-listing-wizard [busy]="busy()" (saved)="create($event)" (cancelled)="creating.set(false)" />
-    } @else if (!admin && !editing()) {
-      <button type="button" (click)="creating.set(true)">{{ 'host.add' | translate }}</button>
+      <app-listing-wizard [busy]="busy()" (saved)="create($event)" (cancelled)="exitEditor()" />
     }
+
     @if (!admin && editing(); as item) {
-      <form (submit)="save($event)">
-        <h2>{{ (item ? 'host.edit' : 'host.add') | translate }}</h2>
-        <label>{{ 'host.name' | translate }} <input name="name" [value]="item?.name ?? ''" minlength="5" maxlength="160" required></label>
-        <label>{{ 'host.location' | translate }} <input name="location" [value]="item?.location ?? ''" minlength="2" maxlength="100" required></label>
-        <label>{{ 'host.category' | translate }} <select name="category" [value]="item?.category ?? 'apartment'" required><option value="apartment">{{ 'category.apartment' | translate }}</option><option value="chalet">{{ 'category.chalet' | translate }}</option><option value="villa">{{ 'category.villa' | translate }}</option><option value="corporate">{{ 'category.corporate' | translate }}</option></select></label>
-        <label>{{ 'host.rate' | translate }} <input name="nightlyRate" type="number" [value]="item?.nightlyRate ?? ''" min="1" max="1000000" required></label>
-        <label>{{ 'host.guests' | translate }} <input name="guests" type="number" [value]="item?.guests ?? ''" min="1" max="100" required></label>
-        <label>{{ 'host.description' | translate }} <textarea name="description" [value]="item?.description ?? ''" minlength="20" maxlength="2000" rows="4" required></textarea></label>
-        <button [disabled]="busy()">{{ (item ? 'host.save' : 'host.submit') | translate }}</button>
-        @if (item) { <button type="button" (click)="editing.set(null)">{{ 'host.cancel' | translate }}</button> }
-      </form>
-    }
-    <div class="rows">
-      @for (row of rows(); track row.id) {
-        <article>
-          @if (admin && row.imageUrl) { <img class="admin-stay-image" [src]="row.imageUrl" alt="" loading="lazy" decoding="async"> }
-          <h2>@if (admin && row.status === 'Published') { <a [routerLink]="['/stay', row.id]">{{ row.name }}</a> } @else { {{ row.name }} }</h2>
-          <p>{{ row.location }} · {{ (labels[row.status] ?? row.status) | translate }}</p>
-          @if (admin) {
-            <p>{{ row.description }}</p>
-            <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a>
-            @if (row.status === 'Published' || row.status === 'Pending') {
-              <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}</button>
-            }
-          } @else {
-            <app-listing-calendar [listingId]="row.id" />
-            <a routerLink="/host/bookings" [queryParams]="{listingId: row.id}">{{ 'hostBookings.title' | translate }}</a>
-            <app-offer-setting [listingId]="row.id" />
-            <app-map-point [listingId]="row.id" />
-            @if (row.status === 'Draft' || row.status === 'Paused') {
-              <label>{{ 'host.image' | translate }} <input type="file" accept="image/jpeg,image/png,image/webp" (change)="uploadImage(row, $event)"></label>
-              <button type="button" [disabled]="busy() || creating()" (click)="editing.set(row)">{{ 'host.editAction' | translate }}</button>
-            }
-            <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Pending' ? 'host.withdraw' : row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}</button>
+      <div class="edit-header">
+        <div>
+          <small>{{ i18n.language() === 'ar' ? 'تعديل الوحدة' : 'Edit listing' }}</small>
+          <h1>{{ item.name }}</h1>
+        </div>
+        <a class="secondary-action" [routerLink]="['/host/listings', item.id]">{{ i18n.language() === 'ar' ? 'عرض تفاصيل الوحدة' : 'View listing' }}</a>
+      </div>
+
+      <form #editorForm (submit)="save($event)">
+        <nav class="edit-steps">
+          @for (label of stepLabels; track $index) {
+            <button type="button" [attr.aria-current]="editorStep()===$index?'step':null" [disabled]="busy()" (click)="moveEditor($index, editorForm)">
+              <span>{{ $index + 1 }}.</span> {{ label[i18n.language()==='ar'?0:1] }}
+            </button>
           }
-        </article>
-      } @empty { <p>{{ 'host.empty' | translate }}</p> }
-    </div>
+        </nav>
+
+        <section class="editor-fields" [hidden]="editorStep()!==0">
+          <div class="editor-section">
+            <h3>{{ i18n.language() === 'ar' ? 'الاسم والوصف (بالعربية والإنجليزية)' : 'Name & Description (AR / EN)' }}</h3>
+            <div class="editor-grid-2">
+              <label>{{ 'host.nameAr' | translate }} <input name="name" [value]="item?.name ?? ''" minlength="5" maxlength="160" required></label>
+              <label>{{ 'host.nameEn' | translate }} <input name="nameEn" [value]="item.nameEn ?? ''" minlength="5" maxlength="160" required dir="ltr"></label>
+            </div>
+            <div class="editor-grid-2">
+              <label>{{ 'host.descriptionAr' | translate }} <textarea name="description" [value]="item?.description ?? ''" minlength="20" maxlength="2000" rows="4" required></textarea></label>
+              <label>{{ 'host.descriptionEn' | translate }} <textarea name="descriptionEn" [value]="item.descriptionEn ?? ''" minlength="20" maxlength="2000" rows="4" required dir="ltr"></textarea></label>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <h3>{{ i18n.language() === 'ar' ? 'الموقع والعنوان' : 'Location & Address' }}</h3>
+            <div class="editor-grid-2">
+              <label>{{ 'host.location' | translate }}
+                <select name="regionSlug" required>
+                  @for (c of settings.list('city'); track c.slug) {
+                    <option [value]="c.slug" [selected]="item.regionSlug===c.slug">{{ settings.label(c) }}</option>
+                  }
+                </select>
+              </label>
+              <label>{{ i18n.language()==='ar'?'العنوان التفصيلي':'Address' }} <input name="address" [value]="item.address ?? ''" maxlength="240"></label>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <h3>{{ i18n.language() === 'ar' ? 'التصنيف، السعر، والسعة' : 'Category, Pricing & Capacity' }}</h3>
+            <div class="editor-grid-3">
+              <label>{{ 'host.category' | translate }}
+                <select name="category">
+                  @for (c of settings.list('property'); track c.slug) {
+                    <option [value]="c.slug" [selected]="item.category===c.slug">{{ settings.label(c) }}</option>
+                  }
+                </select>
+              </label>
+              <label>{{ i18n.language()==='ar'?'الخصوصية':'Privacy' }}
+                <select name="privacyType">
+                  <option value="" [selected]="!item.privacyType">{{ i18n.language()==='ar'?'غير محدد':'Unspecified' }}</option>
+                  @for (o of privacyLabels; track o[0]) {
+                    <option [value]="o[0]" [selected]="item.privacyType===o[0]">{{ o[i18n.language()==='ar'?1:2] }}</option>
+                  }
+                </select>
+              </label>
+              <label>{{ 'host.rate' | translate }} <input name="nightlyRate" type="number" [value]="item?.nightlyRate ?? ''" min="1" max="1000000" required></label>
+              <label>{{ i18n.language()==='ar' ? 'سعر نهاية الأسبوع (الجمعة والسبت)' : 'Weekend rate (Fri & Sat)' }} <input name="weekendNightlyRate" type="number" [value]="item?.weekendNightlyRate ?? ''" min="1" max="1000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'سعر الأسبوع (اختياري)' : 'Weekly rate (optional)' }} <input name="weeklyRate" type="number" [value]="item?.weeklyRate ?? ''" min="1" max="10000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'سعر الشهر (اختياري)' : 'Monthly rate (optional)' }} <input name="monthlyRate" type="number" [value]="item?.monthlyRate ?? ''" min="1" max="50000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'سعر السنة (اختياري)' : 'Yearly rate (optional)' }} <input name="yearlyRate" type="number" [value]="item?.yearlyRate ?? ''" min="1" max="500000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'السعر الأساسي الظاهر على الوحدة' : 'Primary displayed price' }}
+                <select name="defaultPricePeriod" [value]="item?.defaultPricePeriod ?? 'Night'">
+                  <option value="Night">{{ i18n.language()==='ar' ? 'الليلة (الأساسي)' : 'Night (Default)' }}</option>
+                  <option value="Week">{{ i18n.language()==='ar' ? 'الأسبوع' : 'Week' }}</option>
+                  <option value="Month">{{ i18n.language()==='ar' ? 'الشهر' : 'Month' }}</option>
+                  <option value="Year">{{ i18n.language()==='ar' ? 'السنة' : 'Year' }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="editor-grid-4">
+              <label>{{ 'host.guests' | translate }} <input name="guests" type="number" [value]="item?.guests ?? ''" min="1" max="100" required></label>
+              @for (c of capacityFields; track c.key) {
+                <label>{{ c.label[i18n.language()==='ar'?0:1] }} <input [name]="c.key" type="number" min="0" max="100" [value]="item[c.key] ?? ''"></label>
+              }
+            </div>
+          </div>
+
+          <fieldset class="editor-section">
+            <legend>{{ 'listing.amenities' | translate }}</legend>
+            <input type="search" class="amenity-search" [placeholder]="i18n.language() === 'ar' ? 'ابحث عن ميزة...' : 'Search amenities...'" [value]="query" (input)="query=$any($event.target).value">
+            @for (g of settings.list('group'); track g.slug) {
+              <h4>{{ settings.label(g) }}</h4>
+              <div class="feature-grid">
+                @for (a of settings.list('amenity'); track a.slug) {
+                  @if (a.groupSlug===g.slug && settings.label(a).toLowerCase().includes(query.trim().toLowerCase())) {
+                    <button type="button" [attr.aria-pressed]="selected.has(a.slug)" (click)="selected.has(a.slug)?selected.delete(a.slug):selected.add(a.slug)">
+                      <app-icon [name]="a.icon"/>
+                      <span>{{ settings.label(a) }}</span>
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </fieldset>
+        </section>
+
+        @if (editorStep()===1) {
+          <section class="editor-section">
+            <div class="photos-head">
+              <div>
+                <h2>{{ i18n.language()==='ar'?'صور الإقامة':'Listing photos' }}</h2>
+                <p class="muted-hint">{{ i18n.language()==='ar' ? 'أول صورة هي صورة الغلاف الرئيسية للوحدة. يمكنك رفع عدة صور معاً (بحد أقصى 32 صورة).' : 'The first photo is the cover image. You can upload multiple images at once (up to 32).' }}</p>
+              </div>
+              <span class="count-pill">{{ photos.length }} / 32</span>
+            </div>
+            <label class="upload-tile" [class.is-busy]="busy()">
+              <app-icon name="attachment"/>
+              <strong>{{ busy() ? (i18n.language()==='ar' ? 'جارٍ رفع الصور...' : 'Uploading...') : (i18n.language()==='ar'?'اضغط لاختيار صور من جهازك':'Click to choose photos') }}</strong>
+              <small>{{ i18n.language()==='ar' ? 'JPEG, PNG أو WebP · بحد أقصى 5 ميجابايت للصورة' : 'JPEG, PNG or WebP · Max 5 MB each' }}</small>
+              <input class="visually-hidden" #picker type="file" accept="image/*" multiple [disabled]="busy()" (change)="uploadImages(item,picker)">
+            </label>
+            <div class="photo-grid">
+              @for (url of photos; track url) {
+                <article>
+                  <img [src]="url" alt="">
+                  @if ($first) {
+                    <strong class="cover-badge">{{ i18n.language()==='ar'?'صورة الغلاف':'Cover photo' }}</strong>
+                  } @else {
+                    <button type="button" [disabled]="busy()" (click)="photos.splice($index,1);photos.unshift(url)">{{ i18n.language()==='ar'?'تعيين كغلاف':'Set as cover' }}</button>
+                  }
+                  <button type="button" class="danger-btn" [disabled]="busy()" (click)="photos.splice($index,1)"><app-icon name="close"/>{{ i18n.language()==='ar'?'إزالة':'Remove' }}</button>
+                </article>
+              } @empty {
+                <p class="muted-hint">{{ i18n.language()==='ar' ? 'لم يتم رفع صور بعد.' : 'No photos uploaded yet.' }}</p>
+              }
+            </div>
+          </section>
+        }
+
+        <div class="wizard-actions form-footer-bar">
+          @if (editorStep()<3) { <button type="button" (click)="moveEditor(editorStep()+1, editorForm)">{{ 'wizard.next'|translate }}</button> }
+          <button type="submit" class="save-primary" [disabled]="busy()">{{ 'host.save'|translate }}</button>
+          <a class="cancel-link" [routerLink]="['/host/listings', item.id]">{{ 'host.cancel'|translate }}</a>
+        </div>
+      </form>
+      @if (editorStep()===2) {
+        <div class="editor-section map-step-box">
+          <app-map-point [listingId]="item.id" [preferredRegion]="item.regionSlug ?? ''" [expanded]="true" />
+        </div>
+      }
+      @if (editorStep()===3) {
+        <div class="editor-section map-step-box">
+          <form (submit)="saveFlexiblePricing($event, item)" style="margin-block-end: 1rem;">
+            <div class="section-grid">
+              <label>{{ i18n.language()==='ar' ? 'سعر الأسبوع (اختياري)' : 'Weekly rate (optional)' }} <input name="weeklyRate" type="number" [value]="item.weeklyRate ?? ''" min="1" max="10000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'سعر الشهر (اختياري)' : 'Monthly rate (optional)' }} <input name="monthlyRate" type="number" [value]="item.monthlyRate ?? ''" min="1" max="50000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'سعر السنة (اختياري)' : 'Yearly rate (optional)' }} <input name="yearlyRate" type="number" [value]="item.yearlyRate ?? ''" min="1" max="500000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+              <label>{{ i18n.language()==='ar' ? 'السعر الأساسي الظاهر على الوحدة' : 'Primary displayed price' }}
+                <select name="defaultPricePeriod" [value]="item.defaultPricePeriod ?? 'Night'">
+                  <option value="Night">{{ i18n.language()==='ar' ? 'الليلة (الأساسي)' : 'Night (Default)' }}</option>
+                  <option value="Week">{{ i18n.language()==='ar' ? 'الأسبوع' : 'Week' }}</option>
+                  <option value="Month">{{ i18n.language()==='ar' ? 'الشهر' : 'Month' }}</option>
+                  <option value="Year">{{ i18n.language()==='ar' ? 'السنة' : 'Year' }}</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="save-primary" [disabled]="busy()" style="margin-top: .75rem;">{{ 'host.save'|translate }}</button>
+          </form>
+          <app-listing-calendar [listingId]="item.id" [baseRate]="item.nightlyRate" [weekendRate]="item.weekendNightlyRate ?? null" />
+        </div>
+      }
+    }
+
+    @if (!editor) {
+      @if (!admin && !detail && rows().length) {
+        <div class="status-filter-bar">
+          @for (st of ['', 'Published', 'Pending', 'Paused', 'Draft']; track st) {
+            <button type="button" [attr.aria-pressed]="statusFilter()===st" (click)="statusFilter.set(st)">
+              {{ st ? (('status.' + st) | translate) : (i18n.language()==='ar' ? 'الكل' : 'All') }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (detail && !admin && rows()[0]; as row) {
+        <section class="host-detail-shell">
+          <header class="host-detail-hero">
+            @if (row.imageUrl) { <img class="hero-thumb" [src]="row.imageUrl" alt=""> }
+            <div class="hero-info">
+              <div class="hero-title-row">
+                <h1>{{ row.name }}</h1>
+                <span class="status-badge" [attr.data-status]="row.status">{{ (labels[row.status] ?? row.status) | translate }}</span>
+              </div>
+              <p class="hero-sub">{{ cityLabel(row) }} @if (row.address) { · {{ row.address }} }</p>
+              <div class="hero-kpis">
+                <span><strong>{{ row.nightlyRate | currency:'EGP':('currency.symbol' | translate):'1.0-0' }}</strong> / {{ i18n.language()==='ar' ? 'ليلة' : 'night' }}</span>
+                <span><strong>{{ row.guests }}</strong> {{ 'host.guests' | translate }}</span>
+                @if (row.bedrooms != null) { <span><strong>{{ row.bedrooms }}</strong> {{ i18n.language()==='ar' ? 'غرف' : 'bedrooms' }}</span> }
+                @if (row.beds != null) { <span><strong>{{ row.beds }}</strong> {{ i18n.language()==='ar' ? 'أسرّة' : 'beds' }}</span> }
+                @if (row.bathrooms != null) { <span><strong>{{ row.bathrooms }}</strong> {{ i18n.language()==='ar' ? 'حمامات' : 'baths' }}</span> }
+              </div>
+            </div>
+          </header>
+
+          <div class="host-action-bar lm-mobile-actions">
+            @if (row.status === 'Draft' || row.status === 'Paused' || row.status === 'Pending') {
+              <a class="primary-action" [routerLink]="['/host/listings', row.id, 'edit']">{{ 'host.editAction' | translate }}</a>
+            } @else if (row.status === 'Published') {
+              <button type="button" [disabled]="busy()" (click)="pauseAndEdit(row)">{{ i18n.language()==='ar' ? 'إيقاف مؤقت للتعديل' : 'Pause to edit' }}</button>
+              <a class="secondary-action" [routerLink]="['/stay', row.id]" target="_blank" rel="noopener">{{ i18n.language()==='ar' ? 'معاينة صفحة الضيف' : 'Guest view' }}</a>
+            }
+            <button type="button" [disabled]="busy()" (click)="moderate(row)">
+              {{ (row.status === 'Pending' ? 'host.withdraw' : row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}
+            </button>
+            <a class="secondary-action" routerLink="/host/bookings" [queryParams]="{listingId: row.id}">{{ 'hostBookings.title' | translate }}</a>
+            @if (row.status === 'Draft' || row.status === 'Paused') {
+              <button type="button" class="danger-btn" [disabled]="busy()" (click)="archive(row)">{{ i18n.language() === 'ar' ? 'حذف الوحدة' : 'Remove listing' }}</button>
+            }
+          </div>
+
+          <nav class="detail-tabs lm-mobile-tabs">
+            <button type="button" [attr.aria-pressed]="detailTab()==='overview'" (click)="detailTab.set('overview')">{{ i18n.language()==='ar' ? 'نظرة عامة والصور' : 'Overview & Photos' }}</button>
+            <button type="button" [attr.aria-pressed]="detailTab()==='calendar'" (click)="detailTab.set('calendar')">{{ 'calendar.title' | translate }}</button>
+            <button type="button" [attr.aria-pressed]="detailTab()==='location'" (click)="detailTab.set('location')">{{ 'map.point' | translate }}</button>
+            <button type="button" [attr.aria-pressed]="detailTab()==='offers'" (click)="detailTab.set('offers')">{{ 'offers.setting' | translate }}</button>
+          </nav>
+
+          @if (detailTab()==='overview') {
+            <article class="detail-panel">
+              <h3>{{ 'host.descriptionAr' | translate }}</h3>
+              <p>{{ row.description }}</p>
+              @if (row.descriptionEn) {
+                <h3>{{ 'host.descriptionEn' | translate }}</h3>
+                <p dir="ltr">{{ row.descriptionEn }}</p>
+              }
+              @if (row.galleryUrls?.length) {
+                <h3>{{ i18n.language()==='ar' ? 'معرض الصور' : 'Photo gallery' }}</h3>
+                <div class="photo-grid">
+                  @for (gUrl of row.galleryUrls; track gUrl) {
+                    <article><img [src]="gUrl" alt=""></article>
+                  }
+                </div>
+              }
+              @if (row.amenities?.length) {
+                <h3>{{ 'listing.amenities' | translate }}</h3>
+                <div class="amenity-chips">
+                  @for (a of row.amenities; track a) {
+                    <span>{{ settings.name('amenity', a) }}</span>
+                  }
+                </div>
+              }
+            </article>
+          }
+
+          @if (detailTab()==='calendar') {
+            <article class="detail-panel">
+              <form class="editor-section" (submit)="saveFlexiblePricing($event, row)" style="margin-block-end: 1rem;">
+                <div class="section-grid">
+                  <label>{{ i18n.language()==='ar' ? 'سعر الأسبوع (اختياري)' : 'Weekly rate (optional)' }} <input name="weeklyRate" type="number" [value]="row.weeklyRate ?? ''" min="1" max="10000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+                  <label>{{ i18n.language()==='ar' ? 'سعر الشهر (اختياري)' : 'Monthly rate (optional)' }} <input name="monthlyRate" type="number" [value]="row.monthlyRate ?? ''" min="1" max="50000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+                  <label>{{ i18n.language()==='ar' ? 'سعر السنة (اختياري)' : 'Yearly rate (optional)' }} <input name="yearlyRate" type="number" [value]="row.yearlyRate ?? ''" min="1" max="500000000" [placeholder]="i18n.language()==='ar' ? 'اختياري' : 'Optional'"></label>
+                  <label>{{ i18n.language()==='ar' ? 'السعر الأساسي الظاهر على الوحدة' : 'Primary displayed price' }}
+                    <select name="defaultPricePeriod" [value]="row.defaultPricePeriod ?? 'Night'">
+                      <option value="Night">{{ i18n.language()==='ar' ? 'الليلة (الأساسي)' : 'Night (Default)' }}</option>
+                      <option value="Week">{{ i18n.language()==='ar' ? 'الأسبوع' : 'Week' }}</option>
+                      <option value="Month">{{ i18n.language()==='ar' ? 'الشهر' : 'Month' }}</option>
+                      <option value="Year">{{ i18n.language()==='ar' ? 'السنة' : 'Year' }}</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="submit" class="save-primary" [disabled]="busy()" style="margin-top: .75rem;">{{ 'host.save'|translate }}</button>
+              </form>
+              <app-listing-calendar [listingId]="row.id" [baseRate]="row.nightlyRate" [weekendRate]="row.weekendNightlyRate ?? null" />
+            </article>
+          }
+
+          @if (detailTab()==='location') {
+            <article class="detail-panel">
+              <app-map-point [listingId]="row.id" [preferredRegion]="row.regionSlug ?? ''" [expanded]="true" />
+            </article>
+          }
+
+          @if (detailTab()==='offers') {
+            <article class="detail-panel">
+              <app-offer-setting [listingId]="row.id" [weeklyRate]="row.weeklyRate ?? null" [monthlyRate]="row.monthlyRate ?? null" [yearlyRate]="row.yearlyRate ?? null" />
+              <div class="offers-link-box">
+                <a class="secondary-action" routerLink="/offers">{{ 'offers.title' | translate }}</a>
+              </div>
+            </article>
+          }
+        </section>
+      } @else {
+        <div class="rows">
+          @for (row of filteredRows(); track row.id) {
+            <article [class.host-card]="!admin && !detail">
+              @if (row.imageUrl) { <img class="admin-stay-image" [src]="row.imageUrl" alt="" loading="lazy" decoding="async"> }
+              <h2>
+                @if (admin && row.status === 'Published') { <a [routerLink]="['/stay', row.id]">{{ row.name }}</a> }
+                @else if (!admin && !detail) { <a [routerLink]="['/host/listings',row.id]">{{ row.name }}</a> }
+                @else { {{ row.name }} }
+              </h2>
+              <p class="card-meta">{{ cityLabel(row) }} · <span class="status-badge" [attr.data-status]="row.status">{{ (labels[row.status] ?? row.status) | translate }}</span></p>
+              <p class="card-price"><strong>{{ row.nightlyRate | currency:'EGP':('currency.symbol' | translate):'1.0-0' }}</strong> · {{ row.guests }} {{ 'host.guests' | translate }}</p>
+              @if (admin) {
+                <p>{{ row.description }}</p>
+                <a routerLink="/admin/bookings" [queryParams]="{listingId:row.id}">{{ 'host.adminBookings' | translate }}</a>
+                @if (row.status === 'Published' || row.status === 'Pending') {
+                  <button type="button" [disabled]="busy()" (click)="moderate(row)">{{ (row.status === 'Published' ? 'host.pause' : 'host.publish') | translate }}</button>
+                }
+              } @else {
+                <div class="card-actions">
+                  <a class="secondary-action" [routerLink]="['/host/listings', row.id]">{{ i18n.language()==='ar' ? 'إدارة' : 'Manage' }}</a>
+                  @if (row.status === 'Draft' || row.status === 'Paused' || row.status === 'Pending') {
+                    <a class="primary-action" [routerLink]="['/host/listings',row.id,'edit']">{{ 'host.editAction'|translate }}</a>
+                  }
+                  @if (row.status === 'Draft' || row.status === 'Paused') {
+                    <button type="button" class="danger-btn" [disabled]="busy()" (click)="archive(row)">{{ i18n.language() === 'ar' ? 'حذف' : 'Delete' }}</button>
+                  }
+                </div>
+              }
+            </article>
+          } @empty { @if (!error() && !creating()) { <p>{{ 'host.empty' | translate }}</p> } }
+        </div>
+      }
+    }
   }
 </main>

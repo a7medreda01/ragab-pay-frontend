@@ -2,40 +2,53 @@
   <section class="account-card" aria-labelledby="account-heading">
     <a class="account-back" routerLink="/">{{ 'nav.discover' | translate }}</a>
     <header class="account-intro">
-      <span class="account-eyebrow">{{ (registering() ? 'account.createEyebrow' : 'account.loginEyebrow') | translate }}</span>
       <h1 id="account-heading">{{ (registering() ? 'account.register' : 'account.login') | translate }}</h1>
       <p>{{ (registering() ? 'account.createHint' : 'account.loginHint') | translate }}</p>
     </header>
 
-    <div class="social-auth" aria-describedby="provider-setup-note">
-      <button class="social-button" type="button" disabled>
-        <svg class="provider-icon google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>
-        <span>{{ 'account.continueGoogle' | translate }}</span><small>{{ 'account.comingSoon' | translate }}</small>
-      </button>
-      <button class="social-button" type="button" disabled>
-        <svg class="provider-icon apple-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.2c.02 2.1 1.84 2.8 1.86 2.81-.02.05-.29 1.02-.96 2.02-.58.87-1.18 1.73-2.12 1.75-.92.02-1.22-.57-2.28-.57s-1.4.55-2.27.59c-.91.03-1.61-.94-2.2-1.8-1.2-1.75-2.12-4.95-.89-7.1a3.4 3.4 0 0 1 2.87-1.75c.9-.02 1.74.62 2.28.62.53 0 1.53-.77 2.58-.66.44.02 1.68.18 2.47 1.34-.06.04-1.48.86-1.46 2.75ZM14.68 7.1a3.4 3.4 0 0 0 .78-2.43 3.47 3.47 0 0 0-2.24 1.14 3.2 3.2 0 0 0-.8 2.35 2.86 2.86 0 0 0 2.26-1.06Z"/></svg>
-        <span>{{ 'account.continueApple' | translate }}</span><small>{{ 'account.comingSoon' | translate }}</small>
-      </button>
-      <p id="provider-setup-note" class="provider-note">{{ 'account.providerSetup' | translate }}</p>
-    </div>
-
-    <div class="account-divider"><span>{{ 'account.orEmail' | translate }}</span></div>
-
     <form class="credentials-form" (ngSubmit)="submit()">
+      @if (registering()) {
+        <fieldset class="account-types">
+          <legend>{{ 'account.chooseType' | translate }}</legend>
+          <label><input type="radio" name="accountType" value="customer" [(ngModel)]="accountType" required>{{ 'account.customer' | translate }}</label>
+          <label><input type="radio" name="accountType" value="owner" [(ngModel)]="accountType" required>{{ 'account.owner' | translate }}</label>
+        </fieldset>
+      }
+      @if (!registering() || accountType) {
       @if (registering()) {
         <div class="name-fields">
           <label for="account-first-name">{{ 'account.firstName' | translate }}<input id="account-first-name" name="firstName" [(ngModel)]="firstName" required maxlength="100" autocomplete="given-name"></label>
           <label for="account-last-name">{{ 'account.lastName' | translate }}<input id="account-last-name" name="lastName" [(ngModel)]="lastName" required maxlength="100" autocomplete="family-name"></label>
         </div>
-        <label for="account-phone">{{ 'account.optionalPhone' | translate }}<input id="account-phone" type="tel" name="phone" [(ngModel)]="phone" maxlength="40" autocomplete="tel" dir="ltr"></label>
+        <div class="phone-field">
+          <label for="account-country">{{ 'account.phoneCountry' | translate }}
+            <select id="account-country" name="country" [(ngModel)]="country" autocomplete="country">
+              @for (item of countries(); track item.code) {
+                <option [value]="item.code">{{ item.flag }} {{ item.name }} {{ item.dial }}</option>
+              }
+            </select>
+          </label>
+          <label for="account-phone">{{ 'account.phoneRequired' | translate }}
+            <input id="account-phone" type="tel" name="phone" [(ngModel)]="phone" required maxlength="40" autocomplete="tel-national" dir="ltr">
+          </label>
+        </div>
       }
       <label for="account-email">{{ 'account.email' | translate }}<input id="account-email" type="email" name="email" [(ngModel)]="email" required maxlength="254" autocomplete="email" dir="ltr"></label>
-      @if (!registering()) { <a class="forgot-link" routerLink="/account/forgot-password">{{ 'account.forgotPassword' | translate }}</a> }
       <label for="account-password">{{ 'account.password' | translate }}<input id="account-password" type="password" name="password" [(ngModel)]="password" required [minlength]="registering() ? 12 : 1" maxlength="128" [attr.autocomplete]="registering() ? 'new-password' : 'current-password'" dir="ltr"></label>
       @if (!registering()) { <a class="forgot-link" routerLink="/account/forgot-password">{{ 'account.forgotPassword' | translate }}</a> }
       @if (error()) { <p class="account-error" role="alert">{{ error() }}</p> }
       <button class="account-submit" type="submit" [disabled]="busy()">{{ (busy() ? 'account.working' : registering() ? 'account.register' : 'account.login') | translate }}</button>
+      }
     </form>
+    <div class="social-auth">
+      <button class="social-button" type="button" disabled [attr.aria-label]="'account.continueGoogle' | translate">
+        <svg class="provider-icon google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>
+      </button>
+      <button class="social-button" type="button" disabled [attr.aria-label]="'account.continueApple' | translate">
+        <svg class="provider-icon apple-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.2c.02 2.1 1.84 2.8 1.86 2.81-.02.05-.29 1.02-.96 2.02-.58.87-1.18 1.73-2.12 1.75-.92.02-1.22-.57-2.28-.57s-1.4.55-2.27.59c-.91.03-1.61-.94-2.2-1.8-1.2-1.75-2.12-4.95-.89-7.1a3.4 3.4 0 0 1 2.87-1.75c.9-.02 1.74.62 2.28.62.53 0 1.53-.77 2.58-.66.44.02 1.68.18 2.47 1.34-.06.04-1.48.86-1.46 2.75ZM14.68 7.1a3.4 3.4 0 0 0 .78-2.43 3.47 3.47 0 0 0-2.24 1.14 3.2 3.2 0 0 0-.8 2.35 2.86 2.86 0 0 0 2.26-1.06Z"/></svg>
+      </button>
+    </div>
+
     <footer class="account-footer">
       <span>{{ (registering() ? 'account.haveAccount' : 'account.needAccount') | translate }}</span>
       <button class="switch" type="button" (click)="toggleMode()">{{ (registering() ? 'account.login' : 'account.register') | translate }}</button>

@@ -5,16 +5,26 @@ const loadListingManagement = () => import('./listings/listing-management').then
 const loadListingSection = () => import('./catalog/listing-detail/listing-section').then(module => module.ListingSection);
 
 export const routes: Routes = [
-  { path: 'host', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: loadListingManagement },
+  { path: 'host', pathMatch: 'full', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: () => import('./host/host-dashboard').then(module => module.HostDashboard) },
+  { path: 'host/listings/new', canActivate: [roleGuard], data: { role: 'Host', editor: true }, loadComponent: loadListingManagement },
+  { path: 'host/listings/:id/edit', canActivate: [roleGuard], data: { role: 'Host', editor: true }, loadComponent: loadListingManagement },
+  { path: 'host/listings/:id', canActivate: [roleGuard], data: { role: 'Host', detail: true }, loadComponent: loadListingManagement },
+  { path: 'host/listings', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: loadListingManagement },
   { path: 'host/check-in', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: () => import('./host/access-scanner/access-scanner').then(module => module.AccessScanner) },
   { path: 'host/earnings', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: () => import('./host/earnings/earnings').then(module => module.Earnings) },
+  { path: 'host/bookings/:id', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: () => import('./host/bookings/booking-detail').then(module => module.HostBookingDetail) },
   { path: 'host/bookings', canActivate: [roleGuard], data: { role: 'Host' }, loadComponent: () => import('./host/bookings/bookings').then(module => module.HostBookings) },
   { path: 'host/experiences', canActivate: [roleGuard], data: { role: 'Host', mode: 'host' }, loadComponent: () => import('./experiences/experiences').then(module => module.Experiences) },
   { path: 'admin/experiences/:id', canActivate: [roleGuard], data: { role: 'Admin', experience: true }, loadComponent: () => import('./admin/catalog-admin').then(m => m.CatalogAdmin) },
   { path: 'admin/experiences', canActivate: [roleGuard], data: { role: 'Admin', experience: true }, loadComponent: () => import('./admin/catalog-admin').then(m => m.CatalogAdmin) },
   { path: 'admin/listings/:id', canActivate: [roleGuard], data: { role: 'Admin', experience: false }, loadComponent: () => import('./admin/catalog-admin').then(m => m.CatalogAdmin) },
   { path: 'admin/listings', canActivate: [roleGuard], data: { role: 'Admin', experience: false }, loadComponent: () => import('./admin/catalog-admin').then(m => m.CatalogAdmin) },
+  { path: 'admin/owners/:id', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/owner-profile').then(m => m.AdminOwnerProfile) },
+  { path: 'admin/users/:id', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/users/user-profile').then(m => m.AdminUserProfile) },
   { path: 'admin/users', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/users/users').then(module => module.AdminUsers) },
+  { path: 'admin/catalog-settings', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/catalog-settings').then(m => m.CatalogSettings) },
+  { path: 'admin/service-settings', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/service-settings').then(m => m.ServiceSettings) },
+  { path: 'payment-gateway', canActivate: [authenticatedGuard], loadComponent: () => import('./payments/payment-gateway/payment-gateway').then(m => m.PaymentGatewayPage) },
   { path: 'admin/booking-policy', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/booking-policy').then(module => module.AdminBookingPolicy) },
   { path: 'admin/reports', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/reports').then(module => module.AdminReports) },
   { path: 'admin/translations', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/translation-editor').then(module => module.TranslationEditor) },
@@ -52,9 +62,12 @@ export const routes: Routes = [
   { path: 'experiences/reservations', canActivate: [authenticatedGuard], loadComponent: () => import('./experiences/reservations').then(module => module.ExperienceReservations) },
   { path: 'experiences', pathMatch: 'full', redirectTo: '/?view=experiences' },
   { path: 'experiences/:id', loadComponent: () => import('./experiences/experiences').then(module => module.Experiences) },
+  { path: 'admin/notifications', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./account/notifications').then(module => module.Notifications) },
   { path: 'admin', canActivate: [roleGuard], data: { role: 'Admin' }, loadComponent: () => import('./admin/admin').then(module => module.Admin) },
   { path: '', loadComponent: () => import('./catalog/discover/discover').then(module => module.Discover) },
 ];
+
+
 
 
 

@@ -1,8 +1,39 @@
-details { margin-block: 1rem; }
-summary { cursor: pointer; padding-block: .5rem; }
-fieldset { display: grid; gap: .75rem; border: 1px solid #d1dae5; border-radius: .75rem; }
-label { display: grid; gap: .25rem; }
-input { box-sizing: border-box; min-width: 0; padding: .5rem; }
-.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-button { min-height: 44px; padding-inline: .75rem; }
-p { overflow-wrap: anywhere; }
+.cal-wrap { display: grid; gap: 14px; }
+.weekend-box { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #f6f9fc; }
+.weekend-info { display: grid; gap: 2px; }
+.weekend-info small { color: var(--muted); font-size: .82rem; }
+.weekend-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.weekend-controls input { width: 170px; min-height: 40px; border: 1px solid #b9c9d5; border-radius: 10px; padding: 6px 10px; font: inherit; background: #fff; }
+.save-btn { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--blue); background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.is-saved { background: #166534 !important; border-color: #166534 !important; color: #fff !important; }
+
+.cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cal-nav button { min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 1.2rem; cursor: pointer; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .84rem; color: var(--muted); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--line); }
+.dot-avail { background: #eefaf2; border-color: #9ddcb4; }
+.dot-unavail { background: #fdecec; border-color: #e59895; }
+.dot-rate { background: #e8f4fc; border-color: var(--blue); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-day { display: grid; place-items: center; gap: 2px; min-height: 54px; padding: 4px; border: 1px solid #b7e4c7; border-radius: 10px; background: #f2fbf5; color: #166534; cursor: pointer; }
+.cal-day.is-past { background: #f4f6f8; border-color: var(--line); color: #9aa8b6; cursor: default; }
+.cal-day.is-unavail { background: #fdecec; border-color: #f3b8b5; color: #9a2520; }
+.cal-day.has-rate { background: #eef6fc; border-color: #9ec9e6; color: var(--navy); }
+.cal-day.is-selected { outline: 2px solid var(--blue); outline-offset: -2px; background: #dbeeff; }
+.day-num { font-weight: 700; font-size: .9rem; }
+.day-rate { font-size: .72rem; color: var(--blue); font-weight: 700; }
+.cal-form fieldset { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0; }
+.cal-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px; }
+.cal-form label { display: grid; gap: 4px; font-weight: 600; font-size: .88rem; }
+.cal-form input { min-height: 42px; border: 1px solid #b9c9d5; border-radius: 10px; padding: 6px 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 650; cursor: pointer; }
+.actions button[value="block"], .actions button[value="rate"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+.custom-rates-list { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fafcfe; }
+.custom-rates-list h4 { margin: 0; font-size: .92rem; color: var(--navy); }
+.rates-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rate-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #eef6fc; border: 1px solid #c6deef; font-size: .84rem; }
+.rate-chip button { border: 0; background: transparent; color: #a52e28; font-weight: 800; font-size: 1rem; cursor: pointer; padding: 0 2px; line-height: 1; }
+.problem { color: #a52e28; margin: 0; }

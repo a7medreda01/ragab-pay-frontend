@@ -3,13 +3,14 @@ import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 
 interface Notice { id: number; kind: string; reference: string; createdAt: string; readAt: string | null; }
 interface Inbox { items: Notice[]; more: boolean; unread: number; }
 
 @Component({
+  selector: 'app-notifications',
   imports: [DatePipe, RouterLink, TranslatePipe, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notifications.html',
@@ -18,7 +19,9 @@ interface Inbox { items: Notice[]; more: boolean; unread: number; }
 export class Notifications {
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
+  private readonly router = inject(Router);
   private readonly url = '/api/v1/notifications';
+  protected readonly adminView = this.router.url.startsWith('/admin');
   protected readonly items = signal<Notice[]>([]);
   protected readonly unread = signal(0);
   protected readonly busy = signal(true);
@@ -55,6 +58,15 @@ export class Notifications {
   }
 
   protected destination(item: Notice): string[] {
+    if (item.kind === 'AccountWelcome') return ['/account'];
+    if (item.kind === 'ListingPendingReview') return ['/admin/listings'];
+    if (item.kind === 'ServiceSubmitted') return ['/admin/experiences'];
+    if (item.kind === 'PayoutRequested') return ['/finance/payouts'];
+    if (item.kind === 'PayoutApproved' || item.kind === 'PayoutRejected') return ['/host/earnings'];
+    if (item.kind === 'KycSubmitted') return ['/admin/kyc'];
+    if (item.kind === 'KycApproved' || item.kind === 'KycRejected') return ['/account/verification'];
+    if (item.kind === 'ListingPublished' || item.kind === 'ListingPaused') return ['/host/listings', item.reference];
+    if (item.kind === 'HostBookingNew') return ['/host/bookings'];
     if (item.kind.startsWith('Offer')) return ['/offers', item.reference];
     if (item.kind === 'DisputeFiled' || item.kind === 'DisputeDecisionForRespondent') return ['/support/disputes'];
     if (item.kind.includes('Support') || item.kind.includes('Dispute')) return ['/support'];
@@ -63,8 +75,14 @@ export class Notifications {
   }
 
   protected params(item: Notice): Record<string, string> {
+    if (['HostBookingNew', 'HostBookingAccepted', 'BookingPaid'].includes(item.kind)) return { bookingId: item.reference };
     return item.kind === 'SupportReply' || item.kind === 'DisputeDecision' || item.kind === 'DisputeResponse' || item.kind === 'DisputeSettled'
       ? { ticket: item.reference }
       : {};
+  }
+
+  protected markOpened(item: Notice): void {
+    if (item.readAt) return;
+    this.http.post(this.url + '/read', null, { params: { id: item.id } }).subscribe({ error: () => {} });
   }
 }

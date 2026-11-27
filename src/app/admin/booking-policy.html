@@ -64,7 +64,7 @@
         <button type="button" class="secondary" [disabled]="coupons().length >= 50" (click)="addCoupon()">{{ 'coupon.add' | translate }}</button>
       </fieldset>
       <div class="actions">
-        <button type="submit" [disabled]="busy() || historyBusy() || edit.invalid">{{ 'policy.save' | translate }}</button>
+        <button type="submit" [class.is-saved]="!error() && message() === 'policy.saved'" [disabled]="busy() || historyBusy() || edit.invalid">{{ (!error() && message() === 'policy.saved' ? 'catalogAdmin.saved' : 'policy.save') | translate }}</button>
         <button type="button" class="secondary" [disabled]="busy() || historyBusy()" (click)="reload()">{{ 'operations.reload' | translate }}</button>
       </div>
     </form>

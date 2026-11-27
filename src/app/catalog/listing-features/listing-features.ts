@@ -1,3 +1,5 @@
+import { CatalogOptions } from '../catalog-options';
+import { inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -5,7 +7,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Icon } from '../../core/icons/icon';
 import { Listing } from '../listing';
 
-const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = {
+export const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = {
   wifi: 'wifi', ac: 'climate', kitchen: 'kitchen', washer: 'washer', 'smart-tv': 'screen',
   'outdoor-seating': 'chair', parking: 'car', workspace: 'screen', 'self-check-in': 'key',
   'sea-view': 'water', 'beach-access': 'water', balcony: 'balcony', pool: 'water', garden: 'garden',
@@ -40,11 +42,11 @@ const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = {
     @if (visibleAmenities().length) {
       <section [class.amenities-only]="amenitiesOnly()">
         @if (!amenitiesOnly()) { <h3>{{ 'listing.amenities' | translate }}</h3> }
-        <ul class="amenities">
-          @for (amenity of visibleAmenities(); track amenity) {
-            <li><app-icon [name]="iconFor(amenity)" />{{ ('amenity.' + amenity) | translate }}</li>
-          }
-        </ul>
+        @for(group of settings.list('group');track group.slug){
+          @if(groupItems(group.slug).length){<h4>{{settings.label(group)}}</h4><ul class="amenities">
+          @for(a of groupItems(group.slug);track a.slug){<li><app-icon [name]="a.icon"/>{{settings.label(a)}}</li>}</ul>}
+        }
+        @if(!settings.rows().length){<ul class="amenities">@for(a of visibleAmenities();track a){<li><app-icon [name]="iconFor(a)"/>{{('amenity.'+a)|translate}}</li>}</ul>}
         @if (hasMore()) {
           <a class="more-link" [routerLink]="['/stay', item.id, 'amenities']"
             [attr.aria-label]="'detail.moreAmenities' | translate">{{ 'detail.showMore' | translate }}</a>
@@ -57,6 +59,7 @@ const amenityIcons: Readonly<Record<string, ReturnType<Icon['name']>>> = {
   styleUrl: './listing-features.css',
 })
 export class ListingFeatures {
+  protected readonly settings = inject(CatalogOptions);
   readonly listing = input.required<Listing>();
   readonly showRating = input(true);
   readonly amenitiesOnly = input(false);
@@ -68,6 +71,7 @@ export class ListingFeatures {
   protected readonly hasMore = computed(() => !this.amenitiesOnly() &&
     (this.listing().amenities?.length ?? 0) > this.previewLimit);
 
+  protected groupItems(group: string) { return this.settings.list('amenity').filter(a=>a.groupSlug===group && this.visibleAmenities().includes(a.slug)); }
   protected iconFor(amenity: string): ReturnType<Icon['name']> {
     return Object.hasOwn(amenityIcons, amenity) ? amenityIcons[amenity] : 'home';
   }

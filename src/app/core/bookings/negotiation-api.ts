@@ -8,7 +8,13 @@ export interface Offer {
   bookingId: string | null; heldTotal: number | null;
 }
 export interface OfferMessage { id: number; text: string; mine: boolean; sentAt: string; }
-export interface OfferSetting { enabled: boolean; minimumSubtotal: number; }
+export interface OfferSetting {
+  enabled: boolean;
+  minimumSubtotal: number;
+  minWeeklySubtotal?: number | null;
+  minMonthlySubtotal?: number | null;
+  minYearlySubtotal?: number | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class NegotiationApi {
@@ -23,6 +29,9 @@ export class NegotiationApi {
   get(id: string) { return this.http.get<Offer>(this.offerUrl(id)); }
   respond(offer: Offer, action: string, subtotal?: number) {
     return this.http.post<Offer>(this.offerUrl(offer.id) + '/respond', { action, version: offer.version, subtotal });
+  }
+  proceedToPayment(id: string) {
+    return this.http.post<Offer>(this.offerUrl(id) + '/checkout', {});
   }
   messages(id: string, before?: number) {
     return this.http.get<OfferMessage[]>(this.offerUrl(id) + '/messages', {

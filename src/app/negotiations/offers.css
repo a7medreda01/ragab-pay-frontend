@@ -1,10 +1,48 @@
-main { max-width: 48rem; padding: 1rem; margin-inline: auto; }
-article, section { background: white; border: 1px solid #d6e0ec; border-radius: 1rem; padding: 1rem; margin-block: .75rem; }
-button { min-height: 44px; margin-inline-end: .5rem; padding: .5rem .85rem; }
-form { display: grid; gap: .5rem; margin-top: .75rem; justify-items: start; }
-label { display: grid; gap: .25rem; }
-textarea, input { padding: .5rem; min-width: 0; max-width: 100%; }
-ol { padding: 0; display: grid; gap: .5rem; list-style: none; }
-li { max-width: 85%; background: #edf2f7; padding: .5rem 1rem; border-radius: .75rem; justify-self: start; overflow-wrap: anywhere; }
-li.mine { justify-self: end; background: #dfeeff; }
-li p { margin-block: .25rem; white-space: pre-wrap; }
+main.offers-page { width: min(100% - 24px, 52rem); margin: 20px auto 56px; padding: 0; }
+.offers-heading { display: grid; gap: 6px; margin-bottom: 14px; }
+.offers-heading h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); color: var(--navy); }
+.back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); text-decoration: none; font-weight: 650; font-size: .9rem; }
+.offer-alert { padding: 12px 14px; border-radius: 12px; background: #fdecec; color: #9a2520; border: 1px solid #f3b8b5; }
+.offer-card, .chat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 3vw, 22px); margin-block: 12px; box-shadow: var(--shadow-card); }
+.offer-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px; }
+.stay-link { color: var(--blue); font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+.offer-dates { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.offer-status { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: #eef2f6; color: var(--navy); }
+.offer-status[data-state="Accepted"], .offer-status[data-state="PaymentLocked"], .offer-status[data-state="ConvertedToBooking"] { background: #e6f4ec; color: #166534; }
+.offer-status[data-state="Pending"], .offer-status[data-state="Countered"] { background: #fff4e5; color: #9a5400; }
+.offer-status[data-state="Rejected"], .offer-status[data-state="Expired"], .offer-status[data-state="Cancelled"] { background: #fdecec; color: #9a2520; }
+
+.offer-price-strip { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-block: 14px; padding: 12px 14px; border-radius: 12px; background: #f6f9fc; border: 1px solid var(--line); }
+.offer-price-strip small { display: block; color: var(--muted); font-size: .8rem; }
+.offer-price-strip strong { font-size: 1.2rem; color: var(--navy); }
+
+.offer-checkout-bar, .offer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.btn-primary, .btn-secondary, .btn-accept, .btn-reject { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 12px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-secondary { background: #fff; color: var(--blue); border-color: var(--line); }
+.btn-accept { background: #166534; color: #fff; }
+.btn-reject { background: #fff8f8; color: #a52e28; border-color: #f0b8b5; }
+button:disabled { opacity: .55; cursor: default; }
+
+.counter-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.counter-form label { display: grid; gap: 5px; flex: 1 1 220px; font-weight: 600; font-size: .88rem; }
+.counter-form input { min-height: 44px; padding: 8px 12px; border: 1px solid #b9c9d5; border-radius: 10px; font: inherit; }
+
+.chat-card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--navy); }
+ol { padding: 0; margin: 0 0 14px; display: grid; gap: 8px; list-style: none; }
+li { max-width: 82%; background: #f1f5f9; padding: 10px 14px; border-radius: 14px; justify-self: start; overflow-wrap: anywhere; }
+li.mine { justify-self: end; background: #e3f1fd; }
+li small { display: block; color: var(--muted); font-size: .75rem; margin-bottom: 2px; }
+li p { margin: 0; white-space: pre-wrap; }
+li.chat-empty { background: transparent; color: var(--muted); justify-self: center; }
+
+.chat-composer { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 520px) { .chat-composer { grid-template-columns: 1fr; } }
+.chat-composer textarea { min-height: 48px; padding: 10px 12px; border: 1px solid #b9c9d5; border-radius: 12px; font: inherit; resize: vertical; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.offers-list { display: grid; gap: 10px; }
+.offer-row-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--ink); }
+.offer-row-card:hover { border-color: var(--blue); }
+.offer-row-card p { margin: 4px 0 0; color: var(--muted); font-size: .88rem; }
+.offers-pager { display: flex; gap: 10px; margin-top: 14px; }

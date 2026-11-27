@@ -7,6 +7,10 @@
   .filters { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 4px 6px; padding-inline-start: var(--gutter); }
   .filters button { flex: none; white-space: nowrap; padding: 5px 11px; font-size: .72rem; letter-spacing: 0; }
   .grid { display: block; }
+  .section-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding-inline: var(--gutter); }
+  .section-results .shelf, .section-results .shelf-cards { display: contents; }
+  .catalog:has(.section-results) .catalog-heading { flex-wrap: wrap; }
+  .catalog:has(.section-results) .catalog-heading h2 { position: static; width: 100%; height: auto; clip-path: none; padding-inline-start: var(--gutter); }
   .catalog > p, .catalog > .retry, .grid > p { margin-inline: var(--gutter); }
   .shelf { display: block; margin-block: 9px 13px; }
   .shelf > h3 { display: block; margin: 0 var(--gutter) 8px; font-size: clamp(.97rem, 4.1vw, 1.14rem); line-height: 1.45; }

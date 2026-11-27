@@ -3,6 +3,10 @@
 .admin-sidebar { position: sticky; inset-block-start: 0; flex: 0 0 278px; align-self: flex-start; width: 278px; height: calc(100vh - 86px); overflow-y: auto; padding: .85rem .8rem 1.2rem; border-inline-end: 1px solid var(--line); background: #fff; }
 .sidebar-home, .admin-sidebar nav a { display: flex; align-items: center; gap: .75rem; min-height: 40px; padding: .45rem .75rem; border-radius: 10px; color: var(--muted); font-size: .8rem; font-weight: 650; text-decoration: none; transition: background var(--motion-fast), color var(--motion-fast); }
 .sidebar-home { margin-block-end: 1rem; background: #edf4f8; color: var(--navy); font-weight: 750; }
+.sidebar-notices { margin-block-start: -.55rem; background: transparent; color: var(--muted); font-weight: 650; }
+.sidebar-notices:hover, .sidebar-notices.current { background: #edf4f8; color: var(--navy); }
+.sidebar-notices.current { box-shadow: inset 3px 0 0 var(--blue); }
+.sidebar-badge { margin-inline-start: auto; padding: 2px 7px; border-radius: 999px; background: var(--blue); color: #fff; font-size: .68rem; line-height: 1.2; }
 .admin-sidebar nav a app-icon, .sidebar-home app-icon { flex: 0 0 auto; color: var(--blue); font-size: 1.1rem; }
 .admin-sidebar nav a:hover, .admin-sidebar nav a.current { background: #edf4f8; color: var(--navy); }
 .admin-sidebar nav a.current { box-shadow: inset 3px 0 0 var(--blue); }
@@ -88,3 +92,11 @@
   .admin-drawer-close { display:grid; place-items:center; width:44px; height:44px; margin-inline-start:auto; margin-block-end:.5rem; border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--navy); }
 }
 @media(prefers-reduced-motion:reduce) { .admin-redesign .admin-sidebar { transition:none; } }
+.host-workspace-nav { background:#f5f8fa; border-block-end:1px solid var(--line); }
+.host-workspace-inner { display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; width:min(100% - 32px, 1080px); margin:auto; padding:8px 0; }
+.host-workspace-inner::-webkit-scrollbar { display:none; }
+.host-workspace-inner a { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; min-height:40px; padding:6px 14px; border:1px solid transparent; border-radius:999px; color:var(--muted); font-size:.82rem; font-weight:650; text-decoration:none; white-space:nowrap; transition:background var(--motion-fast),color var(--motion-fast),border-color var(--motion-fast); }
+.host-workspace-inner a:hover { background:#e8f0f6; color:var(--ink); }
+.host-workspace-inner a.current { background:#fff; border-color:var(--blue); color:var(--blue); box-shadow:0 1px 4px #12395b12; }
+.host-workspace-inner a app-icon { font-size:1rem; }
+

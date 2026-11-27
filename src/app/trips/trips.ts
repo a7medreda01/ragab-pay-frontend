@@ -3,7 +3,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { BookingApi, BookingReceipt } from '../core/bookings/booking-api';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -23,6 +24,7 @@ export class Trips {
   private readonly api = inject(BookingApi);
   private readonly refunds = inject(RefundApi);
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly i18n = inject(I18nService);
   protected readonly bookings = signal<BookingReceipt[]>([]);
@@ -32,11 +34,18 @@ export class Trips {
   protected readonly more = signal(false);
   protected readonly page = signal(0);
   protected readonly cancellation = signal<Refund | null>(null);
+  protected readonly focusedBooking = signal('');
   private readonly pageSize = 20;
 
   constructor() {
     afterNextRender(async () => {
-      if (this.auth.user() || (this.auth.hasSessionHint() && await this.auth.ensureSession())) this.load();
+      this.focusedBooking.set(this.route.snapshot.queryParamMap.get('bookingId') ?? '');
+      if (this.auth.user() || ((this.focusedBooking() || this.auth.hasSessionHint()) && await this.auth.ensureSession())) {
+        this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+          this.focusedBooking.set(params.get('bookingId') ?? '');
+          this.load(0);
+        });
+      }
       else this.status.set('login');
     });
   }
@@ -44,7 +53,9 @@ export class Trips {
   protected load(page = this.page()): void {
     this.cancellation.set(null);
     this.status.set('loading');
-    this.api.list(page * this.pageSize, this.pageSize + 1).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const focused = this.focusedBooking();
+    const request = focused ? this.api.get(focused).pipe(map(row => [row])) : this.api.list(page * this.pageSize, this.pageSize + 1);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: rows => {
         this.bookings.set(rows.slice(0, this.pageSize)); this.more.set(rows.length > this.pageSize);
         this.page.set(page); this.status.set('ready');

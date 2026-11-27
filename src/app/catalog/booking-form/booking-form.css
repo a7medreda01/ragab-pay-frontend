@@ -24,7 +24,15 @@ bdi { overflow-wrap: anywhere; }
 .price-dialog .price-lines > p { margin: 0; padding-block: 9px; }
 .price-total { border-block-start: 1px solid var(--line); color: var(--ink) !important; font-weight: 750; }
 .price-lines > button { width: 100%; margin-block-start: 10px; }
+.offer-box { display: grid; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.offer-box label { display: grid; gap: 6px; font-weight: 600; font-size: .88rem; }
+.offer-submit-btn { width: 100%; background: #fff !important; color: var(--blue) !important; border: 1.5px solid var(--blue) !important; }
+.offer-submit-btn:hover:not(:disabled) { background: #eef6fc !important; }
 @media (max-width: 560px) {
   .price-dialog { --dialog-entry-distance: 100%; inset: auto 0 0; margin: 0; width: 100%; max-width: none; padding-block-end: max(22px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
 }
 @media (max-width: 360px) { .dates { grid-template-columns: 1fr; } }
+
+.period-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-block-end: 10px; }
+.period-pills button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.period-pills button.active { border-color: var(--blue); background: var(--blue); color: #fff; }

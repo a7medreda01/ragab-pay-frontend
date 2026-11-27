@@ -1,10 +1,10 @@
 import { Skeleton } from '../../shared/skeleton/skeleton';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, Location } from '@angular/common';
 import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogService } from '../catalog.service';
-import { Listing } from '../listing';
+import { Listing, listingDisplayPrice } from '../listing';
 import { BookingForm } from '../booking-form/booking-form';
 import { FavoriteToggle } from '../favorite-toggle';
 import { ListingReviews } from '../reviews/listing-reviews';
@@ -15,15 +15,17 @@ import { ListingFeatures } from '../listing-features/listing-features';
 import { ListingDescription } from './listing-description';
 import { ListingLocation } from './listing-location';
 
-@Component({ imports: [CurrencyPipe, DecimalPipe, RouterLink, BookingForm, FavoriteToggle, ListingReviews, TranslatePipe, Icon, ListingFeatures, ListingDescription, ListingLocation, Skeleton],
+@Component({ imports: [CurrencyPipe, DecimalPipe, BookingForm, FavoriteToggle, ListingReviews, TranslatePipe, Icon, ListingFeatures, ListingDescription, ListingLocation, Skeleton],
   templateUrl: './listing-detail.html', styleUrls: ['./listing-detail.css', './listing-gallery.css'] })
 export class ListingDetail {
+  private readonly location = inject(Location);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly catalog = inject(CatalogService);
   private readonly injector = inject(Injector);
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
   protected readonly i18n = inject(I18nService);
+  protected priceOf(item: Listing) { return listingDisplayPrice(item, this.i18n.language() === 'ar'); }
   protected readonly listing = signal<Listing | null>(null);
   protected readonly error = signal(false);
   protected readonly imageFallback = '/assets/listing-fallback.svg';
@@ -53,6 +55,13 @@ export class ListingDetail {
       onCleanup(() => request.unsubscribe());
     }, { injector: this.injector }));
   }
+  protected goBack(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (this.router.lastSuccessfulNavigation?.previousNavigation?.finalUrl) this.location.back();
+    else void this.router.navigateByUrl('/');
+  }
+
   protected photoSrcSet(photo: string): string | null {
     return /^\/assets\/demo-stays\/(apartment|chalet|corporate|family|villa)\.jpg$/.test(photo)
       ? `${photo.replace('.jpg', '-640.jpg')} 640w, ${photo} 1536w` : null;

@@ -1,10 +1,21 @@
 .refine { position: relative; flex: none; }
-.refine summary { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; color: var(--blue); }
-.refine summary::-webkit-details-marker { display: none; }
-.refine[open] summary { background: var(--glass-selection); border-color: var(--glass-edge); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow); }
-.refine-fields { position: absolute; z-index: 5; inset-inline-end: 0; inset-block-start: calc(100% + 8px); width: min(310px, calc(100vw - 36px)); box-sizing: border-box; display: grid; gap: var(--space-3); padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 36px #112b4226; }
-.refine-fields h3 { margin: 0; font-size: .95rem; }
-.refine-fields label { display: grid; gap: var(--space-2); font-size: .85rem; }
-.refine-fields input, .refine-fields select { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; border: 1px solid var(--line); border-radius: var(--space-2); padding-inline: var(--space-2); }
-.refine-fields p { grid-column: 1/-1; }
+.refine > summary { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; color: var(--blue); list-style: none; }
+.refine > summary::-webkit-details-marker { display: none; }
+.refine[open] > summary { background: var(--glass-selection); border-color: var(--glass-edge); color: var(--glass-selection-color); box-shadow: var(--glass-selection-shadow); }
+.refine-fields { position: absolute; z-index: 25; inset-inline-end: 0; inset-block-start: calc(100% + 8px); width: min(340px, calc(100vw - 24px)); max-block-size: min(76dvh, 620px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 14px 40px #112b4229; }
+.refine-fields h3 { margin: 0; font-size: 1rem; color: var(--navy); }
+.refine-fields > label { display: grid; gap: 6px; font-size: .85rem; font-weight: 650; color: var(--muted); }
+.refine-fields input:not([type="checkbox"]), .refine-fields select { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; border: 1px solid var(--line); border-radius: 10px; padding-inline: 10px; background: var(--surface); font: inherit; color: var(--ink); }
+.refine-fields fieldset { display: grid; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #f8fbfd; }
+.refine-fields legend { padding-inline: 6px; font-size: .84rem; font-weight: 700; color: var(--navy); }
+.refine-fields fieldset label { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 550; color: var(--ink); cursor: pointer; min-block-size: 32px; }
+.refine-fields fieldset input[type="checkbox"] { inline-size: 18px; block-size: 18px; flex: none; margin: 0; accent-color: var(--blue); cursor: pointer; }
+.refine-fields fieldset details { margin-block-start: 4px; }
+.refine-fields fieldset summary { cursor: pointer; color: var(--blue); font-size: .83rem; font-weight: 700; padding: 4px 0; list-style: none; }
+.refine-fields fieldset summary::-webkit-details-marker { display: none; }
+.refine-fields button[type="submit"] { min-block-size: 44px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.refine-fields p { grid-column: 1/-1; margin: 0; color: #a62b21; font-size: .85rem; }
 .load-more-status { margin: 8px 0; color: var(--muted); text-align: center; font-size: .8rem; }
+@media (max-width: 560px) {
+  .refine-fields { position: fixed; inset-inline: 12px; inset-block-start: 74px; width: auto; max-block-size: calc(100dvh - 154px); z-index: 30; }
+}

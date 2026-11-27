@@ -26,6 +26,14 @@
     </nav>
 
     <div class="tools">
+      @if (auth.user()) {
+        <button type="button" class="notification-link"
+          (click)="openNotifications($event)"
+          [attr.aria-label]="(unreadNotifications() ? ('notice.count' | translate:{count:unreadNotifications()}) : ('notice.title' | translate))">
+          <app-icon name="bell" />
+          @if (unreadNotifications() > 0) { <small aria-hidden="true">{{ unreadNotifications() > 9 ? '9+' : unreadNotifications() }}</small> }
+        </button>
+      }
       @if (auth.hasRole('Host')) { <a class="host-link" routerLink="/host">{{ 'nav.hosting' | translate }}</a> }
       <button class="language-toggle" type="button"
         [attr.aria-label]="('language.switch' | translate) + ' · ' + ('language.next' | translate)"
@@ -39,23 +47,41 @@
           <app-icon name="menu" />
         </button>
       } @else {
-      <details class="account-menu" #menu (keydown.escape)="menu.open = false; menuButton.focus()">
+      <details class="account-menu" #menu
+        (document:pointerdown)="closeAccountMenuOutside($event, menu)"
+        (keydown.escape)="menu.open = false; menuButton.focus()">
         <summary #menuButton [attr.aria-label]="'nav.menu' | translate">
           <app-icon name="menu" />
-          @if (auth.user(); as user) { <span class="account-initial">{{ user.firstName.slice(0,1) }}</span> }
+          @if (auth.user(); as user) {
+            @if (user.profileImageUrl) { <img class="account-avatar-image" [src]="user.profileImageUrl" alt="" width="27" height="27"> }
+            @else { <span class="account-initial">{{ user.firstName.slice(0,1) }}</span> }
+          }
         </summary>
         <div class="menu-items" (click)="menu.open = false">
           @if (auth.user()) {
-            <a routerLink="/account">{{ 'account.profile' | translate }}</a>
-            <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
-            <a routerLink="/support">{{ 'support.title' | translate }}</a>
-            <a routerLink="/offers">{{ 'offers.title' | translate }}</a>
+            @if (auth.hasRole('Host')) {
+              <a routerLink="/host">{{ 'owner.dashboard' | translate }}</a>
+              <a routerLink="/host/bookings">{{ 'hostBookings.title' | translate }}</a>
+              <a routerLink="/host/listings">{{ 'owner.listings' | translate }}</a>
+              <a routerLink="/offers">{{ 'offers.title' | translate }}</a>
+              <a routerLink="/host/earnings">{{ 'earnings.title' | translate }}</a>
+              <a routerLink="/account/notifications">{{ 'notice.title' | translate }}</a>
+              <a routerLink="/account">{{ 'account.profile' | translate }}</a>
+              <a routerLink="/support">{{ 'support.title' | translate }}</a>
+            } @else {
+              <a routerLink="/account">{{ 'account.profile' | translate }}</a>
+              <a routerLink="/trips">{{ 'nav.trips' | translate }}</a>
+              <a routerLink="/offers">{{ 'offers.title' | translate }}</a>
+              <a routerLink="/favorites">{{ 'favorites.title' | translate }}</a>
+              <a routerLink="/account/notifications">{{ 'notice.title' | translate }}</a>
+              <a routerLink="/support">{{ 'support.title' | translate }}</a>
+            }
           } @else {
             <a routerLink="/account/login">{{ 'account.login' | translate }}</a>
             <a routerLink="/account/register">{{ 'account.register' | translate }}</a>
+            <a routerLink="/favorites">{{ 'favorites.title' | translate }}</a>
+            <a routerLink="/" [queryParams]="{view:'map'}">{{ 'map.title' | translate }}</a>
           }
-          <a routerLink="/favorites">{{ 'favorites.title' | translate }}</a>
-          <a routerLink="/" [queryParams]="{view:'map'}">{{ 'map.title' | translate }}</a>
           @if (auth.user()) { <button type="button" (click)="logout()">{{ 'account.logout' | translate }}</button> }
         </div>
       </details>
@@ -73,6 +99,10 @@
       <a class="sidebar-home" routerLink="/admin" routerLinkActive="current" [routerLinkActiveOptions]="exactPath" [attr.aria-label]="'admin.title' | translate" [title]="'admin.title' | translate">
         <app-icon name="home" /><span>{{ 'admin.title' | translate }}</span>
       </a>
+      <a class="sidebar-home sidebar-notices" routerLink="/admin/notifications" routerLinkActive="current" [attr.aria-label]="'notice.title' | translate" [title]="'notice.title' | translate">
+        <app-icon name="bell" /><span>{{ 'notice.title' | translate }}</span>
+        @if (unreadNotifications() > 0) { <small class="sidebar-badge" aria-hidden="true">{{ unreadNotifications() > 9 ? '9+' : unreadNotifications() }}</small> }
+      </a>
       <p class="sidebar-caption">{{ 'admin.operationsGroup' | translate }}</p>
       <nav [attr.aria-label]="'admin.operationsGroup' | translate">
         <a routerLink="/admin/bookings" routerLinkActive="current" [attr.aria-label]="'host.adminBookings' | translate" [title]="'host.adminBookings' | translate"><app-icon name="calendar" /><span>{{ 'host.adminBookings' | translate }}</span></a>
@@ -85,7 +115,7 @@
       <nav [attr.aria-label]="'admin.controlGroup' | translate">
         <a routerLink="/admin/users" routerLinkActive="current" [attr.aria-label]="'roles.title' | translate" [title]="'roles.title' | translate"><app-icon name="person" /><span>{{ 'roles.title' | translate }}</span></a>
         <a routerLink="/admin/reports" routerLinkActive="current" [attr.aria-label]="'reports.title' | translate" [title]="'reports.title' | translate"><app-icon name="discover" /><span>{{ 'reports.title' | translate }}</span></a>
-        <a routerLink="/admin/booking-policy" routerLinkActive="current" [attr.aria-label]="'policy.title' | translate" [title]="'policy.title' | translate"><app-icon name="check" /><span>{{ 'policy.title' | translate }}</span></a>
+        <a routerLink="/admin/catalog-settings" routerLinkActive="current"><app-icon name="filter"/><span>{{ i18n.language() === 'ar' ? 'إعدادات الكتالوج' : 'Catalog settings' }}</span></a><a routerLink="/admin/service-settings" routerLinkActive="current"><app-icon name="sparkle"/><span>{{ i18n.language() === 'ar' ? 'إعدادات الخدمات' : 'Service settings' }}</span></a><a routerLink="/admin/booking-policy" routerLinkActive="current" [attr.aria-label]="'policy.title' | translate" [title]="'policy.title' | translate"><app-icon name="check" /><span>{{ 'policy.title' | translate }}</span></a>
         <a routerLink="/admin/translations" routerLinkActive="current" [attr.aria-label]="'translation.title' | translate" [title]="'translation.title' | translate"><app-icon name="messages" /><span>{{ 'translation.title' | translate }}</span></a>
       </nav>
       <p class="sidebar-caption">{{ 'admin.financeGroup' | translate }}</p>
@@ -102,10 +132,21 @@
     <div class="admin-content" [attr.inert]="adminMenu() ? '' : null"><router-outlet /></div>
   </div>
 } @else {
+  @if (showHostWorkspace()) {
+    <nav class="host-workspace-nav" [attr.aria-label]="'owner.dashboard' | translate">
+      <div class="host-workspace-inner">
+        <a routerLink="/host" routerLinkActive="current" [routerLinkActiveOptions]="exactPath"><app-icon name="home" /><span>{{ 'owner.dashboard' | translate }}</span></a>
+        <a routerLink="/host/listings" routerLinkActive="current"><app-icon name="city" /><span>{{ 'owner.listings' | translate }}</span></a>
+        <a routerLink="/host/bookings" routerLinkActive="current"><app-icon name="calendar" /><span>{{ 'hostBookings.title' | translate }}</span></a>
+        <a routerLink="/host/earnings" routerLinkActive="current"><app-icon name="trips" /><span>{{ 'earnings.title' | translate }}</span></a>
+        <a routerLink="/host/experiences" routerLinkActive="current"><app-icon name="star" /><span>{{ 'experience.host' | translate }}</span></a>
+        <a routerLink="/host/check-in" routerLinkActive="current"><app-icon name="ticket" /><span>{{ 'access.scan' | translate }}</span></a>
+        <a routerLink="/offers" routerLinkActive="current"><app-icon name="messages" /><span>{{ 'offers.title' | translate }}</span></a>
+      </div>
+    </nav>
+  }
   <router-outlet />
 }
-
-<router-outlet />
 
 <nav class="mobile-nav" [class.compact]="compactNav()" [attr.aria-label]="'nav.main' | translate">
   <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="exactPath" ariaCurrentWhenActive="page">
@@ -118,8 +159,8 @@
     <app-icon name="assistant" /><span>{{ 'nav.assistant' | translate }}</span>
   </a>
   @if (auth.user()) {
-    <a routerLink="/trips" routerLinkActive="current" ariaCurrentWhenActive="page">
-      <app-icon name="trips" /><span>{{ 'nav.trips' | translate }}</span>
+    <a [routerLink]="auth.hasRole('Host') ? '/host/bookings' : '/trips'" routerLinkActive="current" ariaCurrentWhenActive="page">
+      <app-icon name="trips" /><span>{{ (auth.hasRole('Host') ? 'hostBookings.title' : 'nav.trips') | translate }}</span>
     </a>
     <a routerLink="/support" routerLinkActive="current" ariaCurrentWhenActive="page">
       <app-icon name="messages" /><span>{{ 'nav.messages' | translate }}</span>
@@ -129,3 +170,17 @@
     <app-icon name="person" /><span>{{ 'account.profile' | translate }}</span>
   </a>
 </nav>
+
+@if (notificationsModal()) {
+  <div class="notif-modal-backdrop" (click)="notificationsModal.set(false)">
+    <div class="notif-modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="notif-modal-close" (click)="notificationsModal.set(false)" [attr.aria-label]="'details.close' | translate">
+        <app-icon name="close" />
+      </button>
+      <div class="notif-modal-body" (click)="notificationsModal.set(false)">
+        <app-notifications />
+      </div>
+    </div>
+  </div>
+}
+

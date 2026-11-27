@@ -3,7 +3,7 @@ import { Skeleton } from '../shared/skeleton/skeleton';
 import { CurrencyPipe } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HubConnection, HubConnectionBuilder, HttpTransportType } from '@microsoft/signalr';
 import { forkJoin, Observable, Subject, switchMap, catchError, EMPTY, tap } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
@@ -21,6 +21,7 @@ import { CheckoutActions } from '../payments/checkout-actions/checkout-actions';
 export class Offers {
   private readonly api = inject(NegotiationApi);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly destroy = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
   private connection?: HubConnection;
@@ -67,6 +68,21 @@ export class Offers {
         next: updated => { this.offer.set(updated); this.busy.set(false); this.load(); },
         error: () => { this.failure.set('offers.actionError'); this.busy.set(false); this.load(); },
       });
+  }
+
+  protected proceedToPayment(): void {
+    const offer = this.offer();
+    if (!offer || this.busy()) return;
+    this.busy.set(true);
+    this.failure.set('');
+    this.api.proceedToPayment(offer.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: updated => {
+        this.offer.set(updated);
+        this.busy.set(false);
+        if (updated.bookingId) void this.router.navigate(['/checkout/stays', updated.bookingId]);
+      },
+      error: () => { this.failure.set('offers.actionError'); this.busy.set(false); this.load(); },
+    });
   }
 
   protected send(event: SubmitEvent): void {

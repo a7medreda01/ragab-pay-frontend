@@ -1,9 +1,10 @@
+import { CatalogOptions } from '../catalog-options';
 import { Skeleton } from '../../shared/skeleton/skeleton';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CatalogService, ListingSearch } from '../catalog.service';
-import { Listing } from '../listing';
+import { Listing, listingDisplayPrice } from '../listing';
 import { ListingSheet } from '../listing-sheet/listing-sheet';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -13,6 +14,7 @@ import { Icon } from '../../core/icons/icon';
 import { cairoToday, DatePicker, nextCalendarDay } from '../../core/date-picker/date-picker';
 import { RegionMap } from '../region-map/region-map';
 import { Experiences } from '../../experiences/experiences';
+import { forkJoin, map } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +23,8 @@ import { Experiences } from '../../experiences/experiences';
   styleUrls: ['./discover-filters.css', './discover.css', './discover.mobile.css', './discover.desktop.css', './discover-search.css'],
 })
 export class Discover {
+  protected readonly settings = inject(CatalogOptions);
+  protected priceOf(item: Listing) { return listingDisplayPrice(item, this.i18n.language() === 'ar'); }
   private readonly catalog = inject(CatalogService);
   private readonly i18n = inject(I18nService);
   private readonly injector = inject(Injector);
@@ -76,9 +80,17 @@ export class Discover {
   protected readonly selected = signal<Listing | null>(null);
   protected readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly imageFallback = 'assets/listing-fallback.svg';
-  protected readonly categories = ['apartment', 'chalet', 'villa', 'corporate'];
+  protected get categories() {return this.settings.list('property').map(x=>x.slug);}
+  protected readonly amenities = signal('');
+  protected readonly filterCity = signal('');
+  protected readonly browsingSection = computed(() => this.query().get('browse') === '1');
+  private readonly groupedStays = computed(() => !this.browsingSection() && this.priceFilters().sort === 'newest');
+  private readonly sectionCards = viewChildren<ElementRef<HTMLElement>>('sectionCard');
   protected readonly shelves = computed(() => {
-    if (this.priceFilters().sort !== 'newest') return [{ type: 'all', listings: this.listings() }];
+    if (!this.groupedStays()) {
+      const listings = this.listings();
+      return listings.length ? [{ type: this.category() || 'all', listings }] : [];
+    }
     const groups = new Map<string, Listing[]>();
     for (const listing of this.listings()) {
       const group = groups.get(listing.category);
@@ -89,14 +101,40 @@ export class Discover {
   });
 
   constructor() {
+    afterNextRender(() => effect(onCleanup => {
+      const cards = this.sectionCards();
+      const observers = cards.map(({ nativeElement: card }) => {
+        if (typeof IntersectionObserver === 'undefined') {
+          card.classList.add('photos-visible');
+          return null;
+        }
+        const rail = card.closest('.shelf-cards');
+        const root = rail && getComputedStyle(rail).overflowX === 'auto' ? rail : null;
+        const observer = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .65)) return;
+          card.classList.add('photos-visible');
+          observer.disconnect();
+        }, { root, threshold: .65 });
+        observer.observe(card);
+        return observer;
+      });
+      onCleanup(() => observers.forEach(observer => observer?.disconnect()));
+    }, { injector: this.injector }));
     effect(() => { this.category(); this.page.set(1); });
     afterNextRender(() => effect(onCleanup => {
       this.retryCount();
       this.page.set(1);
       this.loadingMore.set(false);
       const requestVersion = ++this.requestVersion;
+      if (this.view() !== 'stays') return;
       this.status.set('loading');
-      const request = this.catalog.list(this.searchFilters(1)).subscribe({
+      const filters = this.searchFilters(1);
+      const results = this.groupedStays() && this.categories.length
+        ? forkJoin((filters.category ? [filters.category] : this.categories).map(category =>
+            this.catalog.list({ ...filters, category, pageSize: 5 })
+          )).pipe(map(sections => ({ items: sections.flatMap(section => section.items), totalPages: 1 })))
+        : this.catalog.list(filters);
+      const request = results.subscribe({
         next: response => {
           if (requestVersion !== this.requestVersion) return;
           this.listings.set(response.items);
@@ -153,19 +191,7 @@ export class Discover {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { category: category || null }, queryParamsHandling: 'merge' });
   }
 
-  protected onShelfScroll(event: Event): void {
-    const rail = event.currentTarget as HTMLElement;
-    const rect = rail.getBoundingClientRect();
-    const firstCard = rail.firstElementChild as HTMLElement | null;
-    if (!firstCard) return;
-    const cardRect = firstCard.getBoundingClientRect();
-    const atLeftEnd = getComputedStyle(rail).direction === 'rtl'
-      ? cardRect.right <= rect.right + 96
-      : cardRect.left <= rect.left + 96;
-    if (atLeftEnd) this.loadNextPage();
-  }
-
-  private loadNextPage(): void {
+  protected loadNextPage(): void {
     if (this.loadingMore() || this.status() !== 'ready' || this.page() >= this.totalPages()) return;
     const nextPage = this.page() + 1;
     const requestVersion = this.requestVersion;
@@ -185,9 +211,20 @@ export class Discover {
     });
   }
 
+  protected sectionPhotos(listings: Listing[]): string[] {
+    return Array.from(new Set([
+      ...listings.map(listing => listing.imageUrl),
+      ...listings.flatMap(listing => listing.galleryUrls ?? []),
+    ].filter(Boolean))).slice(0, 3);
+  }
+
+  protected scrollToSectionResults(): void {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   private searchFilters(page: number): ListingSearch {
     return {
-      ...this.submittedSearch(), ...this.priceFilters(), page,
+      ...this.submittedSearch(), destination: this.filterCity() || this.submittedSearch().destination, amenities: this.amenities(), ...this.priceFilters(), page,
       category: this.category() || undefined, language: this.i18n.language(),
     };
   }
@@ -207,6 +244,8 @@ export class Discover {
     const sort = selected === 'price_asc' || selected === 'price_desc' ? selected : 'newest';
     this.priceError.set(false);
     this.page.set(1);
+    this.filterCity.set(String(data.get('city') ?? ''));
+    this.amenities.set(data.getAll('amenity').join(','));
     this.priceFilters.set({ minimumPrice, maximumPrice, sort });
     panel.open = false;
     toggle.focus();
@@ -239,3 +278,4 @@ export class Discover {
     return url || this.imageFallback;
   }
 }
+

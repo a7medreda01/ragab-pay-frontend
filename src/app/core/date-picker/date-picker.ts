@@ -41,6 +41,10 @@ export class DatePicker implements ControlValueAccessor {
   readonly max = input('');
   readonly required = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly unavailable = input<string[]>([]);
+  readonly allowUnavailable = input(false, { transform: booleanAttribute });
+  readonly showAvailability = input(false, { transform: booleanAttribute });
+  protected readonly unavailableSet = computed(() => new Set(this.unavailable()));
   protected readonly formDisabled = signal(false);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
@@ -113,7 +117,9 @@ export class DatePicker implements ControlValueAccessor {
   }
 
   protected allowed(date: string): boolean {
-    return (!this.min() || date >= this.min()) && (!this.max() || date <= this.max());
+    if (!((!this.min() || date >= this.min()) && (!this.max() || date <= this.max()))) return false;
+    if (!this.allowUnavailable() && this.unavailableSet().has(date)) return false;
+    return true;
   }
 
   protected canNavigate(direction: number): boolean {

@@ -5,34 +5,52 @@
   @if (field) {
     <label>
       <span class="visually-hidden">{{ field.label | translate }}</span>
-      @switch (field.type) {
+      @if(field.key==='location'){
+        <input type="search" [placeholder]="settings.lang.language()==='ar'?'ابحث عن المدينة':'Search cities'" (input)="citySearch=$any($event.target).value">
+        <div class="feature-grid">@for(c of settings.list('city');track c.slug){@if((c.nameAr+' '+c.nameEn).toLowerCase().includes(citySearch.trim().toLowerCase())){
+        <button type="button" [attr.aria-pressed]="citySlug===c.slug" (click)="citySlug=c.slug;form.controls.location.setValue(c.nameAr)"><app-icon name="map"/>{{settings.label(c)}}</button>}}</div>
+        <input maxlength="240" [placeholder]="settings.lang.language()==='ar'?'الشارع ورقم المبنى':'Street and building number'" [value]="address" (input)="address=$any($event.target).value">
+      } @else { @switch (field.type) {
         @case ('select') {
-          <select [formControl]="form.controls[field.key]" required>
-            @for (category of categories; track category) {
-              <option [value]="category">{{ ('category.' + category) | translate }}</option>
-            }
-          </select>
+          <div class="feature-grid">@for(c of settings.list('property');track c.slug){<button type="button" [attr.aria-pressed]="form.controls.category.value===c.slug" (click)="form.controls.category.setValue(c.slug)"><app-icon [name]="c.icon"/>{{settings.label(c)}}</button>}</div>
         }
         @case ('textarea') {
           <textarea [formControl]="form.controls[field.key]" [attr.minlength]="field.min" [attr.maxlength]="field.max" rows="4" required></textarea>
         }
         @case ('number') {
-          <input [formControl]="form.controls[field.key]" type="number" [attr.min]="field.min" [attr.max]="field.max" step="1" required>
+          @if(field.key === 'guests'){
+            <div class="count-row"><strong>{{ 'host.guests' | translate }}</strong><div>
+              <button type="button" [disabled]="form.controls.guests.value <= 1" [attr.aria-label]="'− '+('host.guests' | translate)" (click)="form.controls.guests.setValue(form.controls.guests.value - 1)">−</button>
+              <output>{{form.controls.guests.value}}</output>
+              <button type="button" [disabled]="form.controls.guests.value >= 100" [attr.aria-label]="'+ '+('host.guests' | translate)" (click)="form.controls.guests.setValue(form.controls.guests.value + 1)">+</button>
+            </div></div>
+          } @else {
+          <input [formControl]="form.controls[field.key]" type="number" [attr.min]="field.min" [attr.max]="field.max" step="1" required> }
         }
         @default {
           <input [formControl]="form.controls[field.key]" [attr.minlength]="field.min" [attr.maxlength]="field.max" required>
         }
       }
+      }
     </label>
+    @if(field.key==='category'){<fieldset><legend>{{settings.lang.language()==='ar'?'خصوصية المسكن':'Privacy'}}</legend>
+    <div class="feature-grid">@for(o of privacyOptions;track o[0]){<button type="button" [attr.aria-pressed]="privacy===o[0]" (click)="privacy=o[0]"><app-icon [name]="o[0]==='entire'?'home':'bedroom'"/>{{o[settings.lang.language()==='ar'?1:2]}}</button>}</div></fieldset>}
+    @if(field.key==='guests'){@for(k of counts;track k){<div class="count-row"><strong>{{capacityNames[k][settings.lang.language()==='ar'?0:1]}}</strong><div>
+      <button type="button" [disabled]="capacity[k]===0" [attr.aria-label]="'− '+capacityNames[k][settings.lang.language()==='ar'?0:1]" (click)="capacity[k]=capacity[k]-1">−</button>
+      <output>{{capacity[k]}}</output>
+      <button type="button" [disabled]="capacity[k]>=100" [attr.aria-label]="'+ '+capacityNames[k][settings.lang.language()==='ar'?0:1]" (click)="capacity[k]=capacity[k]+1">+</button></div></div>}}
     @if (form.controls[field.key].invalid && form.controls[field.key].touched) {
       <p role="alert">{{ 'wizard.invalid' | translate }}</p>
     }
   } @else {
     @let item = form.getRawValue();
+    <h3>{{'listing.amenities'|translate}}</h3>
+    @for(g of settings.list('group');track g.slug){<h4>{{settings.label(g)}}</h4><div class="feature-grid">@for(a of settings.list('amenity');track a.slug){@if(a.groupSlug===g.slug){
+      <button type="button" [attr.aria-pressed]="amenities.has(a.slug)" (click)="amenities.has(a.slug)?amenities.delete(a.slug):amenities.add(a.slug)"><app-icon [name]="a.icon"/>{{settings.label(a)}}</button>}}</div>}
     <dl class="wizard-review">
       @for (detail of fields; track detail.key) {
         <dt>{{ detail.label | translate }}</dt>
-        <dd>{{ detail.key === 'category' ? (('category.' + item.category) | translate) : item[detail.key] }}</dd>
+        <dd>{{ detail.key === 'category' ? settings.name('property',item.category) : detail.key === 'location' ? settings.name('city',citySlug) : item[detail.key] }}</dd>
       }
     </dl>
     <p>{{ 'wizard.draftHelp' | translate }}</p>
@@ -43,3 +61,4 @@
     <button type="button" [disabled]="busy()" (click)="cancelled.emit()">{{ 'host.cancel' | translate }}</button>
   </div>
 </form>
+

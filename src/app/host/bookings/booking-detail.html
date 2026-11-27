@@ -1,0 +1,91 @@
+<main class="host-booking-detail" [attr.dir]="i18n.direction()">
+  <a class="back-link" routerLink="/host/bookings">
+    <app-icon name="back" />
+    <span>{{ 'hostBookings.title' | translate }}</span>
+  </a>
+
+  @if (loading()) {
+    <app-skeleton variant="dashboard" [label]="'state.loading' | translate" />
+  } @else if (failed() || !booking()) {
+    <section class="detail-card error-card" role="alert">
+      <h1>{{ 'adminBooking.notFound' | translate }}</h1>
+      <button type="button" (click)="load(routeId)">{{ 'state.retry' | translate }}</button>
+    </section>
+  } @else if (booking(); as item) {
+    <header class="detail-header detail-card">
+      <div class="detail-title-group">
+        <div class="detail-status-row">
+          <span class="status-pill" [attr.data-status]="item.status">{{ ('trips.status.' + item.status) | translate }}</span>
+          @if (item.acceptedByOwner) {
+            <span class="accepted-pill">{{ 'owner.acceptedBooking' | translate }}</span>
+          }
+        </div>
+        <h1>{{ item.listingName }}</h1>
+        <p class="detail-ref">{{ 'booking.reference' | translate }} <bdi>{{ item.id }}</bdi></p>
+      </div>
+      @if (item.canAccept) {
+        <button type="button" class="accept-btn" [disabled]="accepting()" (click)="accept()">
+          {{ 'owner.acceptBooking' | translate }}
+        </button>
+      }
+    </header>
+
+    @if (acceptError()) {
+      <p role="alert" class="error-banner">{{ 'state.error' | translate }}</p>
+    }
+
+    <a class="unit-link-card detail-card" [routerLink]="['/host/listings', item.listingId]">
+      @if (unit()?.imageUrl; as img) {
+        <img class="unit-thumb" [src]="img" [alt]="item.listingName" />
+      } @else {
+        <div class="unit-thumb unit-thumb-placeholder" aria-hidden="true">
+          <app-icon name="city" />
+        </div>
+      }
+      <div class="unit-info">
+        <span class="unit-label">{{ 'adminBooking.stay' | translate }}</span>
+        <strong>{{ item.listingName }}</strong>
+        @if (unit()?.location; as loc) {
+          <small>{{ loc }}</small>
+        }
+        @if (unit()?.nightlyRate; as rate) {
+          <small>{{ rate | currency:'EGP':i18n.text('currency.symbol'):'1.0-0':(i18n.language() === 'ar' ? 'ar-EG' : 'en-EG') }}</small>
+        }
+      </div>
+      <app-icon name="open" class="unit-open-icon" />
+    </a>
+
+    <section class="detail-card info-grid" [attr.aria-label]="'adminBooking.summary' | translate">
+      <div class="info-item">
+        <span>{{ 'booking.checkIn' | translate }}</span>
+        <strong><bdi>{{ item.checkIn }}</bdi></strong>
+      </div>
+      <div class="info-item">
+        <span>{{ 'booking.checkOut' | translate }}</span>
+        <strong><bdi>{{ item.checkOut }}</bdi></strong>
+      </div>
+      @if (nights() > 0) {
+        <div class="info-item">
+          <span>{{ i18n.language() === 'ar' ? 'عدد الليالي' : 'Nights' }}</span>
+          <strong>{{ nights() }}</strong>
+        </div>
+      }
+      <div class="info-item">
+        <span>{{ 'host.guests' | translate }}</span>
+        <strong>{{ item.guests }}</strong>
+      </div>
+      @if (item.checkedInAt) {
+        <div class="info-item">
+          <span>{{ 'access.checkedIn' | translate }}</span>
+          <strong><bdi>{{ localTime(item.checkedInAt) }}</bdi></strong>
+        </div>
+      }
+      @if (item.passRevoked) {
+        <div class="info-item">
+          <span>{{ 'access.revoked' | translate }}</span>
+          <strong>{{ 'access.revoked' | translate }}</strong>
+        </div>
+      }
+    </section>
+  }
+</main>

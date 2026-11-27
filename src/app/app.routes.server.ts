@@ -7,8 +7,13 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'stay/:id/about', renderMode: RenderMode.Server },
   { path: 'stay/:id', renderMode: RenderMode.Server },
   { path: 'host', renderMode: RenderMode.Client },
+  { path: 'host/listings/new', renderMode: RenderMode.Client },
+  { path: 'host/listings/:id/edit', renderMode: RenderMode.Client },
+  { path: 'host/listings/:id', renderMode: RenderMode.Client },
+  { path: 'host/listings', renderMode: RenderMode.Client },
   { path: 'host/check-in', renderMode: RenderMode.Client },
   { path: 'host/earnings', renderMode: RenderMode.Client },
+  { path: 'host/bookings/:id', renderMode: RenderMode.Client },
   { path: 'host/bookings', renderMode: RenderMode.Client },
   { path: 'host/experiences', renderMode: RenderMode.Client },
   { path: 'admin/experiences/:id', renderMode: RenderMode.Client },
@@ -20,6 +25,11 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'offers/:id', renderMode: RenderMode.Client },
   { path: 'admin/listings/:id', renderMode: RenderMode.Client },
   { path: 'admin/listings', renderMode: RenderMode.Client },
+  { path: 'admin/catalog-settings', renderMode: RenderMode.Client },
+  { path: 'admin/service-settings', renderMode: RenderMode.Client },
+  { path: 'payment-gateway', renderMode: RenderMode.Client },
+  { path: 'admin/owners/:id', renderMode: RenderMode.Client },
+  { path: 'admin/users/:id', renderMode: RenderMode.Client },
   { path: 'admin/users', renderMode: RenderMode.Client },
   { path: 'admin/booking-policy', renderMode: RenderMode.Client },
   { path: 'admin/reports', renderMode: RenderMode.Client },
@@ -46,9 +56,12 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'account/forgot-password', renderMode: RenderMode.Client },
   { path: 'account/reset-password', renderMode: RenderMode.Client },
   { path: 'account', renderMode: RenderMode.Client },
+  { path: 'admin/notifications', renderMode: RenderMode.Client },
   { path: 'admin', renderMode: RenderMode.Client },
   {
     path: '**',
     renderMode: RenderMode.Prerender
   }
 ];
+
+

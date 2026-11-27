@@ -25,6 +25,7 @@ import { TranslatePipe } from '../core/i18n/translate.pipe';
   styles: [`
     a,button { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--blue); font-size: 1.12rem; }
     button[aria-pressed=true] { color: #9b2447; }
+    :host(.detail-favorite) :is(a,button) { background: var(--glass-surface); font-size: 1.05rem; }
     :host(.save-control) a, :host(.save-control) button {
       width: 44px; height: 44px; min-width: 44px; min-height: 44px;
       border: 0; background: transparent; color: #fff; text-decoration: none;

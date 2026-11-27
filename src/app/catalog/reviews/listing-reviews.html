@@ -1,14 +1,15 @@
-@if (!preview() || busy() || error() || items().length > 0) {
-<section class="review-section" [class.full]="presentation() === 'full'" aria-labelledby="stay-reviews">
+@if (!preview() || visibleItems().length > 0) {
+<section class="review-section" [class.full]="presentation() === 'full'" [class.review-preview]="preview()" aria-labelledby="stay-reviews">
   <h2 id="stay-reviews">{{ 'reviews.title' | translate }}</h2>
-  @if (presentation() === 'full' && summary(); as data) {
+  @if (summary(); as data) {
     <div class="review-overview">
       <div class="overall-score"><app-icon name="star" class="filled" /> <strong>{{ data.average | number:'1.2-2' }}</strong></div>
       <p>{{ 'listing.reviewCount' | translate:{count:data.count} }}</p>
     </div>
+    @if (!preview()) {
     <div class="rating-breakdown">
       <div class="distribution">
-        <strong>{{ 'reviews.overall' | translate }}</strong>
+        <strong class="review-icon-label"><app-icon name="ratingBars" />{{ 'reviews.overall' | translate }}</strong>
         @for (band of distribution(); track band.star) {
           <div class="band">
             <span>{{ band.star }}</span>
@@ -19,23 +20,32 @@
       </div>
       @for (criterion of criteria; track criterion) {
         <div class="criterion">
-          <strong>{{ ('reviews.' + criterion) | translate }}</strong>
+          <strong class="review-icon-label"><app-icon [name]="criterionIcons[criterion]" />{{ ('reviews.' + criterion) | translate }}</strong>
           <span>{{ data[criterion].average | number:'1.1-1' }}</span>
         </div>
       }
     </div>
-    <h3 class="guest-heading">{{ 'reviews.guestVoices' | translate }}</h3>
+    }
+    <h3 class="guest-heading review-icon-label"><app-icon name="messages" />{{ 'reviews.guestVoices' | translate }}</h3>
     <div class="review-filters" [attr.aria-label]="'reviews.topScores' | translate" role="group">
       @for (criterion of criteria; track criterion) {
         @if (data[criterion].topCount) {
+          @if (preview()) {
+            <div class="review-score-chip">
+              <app-icon [name]="criterionIcons[criterion]" />
+              {{ ('reviews.' + criterion) | translate }} <span>{{ data[criterion].topCount }}</span>
+            </div>
+          } @else {
           <button type="button" [attr.aria-pressed]="activeCriterion() === criterion" (click)="filter(criterion)">
+            <app-icon [name]="criterionIcons[criterion]" />
             {{ ('reviews.' + criterion) | translate }} <span>{{ data[criterion].topCount }}</span>
           </button>
+          }
         }
       }
     </div>
   }
-  @if (busy()) { <app-skeleton variant="review" [label]="'state.loading' | translate" /> }
+  @if (!preview() && busy()) { <app-skeleton variant="review" [label]="'state.loading' | translate" /> }
   @if (error()) {
     <p role="alert">{{ 'state.error' | translate }}</p>
     <button type="button" (click)="load(offset())">{{ 'state.retry' | translate }}</button>
@@ -53,7 +63,7 @@
         </div>
       </header>
       <div class="review-meta">
-        @if (presentation() === 'full') {
+        @if (presentation() === 'full' || preview()) {
           <span class="review-stars" aria-hidden="true">
             @for (star of stars; track star; let index = $index) {
               <app-icon name="star" [class.filled]="index + .5 <= review.overall" />
@@ -68,7 +78,7 @@
         <summary>{{ 'reviews.criteria' | translate }}</summary>
         <dl class="scores">
           @for (criterion of criteria; track criterion) {
-            <div><dt>{{ ('reviews.' + criterion) | translate }}</dt><dd>{{ review[criterion] }} / 5</dd></div>
+            <div><dt class="review-icon-label"><app-icon [name]="criterionIcons[criterion]" />{{ ('reviews.' + criterion) | translate }}</dt><dd>{{ review[criterion] }} / 5</dd></div>
           }
         </dl>
       </details>
@@ -86,10 +96,10 @@
     @if (!busy() && !error()) { <p>{{ 'reviews.empty' | translate }}</p> }
   }
   </div>
-  @if (moreInPreview()) {
-    <a class="more-link" [routerLink]="['/stay', listingId(), 'reviews']"
-      [queryParams]="activeCriterion() ? { criterion: activeCriterion() } : null"
-      [attr.aria-label]="'detail.moreReviews' | translate">{{ 'detail.showMore' | translate }}</a>
+  @if (preview()) {
+    <a class="more-link" [routerLink]="['/stay', listingId(), 'reviews']">
+      {{ 'reviews.showAll' | translate:{count:summary()?.count ?? visibleItems().length} }}
+    </a>
   }
   @if (!preview()) {
     @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 10)">{{ 'trips.previous' | translate }}</button> }

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { catchError, map, of } from 'rxjs';
 
 export interface MapRegion {
   slug: string; nameAr: string; nameEn: string;
@@ -9,13 +10,23 @@ export interface MapPin { id: string; name: string; nightlyRate: number; latitud
 export interface RegionPins { region: MapRegion; pins: MapPin[]; truncated: boolean; }
 export interface PublicMapPoint { regionSlug: string; latitude: number; longitude: number; }
 export interface MapTiles { template: string | null; attribution: string | null; attributionUrl: string | null; }
+const defaultTiles: MapTiles = {
+  template: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '© OpenStreetMap contributors',
+  attributionUrl: 'https://www.openstreetmap.org/copyright',
+};
 
 @Injectable({ providedIn: 'root' })
 export class RegionMapApi {
   private readonly http = inject(HttpClient);
   private readonly regionsUrl = '/api/v1/regions';
   regions() { return this.http.get<MapRegion[]>(this.regionsUrl); }
-  tiles() { return this.http.get<MapTiles>(this.regionsUrl + '/tiles'); }
+  tiles() {
+    return this.http.get<MapTiles>(this.regionsUrl + '/tiles').pipe(
+      map(source => source?.template?.startsWith('https://') ? source : defaultTiles),
+      catchError(() => of(defaultTiles)),
+    );
+  }
   map(slug: string, language: string, category: string) {
     return this.http.get<RegionPins>(this.regionsUrl + '/' + encodeURIComponent(slug) + '/map', {
       params: category ? { language, category } : { language },

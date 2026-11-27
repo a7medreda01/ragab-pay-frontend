@@ -1,5 +1,24 @@
 <main class="profile-page" [attr.dir]="i18n.direction()">
-  <header class="profile-hero"><span class="profile-avatar">{{ auth.user()?.firstName?.slice(0,1) }}</span><div><p class="profile-eyebrow">{{ 'account.profile' | translate }}</p><h1>{{ 'account.welcome' | translate:{name:auth.user()?.firstName ?? ''} }}</h1><p class="profile-email" dir="ltr">{{ auth.user()?.email }}</p></div><button class="logout-button" type="button" (click)="logout()">{{ 'account.logout' | translate }}</button></header>
+  <header class="profile-hero">
+    <label class="photo-upload">
+      @if (auth.user()?.profileImageUrl; as photo) { <img class="profile-avatar" [src]="photo" alt="" width="68" height="68"> }
+      @else { <span class="profile-avatar" aria-hidden="true">{{ auth.user()?.firstName?.slice(0,1) }}</span> }
+      <span class="photo-edit-mark" aria-hidden="true">✎</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="photoBusy()"
+        [attr.aria-label]="'account.photoChange' | translate"
+        (change)="uploadPhoto(photoInput.files?.[0]); photoInput.value = ''" #photoInput>
+    </label>
+    <div class="profile-identity">
+      <p class="profile-eyebrow">{{ 'account.profile' | translate }}</p>
+      <div class="profile-name-row">
+        <h1>{{ 'account.welcome' | translate:{name:auth.user()?.firstName ?? ''} }}</h1>
+        <button class="logout-button" type="button" (click)="logout()">{{ 'account.logout' | translate }}</button>
+      </div>
+      <p class="profile-email" dir="ltr">{{ auth.user()?.email }}</p>
+      @if (photoBusy()) { <p role="status">{{ 'account.photoUploading' | translate }}</p> }
+      @if (photoFailure()) { <p class="photo-error" role="alert">{{ 'state.error' | translate }}</p> }
+    </div>
+  </header>
   <section class="profile-section">
     <details class="profile-edit">
       <summary>{{ 'account.editDetails' | translate }}</summary>
@@ -18,10 +37,20 @@
     </details>
   </section>
   <section class="profile-section"><h2>{{ 'account.quickLinks' | translate }}</h2><div class="profile-links">
-    <a routerLink="/trips"><app-icon name="trips"/><span><strong>{{ 'nav.trips' | translate }}</strong><small>{{ 'account.tripsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
-    <a routerLink="/favorites"><app-icon name="heart"/><span><strong>{{ 'favorites.title' | translate }}</strong><small>{{ 'account.favoritesHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
-    <a routerLink="/account/notifications"><app-icon name="messages"/><span><strong>{{ 'notice.title' | translate }}</strong><small>{{ 'account.notificationsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
-    <a routerLink="/account/verification"><app-icon name="check"/><span><strong>{{ 'kyc.title' | translate }}</strong><small>{{ 'account.verificationHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
-    @if (auth.hasRole('Host','Admin')) { <a routerLink="/host"><app-icon name="home"/><span><strong>{{ 'nav.hosting' | translate }}</strong><small>{{ 'account.hostHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a> }
+    @if (auth.hasRole('Host')) {
+      <a routerLink="/host"><app-icon name="home"/><span><strong>{{ 'owner.dashboard' | translate }}</strong><small>{{ 'account.hostHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/host/bookings"><app-icon name="calendar"/><span><strong>{{ 'hostBookings.title' | translate }}</strong><small>{{ 'owner.bookingsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/host/listings"><app-icon name="city"/><span><strong>{{ 'owner.listings' | translate }}</strong><small>{{ 'owner.listingsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/offers"><app-icon name="messages"/><span><strong>{{ 'offers.title' | translate }}</strong><small>{{ 'offers.emptyHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/host/earnings"><app-icon name="trips"/><span><strong>{{ 'earnings.title' | translate }}</strong><small>{{ 'owner.earningsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/account/notifications"><app-icon name="bell"/><span><strong>{{ 'notice.title' | translate }}</strong><small>{{ 'account.notificationsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/account/verification"><app-icon name="check"/><span><strong>{{ 'kyc.title' | translate }}</strong><small>{{ 'account.verificationHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+    } @else {
+      <a routerLink="/trips"><app-icon name="trips"/><span><strong>{{ 'nav.trips' | translate }}</strong><small>{{ 'account.tripsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/offers"><app-icon name="messages"/><span><strong>{{ 'offers.title' | translate }}</strong><small>{{ 'offers.emptyHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/favorites"><app-icon name="heart"/><span><strong>{{ 'favorites.title' | translate }}</strong><small>{{ 'account.favoritesHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/account/notifications"><app-icon name="bell"/><span><strong>{{ 'notice.title' | translate }}</strong><small>{{ 'account.notificationsHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+      <a routerLink="/account/verification"><app-icon name="check"/><span><strong>{{ 'kyc.title' | translate }}</strong><small>{{ 'account.verificationHint' | translate }}</small></span><app-icon name="back" class="link-arrow"/></a>
+    }
   </div></section>
 </main>

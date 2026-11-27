@@ -18,6 +18,9 @@ export class BookingApi {
   private readonly url = '/api/v1/bookings';
 
   quote(stay: StayRequest) { return this.http.post<BookingQuote>(this.url + '/quote', stay); }
+  availability(listingId: string, start: string, end: string) {
+    return this.http.get<string[]>(this.url + '/availability', { params: { listingId, start, end } });
+  }
   reserve(stay: StayRequest, key: string, total: number) {
     return this.http.post<BookingReceipt>(this.url, stay, {
       headers: { 'Idempotency-Key': key, 'Expected-Total': total.toFixed(2) },

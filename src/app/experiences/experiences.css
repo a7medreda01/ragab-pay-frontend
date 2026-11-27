@@ -57,3 +57,19 @@
 @media (min-width: 1500px) { .experience-explorer .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* Detail and booking */
+
+.operations .admin-experience-image {
+  width: 220px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.experience-detail-section { padding: 12px 14px; border-radius: 12px; }
+.experience-detail-section h3 { font-size: 0.92rem; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; color: #0f2942; }
+.experience-detail-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.experience-detail-list li { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; color: #1e293b; padding: 4px 10px; border-radius: 999px; font-size: 0.84rem; }
+
+

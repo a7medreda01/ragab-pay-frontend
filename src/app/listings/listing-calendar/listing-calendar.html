@@ -1,10 +1,55 @@
-<details>
-  <summary>{{ 'calendar.title' | translate }}</summary>
-  <form (submit)="submit($event)" (input)="calendar.set(null)">
+<div class="cal-wrap">
+  <form class="weekend-box" (submit)="saveWeekendRate($event)">
+    <div class="weekend-info">
+      <strong>{{ ar ? 'سعر نهاية الأسبوع (الجمعة والسبت)' : 'Weekend rate (Fri & Sat)' }}</strong>
+      <small>{{ ar ? 'اتركه فارغاً لاستخدام السعر الأساسي للوحدة (' + (baseRate() ?? '') + ')' : 'Leave empty to use base nightly rate' }}</small>
+    </div>
+    <div class="weekend-controls">
+      <input type="number" min="1" max="1000000" [value]="weekendDraft()" (input)="weekendDraft.set($any($event.target).value)" [placeholder]="ar ? 'سعر الليلة في الويك إند' : 'Weekend price'">
+      <button type="submit" class="save-btn" [class.is-saved]="weekendSaved()" [disabled]="weekendBusy()">
+        {{ (weekendSaved() ? 'catalogAdmin.saved' : 'host.save') | translate }}
+      </button>
+    </div>
+  </form>
+
+  <div class="cal-nav">
+    <button type="button" [disabled]="busy()" (click)="shiftMonth(-1)">‹</button>
+    <strong>{{ monthLabel() }}</strong>
+    <button type="button" [disabled]="busy()" (click)="shiftMonth(1)">›</button>
+  </div>
+
+  <div class="cal-legend">
+    <span><i class="dot dot-avail"></i> {{ ar ? 'متاح' : 'Available' }}</span>
+    <span><i class="dot dot-unavail"></i> {{ ar ? 'مغلق / محجوز' : 'Unavailable' }}</span>
+    <span><i class="dot dot-rate"></i> {{ ar ? 'سعر مخصص / ويك إند' : 'Custom / Weekend rate' }}</span>
+  </div>
+
+  <div class="cal-grid">
+    @for (cell of daysGrid(); track $index) {
+      @if (!cell.iso) {
+        <span class="cal-empty"></span>
+      } @else {
+        <button type="button" class="cal-day"
+          [disabled]="cell.past"
+          [class.is-past]="cell.past"
+          [class.is-unavail]="cell.unavailable"
+          [class.has-rate]="cell.rate !== undefined"
+          [class.is-selected]="cell.iso === selectedStart() || cell.iso === selectedEnd() || (selectedStart() && selectedEnd() && cell.iso > selectedStart() && cell.iso < selectedEnd())"
+          (click)="pickDay(cell.iso)">
+          <span class="day-num">{{ cell.day }}</span>
+          @if (cell.rate !== undefined) { <small class="day-rate">{{ cell.rate }}</small> }
+        </button>
+      }
+    }
+  </div>
+
+  <form class="cal-form" (submit)="submit($event)">
     <fieldset [disabled]="busy()">
-      <app-date-picker #start name="start" [label]="'calendar.start' | translate" required />
-      <app-date-picker name="end" [label]="'calendar.end' | translate" [min]="start.value()" required />
-      <label>{{ 'calendar.rate' | translate }} <input name="rate" type="number" min="1" max="1000000" step="0.01"></label>
+      <div class="cal-inputs">
+        <app-date-picker #start name="start" [label]="'calendar.start' | translate" [value]="selectedStart()" required />
+        <app-date-picker name="end" [label]="'calendar.end' | translate" [min]="start.value()" [value]="selectedEnd()" required />
+        <label>{{ 'calendar.rate' | translate }} <input name="rate" type="number" min="1" max="1000000" step="0.01"></label>
+      </div>
       <div class="actions">
         <button type="submit" value="read">{{ 'calendar.read' | translate }}</button>
         <button type="submit" value="block">{{ 'calendar.block' | translate }}</button>
@@ -14,15 +59,20 @@
       </div>
     </fieldset>
   </form>
-  @if (error()) { <p role="alert">{{ error() | translate }}</p> }
-  @if (calendar(); as data) {
-    <div role="status">
-      <p>{{ 'calendar.unavailable' | translate }}: {{ data.unavailable.length }}</p>
-      @if (data.unavailable.length) { <p><bdi>{{ data.unavailable.join(', ') }}</bdi></p> }
-      <p>{{ 'calendar.overrides' | translate }}: {{ data.rates.length }}</p>
-      @for (rate of data.rates; track rate.date) {
-        <p><bdi>{{ rate.date }}</bdi> · <bdi>{{ rate.rate }}</bdi></p>
-      }
+
+  @if (calendar()?.rates?.length) {
+    <div class="custom-rates-list">
+      <h4>{{ 'calendar.overrides' | translate }}</h4>
+      <div class="rates-chips">
+        @for (r of calendar()!.rates; track r.date) {
+          <span class="rate-chip">
+            <bdi>{{ r.date }}</bdi> · <strong>{{ r.rate }}</strong>
+            <button type="button" [disabled]="busy()" (click)="removeCustomDay(r.date)" [attr.aria-label]="ar ? 'إزالة' : 'Remove'">×</button>
+          </span>
+        }
+      </div>
     </div>
   }
-</details>
+
+  @if (error()) { <p class="problem" role="alert">{{ error() | translate }}</p> }
+</div>

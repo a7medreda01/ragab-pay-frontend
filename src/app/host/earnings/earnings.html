@@ -1,37 +1,223 @@
-<main>
-  @let locale = i18n.language() === 'ar' ? 'ar-EG' : 'en-EG';
+<main class="earnings-page" [attr.dir]="i18n.direction()">
+  @let ar = i18n.language() === 'ar';
+  @let locale = ar ? 'ar-EG' : 'en-EG';
   @let symbol = i18n.text('currency.symbol');
-  <a routerLink="/host">{{ 'host.title' | translate }}</a>
-  <h1>{{ 'earnings.title' | translate }}</h1>
-  @if (status()) { <p role="status">{{ status() | translate }}</p> }
+  <a class="back-pill" routerLink="/host">{{ 'host.title' | translate }}</a>
+  <header class="earnings-header">
+    <h1>{{ 'earnings.title' | translate }}</h1>
+    <p>{{ ar ? 'تظل الأرباح معلقة حتى تاريخ الدخول وتأكيد وصول العميل، ثم تصبح متاحة لطلب السحب ومراجعة الإدارة.' : 'Earnings remain held until check-in is confirmed, then become available for withdrawal requests.' }}</p>
+  </header>
+
+  @if (status()) { <p class="status-banner" role="status">{{ status() | translate }}</p> }
+
   @if (failed()) {
-    <p role="alert">{{ 'state.error' | translate }}</p>
-    <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
+    <div class="error-box" role="alert">
+      <p>{{ 'state.error' | translate }}</p>
+      <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
+    </div>
   } @else if (balance(); as rows) {
-    @for (row of rows; track row.simulation) {
-      <section>
-        <h2>{{ (row.simulation ? 'earnings.simulated' : 'earnings.sandbox') | translate }}</h2>
-        <dl>
-          <div><dt>{{ 'earnings.held' | translate }}</dt><dd>{{ row.held | currency:'EGP':symbol:'1.2-2':locale }}</dd></div>
-          <div><dt>{{ 'earnings.released' | translate }}</dt><dd>{{ row.released | currency:'EGP':symbol:'1.2-2':locale }}</dd></div>
-        </dl>
-        @if (row.released > 0) {
-          <button type="button" [disabled]="busy()" (click)="request(row)">{{ 'payout.request' | translate }}</button>
+    <div class="balance-grid">
+      @for (row of rows; track $index) {
+        <section class="balance-card">
+          <div class="balance-card-head">
+            <div>
+              <h2>{{ ar ? 'محفظة الأرباح والمستحقات' : 'Earnings wallet' }}</h2>
+              <small class="wallet-sub">{{ ar ? 'يمكنك سحب أي مبلغ متاح جزئياً أو بالكامل' : 'Withdraw any partial or full available amount' }}</small>
+            </div>
+            @if (row.released > 0) {
+              <button type="button" class="withdraw-btn" [disabled]="busy()" (click)="openWithdraw(row)">{{ ar ? 'طلب سحب مستحقات' : 'Request withdrawal' }}</button>
+            }
+          </div>
+          <dl class="balance-stats">
+            <div class="stat-box held">
+              <dt>{{ ar ? 'قيد الحجز (معلق)' : 'Held until check-in' }}</dt>
+              <dd>{{ row.held | currency:'EGP':symbol:'1.2-2':locale }}</dd>
+            </div>
+            <div class="stat-box released">
+              <dt>{{ ar ? 'متاح للسحب الآن' : 'Available to withdraw' }}</dt>
+              <dd>{{ row.released | currency:'EGP':symbol:'1.2-2':locale }}</dd>
+            </div>
+            @if ((row.pendingPayout ?? 0) > 0) {
+              <div class="stat-box pending-box">
+                <dt>{{ ar ? 'طلبات سحب قيد المراجعة' : 'Pending review' }}</dt>
+                <dd>{{ row.pendingPayout | currency:'EGP':symbol:'1.2-2':locale }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      } @empty { <p class="empty-note">{{ 'earnings.empty' | translate }}</p> }
+    </div>
+
+    @if (ledger().length) {
+      <section class="history-section">
+        <h2>{{ ar ? 'سجل الأرباح التفصيلي' : 'Earnings ledger' }}</h2>
+        <div class="history-grid">
+          @for (item of ledger(); track item.id) {
+            <button type="button" class="history-card" (click)="selectedLedger.set(item)">
+              <div class="card-info">
+                <strong>{{ item.amount | currency:'EGP':symbol:'1.2-2':locale }}</strong>
+                <small>{{ item.title }} · {{ item.kind === 'Stay' ? (ar ? 'إقامة' : 'Stay') : (ar ? 'خدمة' : 'Service') }}</small>
+              </div>
+              <span class="state-pill" [attr.data-state]="item.status">
+                {{ ledgerStatusLabel(item.status) }}
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (history().length || offset() > 0) {
+      <section class="history-section">
+        <h2>{{ ar ? 'طلبات السحب وسجل الصرف' : 'Withdrawal requests' }}</h2>
+        <div class="history-grid">
+          @for (item of history(); track item.id) {
+            <button type="button" class="history-card" (click)="selectedPayout.set(item)">
+              <div class="card-info">
+                <strong>{{ item.amount | currency:'EGP':symbol:'1.2-2':locale }}</strong>
+                <small>
+                  {{ methodLabel(item.payoutMethod) }}
+                  @if (item.payoutDestination) { · <bdi>{{ item.payoutDestination }}</bdi> }
+                  · <bdi>{{ formatDate(item.requestedAt) }}</bdi>
+                </small>
+                @if (item.adminNote) {
+                  <span class="note-snippet" [class.rejected-note]="item.state === 'Rejected'">
+                    {{ ar ? 'ملاحظة الإدارة:' : 'Admin note:' }} {{ item.adminNote }}
+                  </span>
+                }
+              </div>
+              <span class="state-pill" [attr.data-state]="item.state">{{ ('payout.state.' + item.state) | translate }}</span>
+            </button>
+          }
+        </div>
+        @if (offset() > 0 || history().length === 50) {
+          <div class="pager">
+            @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
+            @if (history().length === 50) { <button type="button" [disabled]="busy()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
+          </div>
         }
       </section>
-    } @empty { <p>{{ 'earnings.empty' | translate }}</p> }
-    @if (history().length || offset() > 0) {
-      <h2>{{ 'payout.history' | translate }}</h2>
-      @for (item of history(); track item.id) {
-        <section>
-          <p>{{ (item.simulation ? 'earnings.simulated' : 'earnings.sandbox') | translate }}</p>
-          <p>{{ ('payout.state.' + item.state) | translate }} · {{ item.amount | currency:'EGP':symbol:'1.2-2':locale }}</p>
-        </section>
-      }
-      @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 50)">{{ 'trips.previous' | translate }}</button> }
-      @if (history().length === 50) { <button type="button" [disabled]="busy()" (click)="load(offset() + 50)">{{ 'trips.next' | translate }}</button> }
     }
   } @else {
     <app-skeleton variant="dashboard" [label]="'state.loading' | translate" />
+  }
+
+  @if (modalTarget(); as target) {
+    <div class="modal-backdrop" (click)="closeWithdraw()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2>{{ ar ? 'طلب سحب مستحقات' : 'Request withdrawal' }}</h2>
+          <button type="button" class="close-btn" (click)="closeWithdraw()">×</button>
+        </div>
+
+        <div class="avail-chip">
+          <span>{{ ar ? 'الرصيد المتاح للسحب:' : 'Available balance:' }}</span>
+          <strong>{{ target.released | currency:'EGP':symbol:'1.2-2':locale }}</strong>
+        </div>
+
+        @if (modalError()) {
+          <p class="modal-err" role="alert">{{ modalError() }}</p>
+        }
+
+        <form class="withdraw-form" (submit)="submitWithdraw($event)">
+          <label>
+            <span>{{ ar ? 'المبلغ المراد سحبه (ج.م.)' : 'Withdrawal amount (EGP)' }}</span>
+            <input name="amount" type="number" min="1" [max]="target.released" step="0.01" dir="ltr" [(ngModel)]="withdrawAmount" required>
+          </label>
+          <div class="preset-row">
+            <button type="button" class="preset-chip" (click)="setPercent(target, 0.25)">25%</button>
+            <button type="button" class="preset-chip" (click)="setPercent(target, 0.5)">50%</button>
+            <button type="button" class="preset-chip" (click)="setPercent(target, 1)">{{ ar ? 'كامل المبلغ' : 'Full amount' }}</button>
+          </div>
+
+          <label>
+            <span>{{ ar ? 'طريقة السحب' : 'Withdrawal method' }}</span>
+            <select name="method" [(ngModel)]="payoutMethod">
+              <option value="vodafone">{{ ar ? 'فودافون كاش' : 'Vodafone Cash' }}</option>
+              <option value="instapay">{{ ar ? 'إنستاباي (InstaPay)' : 'InstaPay' }}</option>
+              <option value="bank">{{ ar ? 'تحويل بنكي' : 'Bank transfer' }}</option>
+            </select>
+          </label>
+
+          @if (payoutMethod === 'vodafone') {
+            <label>
+              <span>{{ ar ? 'رقم محفظة فودافون كاش' : 'Vodafone Cash number' }}</span>
+              <input name="phone" type="tel" dir="ltr" [(ngModel)]="payoutPhone" required placeholder="010xxxxxxxx">
+            </label>
+          } @else if (payoutMethod === 'instapay') {
+            <label>
+              <span>{{ ar ? 'عنوان إنستاباي أو رقم الهاتف' : 'InstaPay IPA or phone' }}</span>
+              <input name="instapay" type="text" dir="ltr" [(ngModel)]="payoutInstapay" required placeholder="name@instapay">
+            </label>
+          } @else {
+            <label>
+              <span>{{ ar ? 'اسم البنك' : 'Bank name' }}</span>
+              <input name="bankName" type="text" [(ngModel)]="payoutBankName" required>
+            </label>
+            <label>
+              <span>{{ ar ? 'رقم الحساب أو IBAN' : 'Account number / IBAN' }}</span>
+              <input name="iban" type="text" dir="ltr" [(ngModel)]="payoutIban" required>
+            </label>
+          }
+
+          <div class="modal-actions">
+            <button type="submit" class="withdraw-btn" [disabled]="busy()">{{ ar ? 'إرسال طلب السحب للمراجعة' : 'Submit request' }}</button>
+            <button type="button" class="cancel-btn" (click)="closeWithdraw()">{{ 'host.cancel' | translate }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (selectedPayout(); as p) {
+    <div class="modal-backdrop" (click)="selectedPayout.set(null)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2>{{ ar ? 'تفاصيل طلب السحب' : 'Withdrawal details' }}</h2>
+          <button type="button" class="close-btn" (click)="selectedPayout.set(null)">×</button>
+        </div>
+        <dl class="detail-list">
+          <div><dt>{{ 'adminBooking.amount' | translate }}</dt><dd><strong>{{ p.amount | currency:'EGP':symbol:'1.2-2':locale }}</strong></dd></div>
+          <div><dt>{{ 'adminSearch.status' | translate }}</dt><dd><span class="state-pill" [attr.data-state]="p.state">{{ ('payout.state.' + p.state) | translate }}</span></dd></div>
+          <div><dt>{{ ar ? 'طريقة السحب' : 'Method' }}</dt><dd>{{ methodLabel(p.payoutMethod) }}</dd></div>
+          @if (p.payoutDestination) {
+            <div><dt>{{ ar ? 'بيانات الحساب' : 'Destination' }}</dt><dd dir="ltr">{{ p.payoutDestination }}</dd></div>
+          }
+          <div><dt>{{ ar ? 'تاريخ الطلب' : 'Requested at' }}</dt><dd><bdi>{{ formatDate(p.requestedAt) }}</bdi></dd></div>
+          @if (p.reviewedAt) {
+            <div><dt>{{ ar ? 'تاريخ المراجعة' : 'Reviewed at' }}</dt><dd><bdi>{{ formatDate(p.reviewedAt) }}</bdi></dd></div>
+          }
+          @if (p.providerReference) {
+            <div><dt>{{ ar ? 'مرجع العملية' : 'Transfer reference' }}</dt><dd dir="ltr">{{ p.providerReference }}</dd></div>
+          }
+          <div><dt>{{ 'booking.reference' | translate }}</dt><dd dir="ltr">#{{ p.id.slice(0, 8).toUpperCase() }}</dd></div>
+        </dl>
+        @if (p.adminNote) {
+          <div class="admin-note-box" [class.rejected]="p.state === 'Rejected'">
+            <strong>{{ ar ? 'ملاحظة الإدارة:' : 'Admin note:' }}</strong>
+            <p>{{ p.adminNote }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (selectedLedger(); as item) {
+    <div class="modal-backdrop" (click)="selectedLedger.set(null)">
+      <section class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <header class="modal-head">
+          <h2>{{ ar ? 'تفاصيل سجل الربح' : 'Earning details' }}</h2>
+          <button type="button" class="close-btn" (click)="selectedLedger.set(null)" aria-label="Close">×</button>
+        </header>
+        <dl class="detail-list">
+          <div><dt>{{ ar ? 'العنصر' : 'Item' }}</dt><dd>{{ item.title }}</dd></div>
+          <div><dt>{{ ar ? 'النوع' : 'Type' }}</dt><dd>{{ item.kind === 'Stay' ? (ar ? 'إقامة' : 'Stay') : (ar ? 'خدمة' : 'Service') }}</dd></div>
+          <div><dt>{{ ar ? 'المبلغ الصافي' : 'Net amount' }}</dt><dd><strong>{{ item.amount | currency:'EGP':symbol:'1.2-2':locale }}</strong></dd></div>
+          <div><dt>{{ ar ? 'تاريخ الدخول' : 'Check-in date' }}</dt><dd dir="ltr">{{ item.checkInDate }}</dd></div>
+          <div><dt>{{ ar ? 'حالة الاستحقاق' : 'Status' }}</dt><dd><span class="state-pill" [attr.data-state]="item.status">{{ ledgerStatusLabel(item.status) }}</span></dd></div>
+          <div><dt>{{ ar ? 'رقم المرجع' : 'Reference ID' }}</dt><dd dir="ltr">#{{ item.id.slice(0, 8).toUpperCase() }}</dd></div>
+        </dl>
+      </section>
+    </div>
   }
 </main>

@@ -6,8 +6,10 @@ import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { I18nService } from '../core/i18n/i18n.service';
 import { AuthService } from '../core/auth/auth.service';
 
+import { Icon } from '../core/icons/icon';
+
 interface Verification { id: string; documentType: string; status: string; reviewNote?: string; }
-@Component({ imports: [RouterLink, TranslatePipe, Skeleton], templateUrl: './verification.html', styleUrl: './verification.css' })
+@Component({ imports: [RouterLink, TranslatePipe, Skeleton, Icon], templateUrl: './verification.html', styleUrl: './verification.css' })
 export class VerificationPage {
   private readonly http = inject(HttpClient);
   protected readonly i18n = inject(I18nService);

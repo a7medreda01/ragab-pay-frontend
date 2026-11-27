@@ -35,6 +35,7 @@ export class ListingSheet {
 
   constructor() {
     afterNextRender(() => {
+      if (this.listing().reviewPreview) return;
       this.catalog.getById(this.listing().id, this.i18n.language())
         .pipe(takeUntilDestroyed(this.destroy)).subscribe({
           next: listing => this.refreshed.set(listing),

@@ -70,7 +70,7 @@ export class ListingSection {
         this.listing.set(null);
         this.error.set(!id);
         if (!id) return;
-        const request = this.catalog.getById(id, language).subscribe({
+        const request = this.catalog.getById(id, language, false).subscribe({
           next: listing => this.listing.set(listing),
           error: () => this.error.set(true),
         });

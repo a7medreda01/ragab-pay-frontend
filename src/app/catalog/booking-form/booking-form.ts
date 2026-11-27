@@ -1,11 +1,12 @@
 import { DatePicker, cairoToday, nextCalendarDay } from '../../core/date-picker/date-picker';
 import { CurrencyPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { BookingApi, BookingQuote, BookingReceipt, StayRequest } from '../../core/bookings/booking-api';
+import { PaymentIntentService } from '../../payments/payment-gateway/payment-intent.service';
 import { NegotiationApi } from '../../core/bookings/negotiation-api';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -23,7 +24,9 @@ export class BookingForm {
   protected readonly today = cairoToday();
   protected readonly nextDay = nextCalendarDay;
   readonly listing = input.required<Listing>();
+  private readonly http = inject(HttpClient);
   private readonly api = inject(BookingApi);
+  private readonly paymentIntents = inject(PaymentIntentService);
   private readonly negotiations = inject(NegotiationApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -36,13 +39,21 @@ export class BookingForm {
   protected readonly quote = signal<BookingQuote | null>(null);
   protected readonly receipt = signal<BookingReceipt | null>(null);
   protected readonly negotiable = signal(false);
+  protected readonly unavailableDates = signal<string[]>([]);
+  protected readonly selectedPeriod = signal<'Night' | 'Week' | 'Month' | 'Year'>('Night');
   private attempt: { stay: StayRequest; key: string } | null = null;
 
   constructor() {
     afterNextRender(() => {
-      this.negotiations.enabled(this.listing().id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      const id = this.listing().id;
+      this.negotiations.enabled(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: setting => this.negotiable.set(setting.enabled),
         error: () => this.negotiable.set(false),
+      });
+      const end = new Date(new Date(this.today + 'T00:00:00Z').valueOf() + 180 * 86_400_000).toISOString().slice(0, 10);
+      this.api.availability(id, this.today, end).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: dates => this.unavailableDates.set(dates),
+        error: () => {},
       });
     });
   }
@@ -54,13 +65,36 @@ export class BookingForm {
     this.error.set('');
     this.negotiations.create(this.attempt.stay, Number(subtotal)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: offer => { this.saving.set(false); void this.router.navigate(['/offers', offer.id]); },
-      error: () => { this.saving.set(false); this.error.set('offers.actionError'); },
+      error: (err: HttpErrorResponse) => {
+        this.saving.set(false);
+        const msg = String(err.error?.error ?? err.error?.message ?? err.error?.detail ?? '');
+        this.error.set(err.status === 400 || msg.includes('OfferBelowMinimum') ? 'offers.belowMinimum' : 'offers.actionError');
+      },
     });
   }
 
   protected clearQuote(): void {
     this.quote.set(null);
     this.error.set('');
+  }
+
+  protected selectPeriod(period: 'Night' | 'Week' | 'Month' | 'Year', arrival: DatePicker, departure: DatePicker): void {
+    this.selectedPeriod.set(period);
+    this.applyPeriodDates(period, arrival, departure);
+    this.clearQuote();
+  }
+
+  protected onArrivalChange(arrival: DatePicker, departure: DatePicker): void {
+    if (this.selectedPeriod() !== 'Night') this.applyPeriodDates(this.selectedPeriod(), arrival, departure);
+    this.clearQuote();
+  }
+
+  private applyPeriodDates(period: 'Night' | 'Week' | 'Month' | 'Year', arrival: DatePicker, departure: DatePicker): void {
+    const start = arrival.value() || this.today;
+    if (!arrival.value()) arrival.value.set(start);
+    const days = period === 'Year' ? 365 : period === 'Month' ? 30 : period === 'Week' ? 7 : 1;
+    const end = new Date(new Date(start + 'T00:00:00Z').valueOf() + days * 86_400_000).toISOString().slice(0, 10);
+    departure.value.set(end);
   }
 
   protected async signIn(event: SubmitEvent, prompt: HTMLDialogElement): Promise<void> {
@@ -108,25 +142,21 @@ export class BookingForm {
   protected reserve(priceDialog: HTMLDialogElement): void {
     const price = this.quote();
     if (!this.attempt || !price?.available || !this.auth.user() || this.saving()) return;
-    this.saving.set(true);
-    this.error.set('');
-    this.api.reserve(this.attempt.stay, this.attempt.key, price.total).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: receipt => {
-        priceDialog.close();
-        this.receipt.set(receipt);
-        this.saving.set(false);
-        if (receipt.status === 'Held') void this.router.navigate(['/checkout/stays', receipt.id]);
-      },
-      error: (error: HttpErrorResponse) => {
-        if (error.status === 412) {
-          this.quote.set(null);
-          this.attempt = null;
-        }
-        this.error.set(error.status === 412 ? 'booking.priceChanged' :
-          error.status === 409 ? 'booking.datesUnavailable' : 'booking.requestError');
-        this.saving.set(false);
-      },
+    const stay = this.attempt.stay;
+    const item = this.listing();
+    this.paymentIntents.set({
+      kind: 'stay',
+      title: item.name,
+      subtitle: `${stay.checkIn} → ${stay.checkOut} · ${stay.guests}`,
+      returnUrl: '/stay/' + item.id,
+      subtotal: price.subtotal,
+      serviceFee: price.serviceFee,
+      total: price.total,
+      idempotencyKey: this.attempt.key,
+      stay,
     });
+    priceDialog.close();
+    void this.router.navigateByUrl('/payment-gateway');
   }
 
 }

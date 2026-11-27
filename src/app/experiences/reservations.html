@@ -1,25 +1,136 @@
-<main class="operations">
-  <h1>{{ 'experience.mine' | translate }}</h1>
-  <a routerLink="/experiences">{{ 'experience.title' | translate }}</a>
-  @if (busy()) { <app-skeleton variant="rows" [label]="'state.loading' | translate" /> }
-  @if (error()) {
-    <p role="alert" class="problem">{{ 'operations.failed' | translate }}</p>
-    <button type="button" (click)="load()">{{ 'state.retry' | translate }}</button>
-  }
-  @for (row of rows(); track row.id) {
-    <section>
-      <h2>{{ row.title }}</h2>
-      <p>{{ row.startsAt | date:'medium':'UTC' }} UTC</p>
-      <p>{{ 'experience.attendees' | translate }} {{ row.attendees }} · {{ row.total | currency:'EGP':'symbol':'1.2-2' }}</p>
-      <p>{{ ('trips.status.' + row.state) | translate }}</p>
-      @if (row.state === 'Held') {
-        <p>{{ 'experience.holdEnds' | translate }} {{ row.expiresAt | date:'medium':'UTC' }} UTC</p>
-        <app-checkout-actions [bookingId]="row.id" [experience]="true" (confirmed)="load()" />
-        <button type="button" [disabled]="busy()" (click)="cancel(row.id)">{{ 'trips.cancel' | translate }}</button>
+<main class="srv-res-page" [attr.dir]="i18n.direction()">
+  <header class="srv-res-header">
+    <a class="srv-back-pill" routerLink="/experiences">
+      <app-icon name="back" />
+      <span>{{ ar() ? 'العودة للخدمات' : 'Browse services' }}</span>
+    </a>
+    <div class="srv-head-row">
+      <h1>{{ 'experience.mine' | translate }}</h1>
+      @if (!busy() && rows().length) {
+        <span class="srv-count-badge">{{ rows().length }}</span>
       }
-      @if (row.voucherCode) { <p>{{ 'experience.voucher' | translate }} <bdi>{{ row.voucherCode }}</bdi></p> }
-    </section>
-  } @empty { @if (!busy() && !error()) { <p>{{ 'experience.emptyReservations' | translate }}</p> } }
-  @if (offset() > 0) { <button type="button" [disabled]="busy()" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button> }
-  @if (more()) { <button type="button" [disabled]="busy()" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button> }
+    </div>
+  </header>
+
+  @if (busy()) {
+    <app-skeleton variant="rows" [label]="'state.loading' | translate" />
+  }
+
+  @if (error()) {
+    <div class="srv-error-card" role="alert">
+      <p>{{ 'operations.failed' | translate }}</p>
+      <button type="button" class="srv-btn primary" (click)="load()">{{ 'state.retry' | translate }}</button>
+    </div>
+  }
+
+  <div class="srv-res-grid">
+    @for (row of rows(); track row.id) {
+      <article class="srv-res-card">
+        <div class="srv-card-top">
+          <div class="srv-title-wrap">
+            <h2>
+              <a [routerLink]="['/experiences', row.experienceId]">{{ row.title }}</a>
+            </h2>
+            <small class="srv-ref" dir="ltr">#{{ row.id.slice(0, 8).toUpperCase() }}</small>
+          </div>
+          <span class="srv-status-pill" [attr.data-state]="row.state">
+            {{ ('trips.status.' + row.state) | translate }}
+          </span>
+        </div>
+
+        <div class="srv-facts-strip">
+          <div class="srv-fact">
+            <app-icon name="calendar" />
+            <div>
+              <small>{{ ar() ? 'الموعد (توقيت القاهرة)' : 'Date & time (Cairo)' }}</small>
+              <strong><bdi>{{ formatCairo(row.startsAt) }}</bdi></strong>
+            </div>
+          </div>
+          <div class="srv-fact">
+            <app-icon name="person" />
+            <div>
+              <small>{{ 'experience.attendees' | translate }}</small>
+              <strong>{{ row.attendees }}</strong>
+            </div>
+          </div>
+          <div class="srv-fact srv-fact-total">
+            <div>
+              <small>{{ 'experience.total' | translate }}</small>
+              <strong class="srv-price">{{ row.total | currency:'EGP':'symbol':'1.0-2' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        @if (row.voucherCode; as code) {
+          <div class="srv-voucher-box">
+            <div class="srv-voucher-head">
+              <span><app-icon name="ticket" /> {{ 'experience.voucher' | translate }}</span>
+              <div class="srv-voucher-btns">
+                <button type="button" class="srv-mini-btn" (click)="copyCode(row.id, code)">
+                  {{ copiedId() === row.id ? (ar() ? '✓ تم النسخ' : '✓ Copied') : (ar() ? 'نسخ الرمز' : 'Copy code') }}
+                </button>
+                <button type="button" class="srv-mini-btn primary" (click)="openQr(row)">
+                  {{ ar() ? 'عرض رمز QR' : 'Show QR' }}
+                </button>
+              </div>
+            </div>
+            <code class="srv-voucher-code" dir="ltr">{{ code }}</code>
+          </div>
+        }
+
+        @if (row.state === 'Held') {
+          <div class="srv-held-panel">
+            <p class="srv-hold-note">
+              <app-icon name="clock" />
+              {{ 'experience.holdEnds' | translate }}: <strong><bdi>{{ formatCairo(row.expiresAt) }}</bdi></strong>
+            </p>
+            <div class="srv-held-actions">
+              <app-checkout-actions [bookingId]="row.id" [experience]="true" (confirmed)="load()" />
+              <button type="button" class="srv-btn danger" [disabled]="busy()" (click)="cancel(row.id)">
+                {{ 'trips.cancel' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (!busy() && !error()) {
+        <div class="srv-empty-card">
+          <p>{{ 'experience.emptyReservations' | translate }}</p>
+          <a class="srv-btn primary" routerLink="/experiences">{{ ar() ? 'استكشف الخدمات المتاحة' : 'Explore services' }}</a>
+        </div>
+      }
+    }
+  </div>
+
+  @if (offset() > 0 || more()) {
+    <nav class="srv-pager">
+      @if (offset() > 0) {
+        <button type="button" class="srv-btn ghost" [disabled]="busy()" (click)="load(offset() - 20)">{{ 'trips.previous' | translate }}</button>
+      }
+      @if (more()) {
+        <button type="button" class="srv-btn ghost" [disabled]="busy()" (click)="load(offset() + 20)">{{ 'trips.next' | translate }}</button>
+      }
+    </nav>
+  }
+
+  @if (qrModal(); as modal) {
+    <div class="srv-qr-backdrop" (click)="qrModal.set(null)">
+      <div class="srv-qr-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <header class="srv-qr-head">
+          <div>
+            <small>{{ 'experience.voucher' | translate }}</small>
+            <h3>{{ modal.row.title }}</h3>
+          </div>
+          <button type="button" class="srv-qr-close" (click)="qrModal.set(null)">×</button>
+        </header>
+        <img class="srv-qr-img" [src]="modal.dataUrl" alt="QR Code" width="210" height="210">
+        <code class="srv-voucher-code" dir="ltr">{{ modal.row.voucherCode }}</code>
+        <p class="srv-qr-meta"><bdi>{{ formatCairo(modal.row.startsAt) }}</bdi> · {{ 'experience.attendees' | translate }}: {{ modal.row.attendees }}</p>
+        <button type="button" class="srv-btn primary full" (click)="downloadQr()">
+          {{ ar() ? 'تحميل رمز الدخول (QR)' : 'Download QR Pass' }}
+        </button>
+      </div>
+    </div>
+  }
 </main>
